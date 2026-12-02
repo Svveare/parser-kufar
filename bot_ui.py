@@ -6,6 +6,7 @@ from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 from avito_catalog import AVITO_QUICK_CITIES
 from config import (
     AVITO_ENABLED,
+    AVITO_PROVIDER_CONFIGURED,
     DEFAULT_MEMORY_VOLUMES,
     MEMORY_VOLUME_OPTIONS,
     REFERRAL_VIP_DAYS_PER_FRIEND,
@@ -181,7 +182,9 @@ def home_text(user: dict | None, *, is_new: bool) -> str:
     hint = ""
     if country == COUNTRY_RU:
         if not AVITO_ENABLED:
-            hint = "⏳ Рассылка Avito — скоро."
+            hint = "⏳ Avito пока отключён."
+        elif not AVITO_PROVIDER_CONFIGURED:
+            hint = "⚠️ Источник Avito ещё не подключён администратором."
         elif not user.get("avito_city_id"):
             hint = "➡️ Выберите город."
         elif models_n == 0:
@@ -221,6 +224,9 @@ def home_keyboard(*, is_admin: bool, user: dict | None = None) -> InlineKeyboard
         rows.append(
             [InlineKeyboardButton(text="🔔 Включить", callback_data="nav:resume")]
         )
+    rows.append(
+        [InlineKeyboardButton(text="⬇️ Загрузить объявления", callback_data="nav:load_ads")]
+    )
     rows.append(
         [
             InlineKeyboardButton(text="⭐ VIP", callback_data="nav:vip"),
@@ -462,7 +468,7 @@ def country_screen_text(user: dict | None) -> str:
     country = normalize_country((user or {}).get("country"))
     flag = FLAG_RU if country == COUNTRY_RU else FLAG_BY
     current = COUNTRY_LABELS.get(country, country)
-    ru_note = "Avito" if AVITO_ENABLED else "скоро"
+    ru_note = "Avito" if AVITO_PROVIDER_CONFIGURED else "источник не подключён"
     return (
         "🌍 <b>Страна</b>\n"
         f"Сейчас: {flag} <b>{current}</b>\n"
@@ -475,7 +481,7 @@ def country_keyboard(user: dict | None) -> InlineKeyboardMarkup:
     country = normalize_country((user or {}).get("country"))
     by_mark = " ✅" if country == COUNTRY_BY else ""
     ru_mark = " ✅" if country == COUNTRY_RU else ""
-    ru_suffix = " · Avito" if AVITO_ENABLED else " · скоро"
+    ru_suffix = " · Avito" if AVITO_PROVIDER_CONFIGURED else " · источник не подключён"
     return InlineKeyboardMarkup(
         inline_keyboard=[
             [
@@ -499,8 +505,8 @@ def avito_city_screen_text(user: dict | None) -> str:
     current = user_avito_city_label(user)
     hint = (
         "Дальше — товары, цена и уведомления."
-        if AVITO_ENABLED
-        else "Рассылка Avito скоро; город можно выбрать заранее."
+        if AVITO_PROVIDER_CONFIGURED
+        else "Источник Avito не подключён. Город можно сохранить заранее, но поиск пока недоступен."
     )
     return (
         "📍 <b>Город</b>\n"

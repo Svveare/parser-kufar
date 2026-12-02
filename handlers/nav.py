@@ -10,6 +10,7 @@ from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMar
 from avito_catalog import AVITO_QUICK_CITIES
 from config import (
     AVITO_ENABLED,
+    AVITO_PROVIDER_CONFIGURED,
     DEFAULT_MEMORY_VOLUMES,
     ROLLYPAY_ENABLED,
     format_price_for_country,
@@ -73,6 +74,7 @@ from handlers.goods_ui import (
     _goods_categories_text,
 )
 from handlers.admin import admin_home_text, admin_main_keyboard
+from poller import load_user_ads_now
 from handlers.helpers import (
     actor_user_id,
     is_admin,
@@ -361,7 +363,7 @@ async def on_country(cb: CallbackQuery, state: FSMContext) -> None:
 
     if data == "country:ru":
         if not AVITO_ENABLED:
-            await cb.answer("Скоро — Avito", show_alert=True)
+            await cb.answer("Avito пока отключён", show_alert=True)
             return
         await state.clear()
         geo = update_country(chat_id, COUNTRY_RU)
@@ -501,6 +503,56 @@ async def on_nav_callback(cb: CallbackQuery, state: FSMContext) -> None:
             await cb.answer("Сначала /start", show_alert=True)
             return
 
+        if data == "nav:load_ads":
+            if not (user.get("keywords") or []):
+                await cb.answer(
+                    "Сначала выберите хотя бы одну модель в разделе «Товары».",
+                    show_alert=True,
+                )
+                return
+            if normalize_country(user.get("country")) == COUNTRY_RU:
+                if not AVITO_ENABLED:
+                    await cb.answer("Avito сейчас отключён.", show_alert=True)
+                    return
+                if not AVITO_PROVIDER_CONFIGURED:
+                    await cb.answer(
+                        "Источник Avito не подключён. Администратору нужно настроить разрешённый API или партнёрский фид.",
+                        show_alert=True,
+                    )
+                    return
+                if not user.get("avito_city_id"):
+                    await cb.answer("Сначала выберите город Avito.", show_alert=True)
+                    return
+            elif user.get("country") is None:
+                await cb.answer("Сначала выберите страну.", show_alert=True)
+                return
+
+            await cb.answer("Загрузка объявлений запущена")
+            status_message = await cb.message.answer(
+                "🔎 Проверяю объявления по вашим фильтрам…"
+            )
+            try:
+                sent_count = await load_user_ads_now(cb.bot, user)
+                if sent_count:
+                    result_text = (
+                        "✅ Проверка завершена. Отправлено новых объявлений: "
+                        f"<b>{sent_count}</b>."
+                    )
+                else:
+                    result_text = (
+                        "✅ Проверка завершена. Новых подходящих объявлений сейчас нет. "
+                        "Автоматический поиск продолжит работать по расписанию."
+                    )
+                await status_message.edit_text(result_text, parse_mode=ParseMode.HTML)
+            except ValueError as exc:
+                await status_message.edit_text(f"⚠️ {exc}")
+            except Exception:
+                log_exception(log, "manual load failed chat_id=%s", chat_id)
+                await status_message.edit_text(
+                    "⚠️ Не удалось загрузить объявления. Попробуйте позже; подробности записаны в журнал."
+                )
+            return
+
         if data == "nav:resume":
             if user.get("active"):
                 await cb.answer("Уведомления уже включены")
@@ -508,6 +560,12 @@ async def on_nav_callback(cb: CallbackQuery, state: FSMContext) -> None:
             if not (user.get("keywords") or []):
                 await cb.answer(
                     "Сначала выберите модели в «Товары» — иначе искать нечего.",
+                    show_alert=True,
+                )
+                return
+            if normalize_country(user.get("country")) == COUNTRY_RU and not AVITO_PROVIDER_CONFIGURED:
+                await cb.answer(
+                    "Источник Avito не подключён администратором.",
                     show_alert=True,
                 )
                 return

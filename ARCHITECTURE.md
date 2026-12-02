@@ -9,8 +9,8 @@ user_matching.py     # Какие объявления подходят поль
 kufar_fetch.py       # Запросы к API Kufar
 kufar_catalog.py     # Фасеты cat/phm/ppm/ot/rgn/ar по категории
 avito_fetch.py       # Mock, search API и JSON feed Avito
-avito_live.py        # Built-in live fetch Avito web API
-avito_catalog.py     # Query params для collector и live API
+avito_live.py        # Экспериментальный внутренний endpoint Avito (выключен по умолчанию)
+avito_catalog.py     # Параметры внешнего collector и экспериментального endpoint
 kufar_geo.py         # Поиск населённых пунктов (geo/kufar_geo.json)
 product_catalog.py   # Категории и списки моделей
 filters.py           # Правила отбора объявлений
@@ -25,7 +25,7 @@ marketplace/
   types.py           # NormalizedAd, SOURCE_*, COUNTRY_*
   protocol.py        # MarketplaceAdapter Protocol
   kufar.py           # Адаптер Kufar (normalize + fetch_for_key)
-  avito.py           # Stub Avito (fetch gated by AVITO_ENABLED)
+  avito.py           # Avito adapter: mock, authorized search/feed, opt-in experimental endpoint
   registry.py        # get_adapter
   keys.py            # FetchKey (source + категория + geo + модели + память)
 
@@ -45,12 +45,12 @@ handlers/
 
 ## Поток рассылки
 
-1. `poller` разделяет due-списки: **Kufar** (`user_is_kufar_pollable`) и **Avito** (`user_is_avito_pollable`, только при `AVITO_ENABLED=true`). Для каждого источника — отдельный `_dispatch_due` с `source=kufar|avito`, без смешивания HTTP-батчей.
+1. `poller` разделяет due-списки: **Kufar** (`user_is_kufar_pollable`) и **Avito** (`user_is_avito_pollable`, только при включённом треке и настроенном источнике данных). Для каждого источника — отдельный `_dispatch_due` с `source=kufar|avito`, без смешивания HTTP-батчей.
 2. Группирует пользователей по ключу `source + категория + rgn + ar + модели + память` (память только у смартфонов) и качает маркетплейс **один раз на ключ** через `get_adapter(source).fetch_for_key` (общий TTL `FEED_REFRESH_SECONDS`). Текстовый `query` не используем: на Kufar это полнотекст, а не фильтр модели.
 3. Для каждого due — `match_ads_for_user` по батчу его ключа. При catalog: без `smart_filtering` (кроме VIP «идеальные»), магазины (`company_ad`) и тонкий антихлам в заголовке; модель (и память у смартфонов) ещё раз проверяются локально.
 4. Новые объявления отправляются в Telegram (`formatter.format_ad`).
 
-Фасеты Kufar: [`kufar_catalog.py`](kufar_catalog.py). Avito — [`marketplace/avito.py`](marketplace/avito.py) + [`avito_live.py`](avito_live.py) (default), [`avito_fetch.py`](avito_fetch.py) (mock/search/feed), [`avito_catalog.py`](avito_catalog.py).
+Фасеты Kufar: [`kufar_catalog.py`](kufar_catalog.py). Avito — [`marketplace/avito.py`](marketplace/avito.py) + [`avito_fetch.py`](avito_fetch.py) (mock/search/feed), [`avito_catalog.py`](avito_catalog.py); [`avito_live.py`](avito_live.py) оставлен экспериментальным и выключен по умолчанию.
 
 ### Фаза 4 — Avito (отдельный трек)
 
@@ -62,9 +62,9 @@ flowchart LR
   AvitoDispatch --> AvitoAdapter
   AvitoAdapter -->|"AVITO_ENABLED=false"| Empty[fetch empty]
   AvitoAdapter -->|"DEV_MOCK"| MockFile[avito_mock_ads.json]
-  AvitoAdapter -->|"SEARCH_URL override"| Search[per-key search API]
-  AvitoAdapter -->|"default LIVE"| Live[avito_live web API]
-  AvitoAdapter -->|"FEED_URL fallback"| Feed[JSON feed snapshot]
+  AvitoAdapter -->|"SEARCH_URL"| Search[Разрешённый search API]
+  AvitoAdapter -->|"FEED_URL / FEED_FILE"| Feed[JSON feed]
+  AvitoAdapter -->|"LIVE_ENABLED opt-in"| Live[Экспериментальный endpoint]
 ```
 
 | Компонент | Kufar (BY) | Avito (RU) |
@@ -73,9 +73,9 @@ flowchart LR
 | Geo UI | `kufar_geo` + `city:rgn:` | `avito_geo` + `avito:city:` |
 | Poll timestamps | `poll_last_vip`, `poll_last_regular` | `poll_last_avito_vip`, `poll_last_avito_regular` |
 | Интервалы | `VIP_CHECK_INTERVAL`, `REGULAR_CHECK_INTERVAL` | `AVITO_VIP_CHECK_INTERVAL`, `AVITO_CHECK_INTERVAL` |
-| Feature gate | всегда (BY) | `AVITO_ENABLED` |
+| Feature gate | Kufar для BY | `AVITO_ENABLED` + настроенный источник данных |
 
-Канал данных — [`docs/AVITO_DATA_CHANNEL.md`](docs/AVITO_DATA_CHANNEL.md). По умолчанию built-in live fetch; external URL — optional override.
+Канал данных — [`docs/AVITO_DATA_CHANNEL.md`](docs/AVITO_DATA_CHANNEL.md). Production использует разрешённый `AVITO_SEARCH_URL` или партнёрский `AVITO_FEED_URL`; экспериментальный внутренний endpoint выключен по умолчанию.
 
 ### Профиль: страна и маркетплейс
 
@@ -84,7 +84,7 @@ flowchart LR
 | `users.country` | `by` / `ru` | Страна в UI |
 | `users.primary_source` | `kufar` / `avito` | Адаптер для fetch и `source` в seen/prices |
 
-Оба трека активны по умолчанию. Avito начинает poll для пользователя из России после выбора поддерживаемого города, модели и включения уведомлений; `AVITO_ENABLED=false` отключает трек. Источник данных — built-in live (default), затем настроенный feed при пустом live-ответе; `AVITO_SEARCH_URL` задаёт внешний search collector.
+Kufar активен для пользователей Беларуси. Avito доступен только при `AVITO_ENABLED=true` и настроенном источнике данных (`AVITO_SEARCH_URL`, `AVITO_FEED_URL`, локальный тестовый mock/file или явное экспериментальное включение live endpoint). Без источника пользователь может сохранить страну и город, но опрос и включение уведомлений не запускаются.
 
 ### VIP-потоки (`users.vip_feed_mode`)
 
@@ -111,6 +111,8 @@ flowchart LR
 Callback URL в панели RollyPay: `{PUBLIC_BASE_URL}/webhooks/rollypay` (или `https://{DOMAIN}/webhooks/rollypay`).
 
 ## Поток кнопок
+
+- Ручная загрузка: `bot_ui.home_keyboard` → callback `nav:load_ads` в `handlers/nav.py` → `poller.load_user_ads_now` → общий `_dispatch_due`. Ручная и фоновая отправка используют общие per-user locks и per-fetch-key cache/locks, чтобы не выполнять параллельный одинаковый запрос и не отправлять одному пользователю дубли.
 
 1. Сообщение попадает в один из роутеров (`start` → `nav` → `goods` → `admin`).
 2. Чтение/запись настроек — только через `db.py`.

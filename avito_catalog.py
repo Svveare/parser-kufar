@@ -1,4 +1,4 @@
-"""Query params для Avito collector search API (Фаза 4.2) и live web API."""
+"""Параметры поиска Avito для внешнего collector и экспериментального web-endpoint."""
 from __future__ import annotations
 
 from product_catalog import (

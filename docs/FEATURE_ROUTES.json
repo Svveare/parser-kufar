@@ -1,0 +1,503 @@
+{
+  "features": [
+    {
+      "id": "project-navigation",
+      "title": "Маршрутизатор, карта проекта и поиск файлов",
+      "terms": [
+        "маршрутизатор",
+        "маршрут",
+        "карта проекта",
+        "индекс файлов",
+        "поиск файла",
+        "зависимости модулей",
+        "навигация по коду",
+        "project map",
+        "router"
+      ],
+      "files": [
+        "scripts/project_router.py",
+        "scripts/update_project_map.py",
+        "docs/FEATURE_ROUTES.json",
+        "docs/PROJECT_MAP.md",
+        "docs/MODULE_INDEX.json",
+        "docs/DEPENDENCIES.md",
+        "docs/ROUTER_RULES.md",
+        "README.md",
+        "docs/REFACTOR_AUDIT.md"
+      ],
+      "symbols": [
+        "main",
+        "build",
+        "generate_module_index",
+        "generate_project_map",
+        "generate_dependencies"
+      ],
+      "tests": [
+        "tests/test_project_router.py"
+      ]
+    },
+    {
+      "id": "architecture-refactor",
+      "title": "Аудит структуры и план рефакторинга",
+      "terms": [
+        "рефакторинг",
+        "архитектура",
+        "перегруженный модуль",
+        "разделить файл",
+        "производительность",
+        "лишние запросы",
+        "оптимизация кода"
+      ],
+      "files": [
+        "docs/REFACTOR_AUDIT.md",
+        "ARCHITECTURE.md",
+        "docs/PROJECT_MAP.md",
+        "docs/DEPENDENCIES.md",
+        "scripts/update_project_map.py"
+      ],
+      "symbols": [
+        "build",
+        "collect_file",
+        "_fetch_catalog_groups",
+        "_dispatch_due"
+      ]
+    },
+    {
+      "id": "startup",
+      "title": "Запуск и жизненный цикл бота",
+      "terms": [
+        "main",
+        "запуск",
+        "старт",
+        "инициализация",
+        "polling",
+        "signal",
+        "graceful shutdown"
+      ],
+      "files": [
+        "main.py",
+        "handlers/__init__.py",
+        "poller.py",
+        "payments/webhook_server.py"
+      ],
+      "symbols": [
+        "main",
+        "poller",
+        "router",
+        "start_webhook_server"
+      ]
+    },
+    {
+      "id": "telegram-home",
+      "title": "Главное меню, кнопки и UX Telegram",
+      "terms": [
+        "меню",
+        "кнопки",
+        "telegram ui",
+        "ux",
+        "ui",
+        "главная",
+        "навигация"
+      ],
+      "files": [
+        "bot_ui.py",
+        "handlers/nav.py",
+        "handlers/start.py",
+        "handlers/__init__.py"
+      ],
+      "symbols": [
+        "home_text",
+        "home_keyboard",
+        "on_nav_callback",
+        "present_home"
+      ]
+    },
+    {
+      "id": "manual-load",
+      "title": "Ручная загрузка объявлений",
+      "terms": [
+        "загрузить объявления",
+        "ручной поиск",
+        "обновить объявления",
+        "manual load",
+        "разовая загрузка"
+      ],
+      "files": [
+        "bot_ui.py",
+        "handlers/nav.py",
+        "poller.py",
+        "marketplace/keys.py",
+        "marketplace/registry.py"
+      ],
+      "symbols": [
+        "home_keyboard",
+        "on_nav_callback",
+        "load_user_ads_now",
+        "_dispatch_due",
+        "_fetch_catalog_groups"
+      ],
+      "tests": [
+        "tests/test_goods_handlers.py",
+        "tests/test_poller.py"
+      ]
+    },
+    {
+      "id": "registration-users",
+      "title": "Регистрация, профиль и пользователи",
+      "terms": [
+        "пользователь",
+        "регистрация",
+        "start",
+        "профиль",
+        "chat id",
+        "referral"
+      ],
+      "files": [
+        "handlers/start.py",
+        "handlers/helpers.py",
+        "db.py",
+        "bot_ui.py"
+      ],
+      "symbols": [
+        "present_home",
+        "on_start",
+        "add_user",
+        "get_user",
+        "process_referral_signup"
+      ]
+    },
+    {
+      "id": "goods-catalog",
+      "title": "Категории товаров, бренды и модели",
+      "terms": [
+        "товары",
+        "каталог",
+        "категории",
+        "бренд",
+        "модель",
+        "память",
+        "goods"
+      ],
+      "files": [
+        "product_catalog.py",
+        "kufar_catalog.py",
+        "avito_catalog.py",
+        "handlers/goods.py",
+        "handlers/goods_ui.py",
+        "db.py"
+      ],
+      "symbols": [
+        "normalize_category",
+        "model_label",
+        "_goods_categories_keyboard",
+        "_goods_mobile_brands_keyboard"
+      ]
+    },
+    {
+      "id": "kufar-provider",
+      "title": "Парсер и география Kufar",
+      "terms": [
+        "kufar",
+        "парсер куфар",
+        "объявления беларусь",
+        "поиск беларусь",
+        "город kufar",
+        "география kufar"
+      ],
+      "files": [
+        "kufar_fetch.py",
+        "marketplace/kufar.py",
+        "kufar_catalog.py",
+        "kufar_geo.py",
+        "geo/kufar_geo.json",
+        "scripts/build_kufar_geo.py"
+      ],
+      "symbols": [
+        "fetch_ads_for_key",
+        "fetch_for_key",
+        "normalize_listing",
+        "search_places"
+      ]
+    },
+    {
+      "id": "avito-provider",
+      "title": "Парсер Avito, фиды и география России",
+      "terms": [
+        "avito",
+        "авито",
+        "парсер авито",
+        "фид",
+        "feed",
+        "search api",
+        "город авито"
+      ],
+      "files": [
+        "avito_fetch.py",
+        "avito_live.py",
+        "avito_catalog.py",
+        "avito_geo.py",
+        "filters_avito.py",
+        "marketplace/avito.py",
+        "geo/avito_geo.json",
+        "docs/AVITO_DATA_CHANNEL.md"
+      ],
+      "symbols": [
+        "fetch_live_ads_for_key",
+        "fetch_feed_ads_for_key",
+        "fetch_search_ads_for_key",
+        "fetch_for_key",
+        "normalize_feed_ad"
+      ]
+    },
+    {
+      "id": "marketplace-routing",
+      "title": "Маршрутизация маркетплейсов и нормализация объявлений",
+      "terms": [
+        "источник",
+        "маркетплейс",
+        "adapter",
+        "registry",
+        "normalized ad",
+        "fetch key"
+      ],
+      "files": [
+        "marketplace/protocol.py",
+        "marketplace/registry.py",
+        "marketplace/keys.py",
+        "marketplace/types.py",
+        "marketplace/kufar.py",
+        "marketplace/avito.py"
+      ],
+      "symbols": [
+        "MarketplaceAdapter",
+        "get_adapter",
+        "FetchKey",
+        "group_users_by_fetch_key",
+        "NormalizedAd"
+      ]
+    },
+    {
+      "id": "filters-matching",
+      "title": "Фильтры и сопоставление объявлений",
+      "terms": [
+        "фильтр",
+        "цена",
+        "память",
+        "совпадение",
+        "сопоставление",
+        "vip filter",
+        "junk"
+      ],
+      "files": [
+        "filters.py",
+        "filters_avito.py",
+        "user_matching.py",
+        "product_catalog.py"
+      ],
+      "symbols": [
+        "matches_filters",
+        "ideal_passes",
+        "match_ads_for_user",
+        "avito_thin_junk_reason"
+      ],
+      "tests": [
+        "tests/test_filters.py",
+        "tests/test_ideal_filters.py",
+        "tests/test_avito_track.py"
+      ]
+    },
+    {
+      "id": "polling-delivery",
+      "title": "Планировщик, кэш, рассылка и отправка объявлений",
+      "terms": [
+        "poller",
+        "рассылка",
+        "уведомления",
+        "scheduler",
+        "кэш",
+        "отправка",
+        "delivery",
+        "интервалы"
+      ],
+      "files": [
+        "poller.py",
+        "user_matching.py",
+        "formatter.py",
+        "db.py",
+        "marketplace/keys.py"
+      ],
+      "symbols": [
+        "poller",
+        "_dispatch_due",
+        "_fetch_catalog_groups",
+        "_process_user",
+        "_send_ad"
+      ],
+      "tests": [
+        "tests/test_poller.py",
+        "tests/test_price_retention.py"
+      ]
+    },
+    {
+      "id": "database",
+      "title": "SQLite, схема БД и миграции",
+      "terms": [
+        "база",
+        "database",
+        "sqlite",
+        "таблица",
+        "миграция",
+        "db path",
+        "wal"
+      ],
+      "files": [
+        "db.py",
+        "config.py",
+        ".gitignore"
+      ],
+      "symbols": [
+        "init_db",
+        "_sqlite_path",
+        "_connect",
+        "get_user",
+        "get_active_users"
+      ],
+      "tests": [
+        "tests/test_db_geo.py",
+        "tests/test_price_retention.py",
+        "tests/test_referrals.py"
+      ]
+    },
+    {
+      "id": "vip-payments",
+      "title": "VIP, платежи и RollyPay",
+      "terms": [
+        "vip",
+        "оплата",
+        "rollypay",
+        "webhook",
+        "платёж",
+        "тариф",
+        "promo",
+        "промокод"
+      ],
+      "files": [
+        "payments/rollypay.py",
+        "payments/fulfillment.py",
+        "payments/webhook_server.py",
+        "handlers/nav.py",
+        "handlers/admin.py",
+        "config.py",
+        "db.py"
+      ],
+      "symbols": [
+        "verify_webhook_signature",
+        "fulfill_vip_payment",
+        "handle_rollypay_webhook",
+        "vip_text"
+      ]
+    },
+    {
+      "id": "formatting",
+      "title": "Форматирование карточек, цен и валют",
+      "terms": [
+        "формат",
+        "карточка объявления",
+        "валюта",
+        "цена отображение",
+        "formatter",
+        "currency"
+      ],
+      "files": [
+        "formatter.py",
+        "currency_display.py",
+        "config.py",
+        "bot_ui.py"
+      ],
+      "symbols": [
+        "format_ad",
+        "format_price_for_user",
+        "format_vip_plan_price"
+      ]
+    },
+    {
+      "id": "geo",
+      "title": "География и выбор города",
+      "terms": [
+        "город",
+        "страна",
+        "регион",
+        "гео",
+        "география",
+        "местоположение"
+      ],
+      "files": [
+        "kufar_geo.py",
+        "avito_geo.py",
+        "kufar_catalog.py",
+        "avito_catalog.py",
+        "geo/kufar_geo.json",
+        "geo/avito_geo.json",
+        "handlers/nav.py",
+        "bot_ui.py"
+      ],
+      "symbols": [
+        "search_places",
+        "resolve_geo_path",
+        "update_geo",
+        "update_avito_geo"
+      ]
+    },
+    {
+      "id": "configuration-deploy",
+      "title": "Конфигурация, зависимости и деплой BotHost",
+      "terms": [
+        "настройка",
+        "config",
+        "env",
+        "requirements",
+        "bothost",
+        "деплой",
+        "deploy",
+        "сервер",
+        "переменные"
+      ],
+      "files": [
+        "config.py",
+        ".env.example",
+        "requirements.txt",
+        "README.md",
+        "main.py"
+      ],
+      "symbols": [
+        "DB_PATH",
+        "TOKEN",
+        "AVITO_PROVIDER_CONFIGURED"
+      ]
+    },
+    {
+      "id": "tests-quality",
+      "title": "Тесты и проверка качества",
+      "terms": [
+        "тест",
+        "pytest",
+        "unittest",
+        "регрессия",
+        "проверка",
+        "quality"
+      ],
+      "files": [
+        "tests/",
+        "requirements.txt",
+        "tests/test_project_router.py"
+      ],
+      "symbols": [
+        "TestCase",
+        "IsolatedAsyncioTestCase"
+      ],
+      "tests": [
+        "tests/test_project_router.py"
+      ]
+    }
+  ]
+}

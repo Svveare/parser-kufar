@@ -1,4 +1,6 @@
 .env
+.env.*
+!.env.example
 .venv/
 venv/
 __pycache__/
@@ -10,6 +12,9 @@ __pycache__/
 bot.db
 bot.db-wal
 bot.db-shm
+*.sqlite
+*.sqlite3
+*.db-journal
 data/*
 !data/kufar_geo.json
 
@@ -19,3 +24,12 @@ probe_out.txt
 *.log
 debug-ca8c28.log
 debug-ca8c28.sentinel
+
+# Test/build artifacts
+.coverage
+htmlcov/
+.ruff_cache/
+.mypy_cache/
+dist/
+build/
+*.egg-info/

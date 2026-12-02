@@ -1,12 +1,10 @@
 # Avito data channel
 
-## Default prod path (zero-config)
+## Production data source
 
-```env
-AVITO_ENABLED=true
-```
+Avito catalog search is not available through a stable public endpoint by default. Configure a permitted external search provider (`AVITO_SEARCH_URL`) or partner JSON feed (`AVITO_FEED_URL`). `AVITO_ENABLED=true` only enables the product track; it does not create data access by itself.
 
-Built-in live fetch (`avito_live.py` → `https://www.avito.ru/web/1/main/items`) runs automatically when `AVITO_LIVE_ENABLED` is true (default with `AVITO_ENABLED`). No `AVITO_SEARCH_URL`, feed URL, or mock required.
+The legacy built-in web endpoint (`avito_live.py`) is experimental and disabled by default (`AVITO_LIVE_ENABLED=false`). Do not enable it for production or bypass access controls without explicit permission from Avito.
 
 Optional overrides:
 
@@ -29,7 +27,7 @@ Optional overrides:
 - `published_at` — ISO timestamp
 - `category` — mappable to bot `product_category`
 
-The bot enables Avito by default. Set `AVITO_ENABLED=false` to disable it. Users must select a supported city and at least one model before polling starts.
+Avito user polling is enabled only when `AVITO_ENABLED=true` and a data provider is configured. Users must select a supported city and at least one model before polling starts.
 
 ## Operational requirements
 
@@ -53,24 +51,24 @@ AVITO_CHECK_INTERVAL=420
 AVITO_VIP_CHECK_INTERVAL=60
 ```
 
-Set `AVITO_ENABLED=false` to turn off Avito polling.
+Set `AVITO_ENABLED=false` to turn off Avito polling. With `AVITO_ENABLED=true` and no configured data provider, Avito polling remains unavailable and the bot reports this in the interface.
 
 ## Как получить данные (API / фид)
 
-**Публичного API Avito «слушать витрину» нет.** Официальный API Avito — для **своих** объявлений продавца (управление листингами), не для мониторинга каталога чужих телефонов.
+**Универсального публичного API Avito для поиска чужих объявлений нет.** Официальный API Avito — для **своих** объявлений продавца (управление листингами), не для мониторинга каталога чужих телефонов.
 
 Варианты для бота:
 
 | Вариант | Что нужно |
 |---------|-----------|
-| **Built-in live** (default) | `AVITO_ENABLED=true` |
+| **Built-in live** (experimental; off by default) | `AVITO_ENABLED=true` and `AVITO_LIVE_ENABLED=true`, only where permitted |
 | External search API | `AVITO_SEARCH_URL` |
 | Партнёрский JSON feed | `AVITO_FEED_URL` |
 | Локальный тест | `AVITO_DEV_MOCK=true` |
 
 ```env
 AVITO_ENABLED=true
-# AVITO_LIVE_ENABLED=false   # отключить live, использовать external URL
+AVITO_LIVE_ENABLED=false   # внутренний web-endpoint выключен по умолчанию
 # AVITO_SEARCH_URL=...
 # AVITO_FEED_URL=...
 FEED_REFRESH_SECONDS=30

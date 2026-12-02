@@ -19,8 +19,8 @@ from marketplace.keys import user_is_avito_pollable, user_is_kufar_pollable
 from marketplace.registry import get_adapter
 from marketplace.types import COUNTRY_RU, SOURCE_AVITO, SOURCE_KUFAR
 
-_FEED_SAMPLE = Path(__file__).resolve().parent / "geo" / "avito_feed_sample.json"
-_LIVE_SAMPLE = Path(__file__).resolve().parent / "geo" / "avito_live_sample.json"
+_FEED_SAMPLE = Path(__file__).resolve().parents[1] / "geo" / "avito_feed_sample.json"
+_LIVE_SAMPLE = Path(__file__).resolve().parents[1] / "geo" / "avito_live_sample.json"
 
 
 class AvitoAdapterTests(unittest.IsolatedAsyncioTestCase):
@@ -364,9 +364,9 @@ class AvitoRegistryTests(unittest.TestCase):
             "primary_source": SOURCE_AVITO,
             "avito_city_id": "637640",
         }
-        with patch("marketplace.keys.AVITO_ENABLED", False):
+        with patch("marketplace.keys.AVITO_PROVIDER_CONFIGURED", False):
             self.assertFalse(user_is_avito_pollable(user))
-        with patch("marketplace.keys.AVITO_ENABLED", True):
+        with patch("marketplace.keys.AVITO_PROVIDER_CONFIGURED", True):
             self.assertTrue(user_is_avito_pollable(user))
 
 

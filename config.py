@@ -390,16 +390,25 @@ if AVITO_DEV_MOCK and not AVITO_ENABLED:
 # Фаза 4.2: per-key search API collector (optional override).
 AVITO_SEARCH_URL = os.getenv("AVITO_SEARCH_URL", "").strip()
 
-_avito_live_env = os.getenv("AVITO_LIVE_ENABLED", "").strip().lower()
-if _avito_live_env:
-    AVITO_LIVE_ENABLED = _avito_live_env in ("1", "true", "yes", "on")
-else:
-    AVITO_LIVE_ENABLED = AVITO_ENABLED
+# Встроенный web-endpoint Avito не является стабильным публичным API.
+# Он выключен по умолчанию; включать его можно только при наличии разрешения.
+_avito_live_env = os.getenv("AVITO_LIVE_ENABLED", "false").strip().lower()
+AVITO_LIVE_ENABLED = _avito_live_env in ("1", "true", "yes", "on")
 
-# Фаза 4.1: JSON feed партнёра (fallback если search/live пуст).
+# JSON feed партнёра или внешний поисковый сервис с разрешённым доступом.
 AVITO_FEED_URL = os.getenv("AVITO_FEED_URL", "").strip()
 AVITO_FEED_AUTH = os.getenv("AVITO_FEED_AUTH", "").strip()
 AVITO_FEED_FILE = os.getenv("AVITO_FEED_FILE", "").strip()
+AVITO_PROVIDER_CONFIGURED = bool(
+    AVITO_ENABLED
+    and (
+        AVITO_DEV_MOCK
+        or AVITO_SEARCH_URL
+        or AVITO_FEED_URL
+        or AVITO_FEED_FILE
+        or AVITO_LIVE_ENABLED
+    )
+)
 AVITO_FEED_TIMEOUT_SECONDS = max(
     5, int(os.getenv("AVITO_FEED_TIMEOUT_SECONDS", "25"))
 )

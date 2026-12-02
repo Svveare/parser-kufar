@@ -1,4 +1,4 @@
-"""Адаптер Avito — mock, search API, live fetch, JSON feed."""
+"""Адаптер Avito: mock, разрешённый search API/feed и экспериментальный live endpoint."""
 from __future__ import annotations
 
 import logging
@@ -120,7 +120,7 @@ class AvitoAdapter:
             ) as own:
                 return await _run_feed(own)
         raise NotImplementedError(
-            "Avito adapter is not configured — enable AVITO_LIVE_ENABLED or set external URL"
+            "Avito data source is not configured — set AVITO_SEARCH_URL or AVITO_FEED_URL"
         )
 
 

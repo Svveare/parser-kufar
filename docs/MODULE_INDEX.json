@@ -1,0 +1,3612 @@
+{
+  "schema_version": 1,
+  "purpose": "Generated index. Do not edit by hand; run python scripts/update_project_map.py.",
+  "modules": [
+    {
+      "path": "avito_catalog.py",
+      "module": "avito_catalog",
+      "docstring": "Параметры поиска Avito для внешнего collector и экспериментального web-endpoint.",
+      "symbols": [
+        {
+          "name": "search_params_from_key",
+          "kind": "function",
+          "line": 32
+        },
+        {
+          "name": "live_search_params_for_model",
+          "kind": "function",
+          "line": 53
+        },
+        {
+          "name": "live_search_params_from_key",
+          "kind": "function",
+          "line": 81
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "product_catalog"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "avito_fetch.py",
+      "module": "avito_fetch",
+      "docstring": "Mock и JSON feed Avito (без парсинга avito.ru).",
+      "symbols": [
+        {
+          "name": "_load_mock_ads",
+          "kind": "function",
+          "line": 45
+        },
+        {
+          "name": "normalize_feed_ad",
+          "kind": "function",
+          "line": 64
+        },
+        {
+          "name": "_title_matches_models",
+          "kind": "function",
+          "line": 101
+        },
+        {
+          "name": "_geo_matches",
+          "kind": "function",
+          "line": 112
+        },
+        {
+          "name": "filter_ads_for_key",
+          "kind": "function",
+          "line": 124
+        },
+        {
+          "name": "fetch_mock_ads_for_key",
+          "kind": "function",
+          "line": 159
+        },
+        {
+          "name": "_parse_feed_payload",
+          "kind": "function",
+          "line": 163
+        },
+        {
+          "name": "_read_feed_file",
+          "kind": "function",
+          "line": 174
+        },
+        {
+          "name": "_feed_auth_headers",
+          "kind": "function",
+          "line": 184
+        },
+        {
+          "name": "_fetch_feed_http",
+          "kind": "async_function",
+          "line": 192
+        },
+        {
+          "name": "load_feed_snapshot",
+          "kind": "async_function",
+          "line": 245
+        },
+        {
+          "name": "_normalize_search_items",
+          "kind": "function",
+          "line": 271
+        },
+        {
+          "name": "_fetch_search_http",
+          "kind": "async_function",
+          "line": 280
+        },
+        {
+          "name": "fetch_search_ads_for_key",
+          "kind": "async_function",
+          "line": 354
+        },
+        {
+          "name": "fetch_feed_ads_for_key",
+          "kind": "async_function",
+          "line": 365
+        },
+        {
+          "name": "reset_feed_snapshot_for_tests",
+          "kind": "function",
+          "line": 373
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "avito_catalog",
+        "config",
+        "filters",
+        "marketplace.keys",
+        "marketplace.types",
+        "product_catalog"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "avito_geo.py",
+      "module": "avito_geo",
+      "docstring": "Avito RU settlements: static map + text search (preview UI).",
+      "symbols": [
+        {
+          "name": "AvitoGeoPlace",
+          "kind": "class",
+          "line": 31
+        },
+        {
+          "name": "_norm",
+          "kind": "function",
+          "line": 39
+        },
+        {
+          "name": "resolve_geo_path",
+          "kind": "function",
+          "line": 43
+        },
+        {
+          "name": "_load_places",
+          "kind": "function",
+          "line": 51
+        },
+        {
+          "name": "_shortcut_place",
+          "kind": "function",
+          "line": 84
+        },
+        {
+          "name": "search_places",
+          "kind": "function",
+          "line": 98
+        },
+        {
+          "name": "place_to_option",
+          "kind": "function",
+          "line": 141
+        }
+      ],
+      "routes": [],
+      "imports": [],
+      "parse_error": null
+    },
+    {
+      "path": "avito_live.py",
+      "module": "avito_live",
+      "docstring": "Экспериментальный fetch через внутренний web-endpoint Avito; не публичный API.",
+      "symbols": [
+        {
+          "name": "_absolute_url",
+          "kind": "function",
+          "line": 28
+        },
+        {
+          "name": "_extract_price",
+          "kind": "function",
+          "line": 39
+        },
+        {
+          "name": "_extract_photos",
+          "kind": "function",
+          "line": 57
+        },
+        {
+          "name": "parse_live_item",
+          "kind": "function",
+          "line": 79
+        },
+        {
+          "name": "_parse_live_payload",
+          "kind": "function",
+          "line": 122
+        },
+        {
+          "name": "_fetch_live_http",
+          "kind": "async_function",
+          "line": 149
+        },
+        {
+          "name": "fetch_live_ads_for_key",
+          "kind": "async_function",
+          "line": 233
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "avito_catalog",
+        "avito_fetch",
+        "config",
+        "filters_avito",
+        "marketplace.keys"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "bot_ui.py",
+      "module": "bot_ui",
+      "docstring": "Тексты и клавиатуры бота — отдельно от обработчиков.",
+      "symbols": [
+        {
+          "name": "help_text",
+          "kind": "function",
+          "line": 70
+        },
+        {
+          "name": "_kw_count",
+          "kind": "function",
+          "line": 77
+        },
+        {
+          "name": "_memory_display",
+          "kind": "function",
+          "line": 83
+        },
+        {
+          "name": "_vip_status_lines",
+          "kind": "function",
+          "line": 89
+        },
+        {
+          "name": "referral_link_for_user",
+          "kind": "function",
+          "line": 100
+        },
+        {
+          "name": "back_row",
+          "kind": "function",
+          "line": 112
+        },
+        {
+          "name": "back_keyboard",
+          "kind": "function",
+          "line": 116
+        },
+        {
+          "name": "help_keyboard",
+          "kind": "function",
+          "line": 120
+        },
+        {
+          "name": "user_source_label",
+          "kind": "function",
+          "line": 133
+        },
+        {
+          "name": "user_avito_city_label",
+          "kind": "function",
+          "line": 140
+        },
+        {
+          "name": "home_text",
+          "kind": "function",
+          "line": 145
+        },
+        {
+          "name": "_plural_models",
+          "kind": "function",
+          "line": 207
+        },
+        {
+          "name": "home_keyboard",
+          "kind": "function",
+          "line": 219
+        },
+        {
+          "name": "vip_text",
+          "kind": "function",
+          "line": 258
+        },
+        {
+          "name": "vip_keyboard",
+          "kind": "function",
+          "line": 308
+        },
+        {
+          "name": "vip_plans_text",
+          "kind": "function",
+          "line": 335
+        },
+        {
+          "name": "vip_plans_keyboard",
+          "kind": "function",
+          "line": 351
+        },
+        {
+          "name": "vip_pay_text",
+          "kind": "function",
+          "line": 390
+        },
+        {
+          "name": "vip_pay_keyboard",
+          "kind": "function",
+          "line": 408
+        },
+        {
+          "name": "memory_screen_text",
+          "kind": "function",
+          "line": 430
+        },
+        {
+          "name": "memory_keyboard",
+          "kind": "function",
+          "line": 445
+        },
+        {
+          "name": "country_screen_text",
+          "kind": "function",
+          "line": 467
+        },
+        {
+          "name": "country_keyboard",
+          "kind": "function",
+          "line": 480
+        },
+        {
+          "name": "avito_city_screen_text",
+          "kind": "function",
+          "line": 504
+        },
+        {
+          "name": "avito_city_typed_prompt_text",
+          "kind": "function",
+          "line": 518
+        },
+        {
+          "name": "avito_city_pick_keyboard",
+          "kind": "function",
+          "line": 525
+        },
+        {
+          "name": "avito_city_keyboard",
+          "kind": "function",
+          "line": 541
+        },
+        {
+          "name": "city_screen_text",
+          "kind": "function",
+          "line": 570
+        },
+        {
+          "name": "city_typed_prompt_text",
+          "kind": "function",
+          "line": 579
+        },
+        {
+          "name": "city_pick_keyboard",
+          "kind": "function",
+          "line": 586
+        },
+        {
+          "name": "_region_selected",
+          "kind": "function",
+          "line": 602
+        },
+        {
+          "name": "city_keyboard",
+          "kind": "function",
+          "line": 608
+        },
+        {
+          "name": "price_screen_text",
+          "kind": "function",
+          "line": 636
+        },
+        {
+          "name": "promo_prompt_text",
+          "kind": "function",
+          "line": 656
+        },
+        {
+          "name": "promo_back_keyboard",
+          "kind": "function",
+          "line": 660
+        },
+        {
+          "name": "custom_price_prompt_text",
+          "kind": "function",
+          "line": 668
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "avito_catalog",
+        "config",
+        "currency_display",
+        "db",
+        "kufar_catalog",
+        "marketplace.types",
+        "product_catalog"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "config.py",
+      "module": "config",
+      "docstring": "",
+      "symbols": [
+        {
+          "name": "format_local_datetime",
+          "kind": "function",
+          "line": 20
+        },
+        {
+          "name": "get_vip_plan",
+          "kind": "function",
+          "line": 99
+        },
+        {
+          "name": "format_memory_volume",
+          "kind": "function",
+          "line": 110
+        },
+        {
+          "name": "format_price",
+          "kind": "function",
+          "line": 121
+        },
+        {
+          "name": "_nearest_preset",
+          "kind": "function",
+          "line": 177
+        },
+        {
+          "name": "map_max_price_on_country_switch",
+          "kind": "function",
+          "line": 187
+        },
+        {
+          "name": "format_price_for_country",
+          "kind": "function",
+          "line": 210
+        },
+        {
+          "name": "format_price_for_user",
+          "kind": "function",
+          "line": 228
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "product_catalog"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "currency_display.py",
+      "module": "currency_display",
+      "docstring": "Тройное отображение цен по стране: BY — Br · $ · ₽, RU — ₽ · Br · $.",
+      "symbols": [
+        {
+          "name": "_fmt_int",
+          "kind": "function",
+          "line": 11
+        },
+        {
+          "name": "_fmt_byn",
+          "kind": "function",
+          "line": 15
+        },
+        {
+          "name": "_fmt_usd",
+          "kind": "function",
+          "line": 20
+        },
+        {
+          "name": "_fmt_rub",
+          "kind": "function",
+          "line": 25
+        },
+        {
+          "name": "_ceil_money",
+          "kind": "function",
+          "line": 30
+        },
+        {
+          "name": "_triple_from_byn",
+          "kind": "function",
+          "line": 37
+        },
+        {
+          "name": "_triple_from_rub",
+          "kind": "function",
+          "line": 49
+        },
+        {
+          "name": "_triple_from_usd",
+          "kind": "function",
+          "line": 57
+        },
+        {
+          "name": "format_triple_price",
+          "kind": "function",
+          "line": 67
+        },
+        {
+          "name": "format_vip_plan_price",
+          "kind": "function",
+          "line": 89
+        },
+        {
+          "name": "format_vip_checkout_price",
+          "kind": "function",
+          "line": 113
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "config",
+        "marketplace.types"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "db.py",
+      "module": "db",
+      "docstring": "",
+      "symbols": [
+        {
+          "name": "_norm_username",
+          "kind": "function",
+          "line": 50
+        },
+        {
+          "name": "_norm_promo_code",
+          "kind": "function",
+          "line": 56
+        },
+        {
+          "name": "_norm_memory_volumes",
+          "kind": "function",
+          "line": 62
+        },
+        {
+          "name": "_memory_csv",
+          "kind": "function",
+          "line": 74
+        },
+        {
+          "name": "_keywords_csv",
+          "kind": "function",
+          "line": 78
+        },
+        {
+          "name": "_trim_keywords_for_regular",
+          "kind": "function",
+          "line": 88
+        },
+        {
+          "name": "_regular_search_limits_sql",
+          "kind": "function",
+          "line": 99
+        },
+        {
+          "name": "_parse_memory_csv",
+          "kind": "function",
+          "line": 109
+        },
+        {
+          "name": "_generate_referral_code",
+          "kind": "function",
+          "line": 115
+        },
+        {
+          "name": "_row_to_user",
+          "kind": "function",
+          "line": 134
+        },
+        {
+          "name": "_migrate_legacy_db",
+          "kind": "function",
+          "line": 176
+        },
+        {
+          "name": "_sqlite_path",
+          "kind": "function",
+          "line": 196
+        },
+        {
+          "name": "_connect",
+          "kind": "function",
+          "line": 227
+        },
+        {
+          "name": "_execute",
+          "kind": "function",
+          "line": 246
+        },
+        {
+          "name": "_executemany",
+          "kind": "function",
+          "line": 256
+        },
+        {
+          "name": "sql_metrics_snapshot",
+          "kind": "function",
+          "line": 273
+        },
+        {
+          "name": "_executescript",
+          "kind": "function",
+          "line": 281
+        },
+        {
+          "name": "_table_columns",
+          "kind": "function",
+          "line": 286
+        },
+        {
+          "name": "init_db",
+          "kind": "function",
+          "line": 291
+        },
+        {
+          "name": "_backfill_city_geo_from_slug",
+          "kind": "function",
+          "line": 516
+        },
+        {
+          "name": "_backfill_referral_codes",
+          "kind": "function",
+          "line": 525
+        },
+        {
+          "name": "update_user_username",
+          "kind": "function",
+          "line": 536
+        },
+        {
+          "name": "add_user",
+          "kind": "function",
+          "line": 545
+        },
+        {
+          "name": "set_active",
+          "kind": "function",
+          "line": 586
+        },
+        {
+          "name": "get_user",
+          "kind": "function",
+          "line": 593
+        },
+        {
+          "name": "count_users_total",
+          "kind": "function",
+          "line": 639
+        },
+        {
+          "name": "count_users_active",
+          "kind": "function",
+          "line": 644
+        },
+        {
+          "name": "count_users_vip",
+          "kind": "function",
+          "line": 649
+        },
+        {
+          "name": "list_users_page",
+          "kind": "function",
+          "line": 659
+        },
+        {
+          "name": "clear_market_prices",
+          "kind": "function",
+          "line": 668
+        },
+        {
+          "name": "get_active_users",
+          "kind": "function",
+          "line": 673
+        },
+        {
+          "name": "update_max_price",
+          "kind": "function",
+          "line": 680
+        },
+        {
+          "name": "update_keywords",
+          "kind": "function",
+          "line": 688
+        },
+        {
+          "name": "update_memory_volumes",
+          "kind": "function",
+          "line": 697
+        },
+        {
+          "name": "update_city",
+          "kind": "function",
+          "line": 706
+        },
+        {
+          "name": "update_country",
+          "kind": "function",
+          "line": 718
+        },
+        {
+          "name": "update_geo",
+          "kind": "function",
+          "line": 745
+        },
+        {
+          "name": "update_avito_geo",
+          "kind": "function",
+          "line": 768
+        },
+        {
+          "name": "update_product_category",
+          "kind": "function",
+          "line": 789
+        },
+        {
+          "name": "ensure_referral_code",
+          "kind": "function",
+          "line": 804
+        },
+        {
+          "name": "get_user_by_referral_code",
+          "kind": "function",
+          "line": 831
+        },
+        {
+          "name": "count_referrals",
+          "kind": "function",
+          "line": 845
+        },
+        {
+          "name": "grant_vip_days",
+          "kind": "function",
+          "line": 853
+        },
+        {
+          "name": "process_referral_signup",
+          "kind": "function",
+          "line": 857
+        },
+        {
+          "name": "seen_links_for",
+          "kind": "function",
+          "line": 894
+        },
+        {
+          "name": "mark_seen",
+          "kind": "function",
+          "line": 913
+        },
+        {
+          "name": "prune_seen_ads",
+          "kind": "function",
+          "line": 921
+        },
+        {
+          "name": "set_poll_last_run",
+          "kind": "function",
+          "line": 929
+        },
+        {
+          "name": "has_seen_any",
+          "kind": "function",
+          "line": 961
+        },
+        {
+          "name": "increment_sent",
+          "kind": "function",
+          "line": 968
+        },
+        {
+          "name": "save_market_prices",
+          "kind": "function",
+          "line": 975
+        },
+        {
+          "name": "_price_retention_cutoff",
+          "kind": "function",
+          "line": 1002
+        },
+        {
+          "name": "prune_price_tables",
+          "kind": "function",
+          "line": 1007
+        },
+        {
+          "name": "prune_unknown_market_prices",
+          "kind": "function",
+          "line": 1017
+        },
+        {
+          "name": "avg_market_price",
+          "kind": "function",
+          "line": 1029
+        },
+        {
+          "name": "update_vip_feed_mode",
+          "kind": "function",
+          "line": 1043
+        },
+        {
+          "name": "checkpoint_wal",
+          "kind": "function",
+          "line": 1052
+        },
+        {
+          "name": "close",
+          "kind": "function",
+          "line": 1060
+        },
+        {
+          "name": "set_vip",
+          "kind": "function",
+          "line": 1068
+        },
+        {
+          "name": "_vip_payment_row",
+          "kind": "function",
+          "line": 1094
+        },
+        {
+          "name": "create_vip_payment_row",
+          "kind": "function",
+          "line": 1118
+        },
+        {
+          "name": "update_vip_payment_provider",
+          "kind": "function",
+          "line": 1140
+        },
+        {
+          "name": "get_vip_payment_by_order",
+          "kind": "function",
+          "line": 1149
+        },
+        {
+          "name": "get_vip_payment_by_payment_id",
+          "kind": "function",
+          "line": 1154
+        },
+        {
+          "name": "mark_vip_payment_status",
+          "kind": "function",
+          "line": 1162
+        },
+        {
+          "name": "mark_vip_payment_paid",
+          "kind": "function",
+          "line": 1169
+        },
+        {
+          "name": "list_pending_vip_payments",
+          "kind": "function",
+          "line": 1189
+        },
+        {
+          "name": "redeem_promo_code",
+          "kind": "function",
+          "line": 1199
+        },
+        {
+          "name": "create_promo_code",
+          "kind": "function",
+          "line": 1232
+        },
+        {
+          "name": "find_users_by_username",
+          "kind": "function",
+          "line": 1247
+        },
+        {
+          "name": "delete_user_completely",
+          "kind": "function",
+          "line": 1259
+        },
+        {
+          "name": "delete_promo_code",
+          "kind": "function",
+          "line": 1274
+        },
+        {
+          "name": "list_active_promo_codes",
+          "kind": "function",
+          "line": 1286
+        },
+        {
+          "name": "_regular_defaults_sql_values",
+          "kind": "function",
+          "line": 1316
+        },
+        {
+          "name": "revoke_vip",
+          "kind": "function",
+          "line": 1324
+        },
+        {
+          "name": "_vip_expiry_memory_sql",
+          "kind": "function",
+          "line": 1336
+        },
+        {
+          "name": "expire_all_vip",
+          "kind": "function",
+          "line": 1340
+        },
+        {
+          "name": "_promo_uses_count",
+          "kind": "function",
+          "line": 1366
+        },
+        {
+          "name": "_cleanup_used_up_promo_codes",
+          "kind": "function",
+          "line": 1374
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "config",
+        "kufar_catalog",
+        "marketplace.types",
+        "product_catalog"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "filters.py",
+      "module": "filters",
+      "docstring": "Правила отбора объявлений под подписку пользователя.",
+      "symbols": [
+        {
+          "name": "normalize",
+          "kind": "function",
+          "line": 220
+        },
+        {
+          "name": "normalize_for_exchange_match",
+          "kind": "function",
+          "line": 224
+        },
+        {
+          "name": "ad_full_text",
+          "kind": "function",
+          "line": 231
+        },
+        {
+          "name": "ad_headline",
+          "kind": "function",
+          "line": 238
+        },
+        {
+          "name": "ad_matching_text",
+          "kind": "function",
+          "line": 244
+        },
+        {
+          "name": "_contains_stem",
+          "kind": "function",
+          "line": 254
+        },
+        {
+          "name": "is_whole_phone_listing",
+          "kind": "function",
+          "line": 261
+        },
+        {
+          "name": "_contains_phrase",
+          "kind": "function",
+          "line": 286
+        },
+        {
+          "name": "_contains_not_sale_term",
+          "kind": "function",
+          "line": 297
+        },
+        {
+          "name": "is_new_phone_ad",
+          "kind": "function",
+          "line": 311
+        },
+        {
+          "name": "_catalog_match_terms",
+          "kind": "function",
+          "line": 317
+        },
+        {
+          "name": "_contains_device_term",
+          "kind": "function",
+          "line": 371
+        },
+        {
+          "name": "_device_key_from_text",
+          "kind": "function",
+          "line": 376
+        },
+        {
+          "name": "ad_device_key",
+          "kind": "function",
+          "line": 390
+        },
+        {
+          "name": "parse_memory_gb_text",
+          "kind": "function",
+          "line": 403
+        },
+        {
+          "name": "ad_memory_gb",
+          "kind": "function",
+          "line": 418
+        },
+        {
+          "name": "_normalize_memory_selection",
+          "kind": "function",
+          "line": 429
+        },
+        {
+          "name": "memory_matches_ad",
+          "kind": "function",
+          "line": 436
+        },
+        {
+          "name": "_keyword_matches_selection",
+          "kind": "function",
+          "line": 447
+        },
+        {
+          "name": "filter_reject_reason",
+          "kind": "function",
+          "line": 454
+        },
+        {
+          "name": "matches_filters",
+          "kind": "function",
+          "line": 532
+        },
+        {
+          "name": "parse_battery_percents",
+          "kind": "function",
+          "line": 572
+        },
+        {
+          "name": "_ideal_condition_label",
+          "kind": "function",
+          "line": 586
+        },
+        {
+          "name": "_ideal_label_is_bad",
+          "kind": "function",
+          "line": 597
+        },
+        {
+          "name": "_ideal_label_is_good",
+          "kind": "function",
+          "line": 601
+        },
+        {
+          "name": "_ideal_label_is_neutral",
+          "kind": "function",
+          "line": 606
+        },
+        {
+          "name": "_ideal_positive_condition_hint",
+          "kind": "function",
+          "line": 612
+        },
+        {
+          "name": "_ideal_condition_ok",
+          "kind": "function",
+          "line": 617
+        },
+        {
+          "name": "_ideal_text_has_term",
+          "kind": "function",
+          "line": 636
+        },
+        {
+          "name": "ideal_reject_reason",
+          "kind": "function",
+          "line": 646
+        },
+        {
+          "name": "ideal_passes",
+          "kind": "function",
+          "line": 692
+        },
+        {
+          "name": "log_filter_reject",
+          "kind": "function",
+          "line": 702
+        },
+        {
+          "name": "is_exchange_ad",
+          "kind": "function",
+          "line": 720
+        },
+        {
+          "name": "exchange_reject_reason",
+          "kind": "function",
+          "line": 725
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "config"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "filters_avito.py",
+      "module": "filters_avito",
+      "docstring": "Анти-мусор для объявлений Avito (RU).",
+      "symbols": [
+        {
+          "name": "avito_thin_junk_reason",
+          "kind": "function",
+          "line": 29
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "filters"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "formatter.py",
+      "module": "formatter",
+      "docstring": "",
+      "symbols": [
+        {
+          "name": "_esc",
+          "kind": "function",
+          "line": 20
+        },
+        {
+          "name": "_format_list_time",
+          "kind": "function",
+          "line": 26
+        },
+        {
+          "name": "truncate_ad_caption",
+          "kind": "function",
+          "line": 50
+        },
+        {
+          "name": "format_ad",
+          "kind": "function",
+          "line": 67
+        },
+        {
+          "name": "format_status",
+          "kind": "function",
+          "line": 130
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "config",
+        "currency_display",
+        "kufar_catalog",
+        "marketplace.types",
+        "product_catalog"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "goods_tree.py",
+      "module": "goods_tree",
+      "docstring": "Дерево «Товары»: линейки по категориям.",
+      "symbols": [
+        {
+          "name": "line_slug_for_catalog_entry",
+          "kind": "function",
+          "line": 78
+        },
+        {
+          "name": "apple_lines_map",
+          "kind": "function",
+          "line": 89
+        },
+        {
+          "name": "samsung_line_slug_for_catalog_entry",
+          "kind": "function",
+          "line": 99
+        },
+        {
+          "name": "samsung_lines_map",
+          "kind": "function",
+          "line": 114
+        },
+        {
+          "name": "laptop_line_slug_for_catalog_entry",
+          "kind": "function",
+          "line": 129
+        },
+        {
+          "name": "laptop_lines_map",
+          "kind": "function",
+          "line": 138
+        },
+        {
+          "name": "tablet_line_slug_for_catalog_entry",
+          "kind": "function",
+          "line": 147
+        },
+        {
+          "name": "tablet_lines_map",
+          "kind": "function",
+          "line": 160
+        },
+        {
+          "name": "watch_line_slug_for_catalog_entry",
+          "kind": "function",
+          "line": 174
+        },
+        {
+          "name": "watch_lines_map",
+          "kind": "function",
+          "line": 185
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "product_catalog"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "handlers/__init__.py",
+      "module": "handlers",
+      "docstring": "Сборка всех Telegram-роутеров.",
+      "symbols": [],
+      "routes": [],
+      "imports": [
+        "handlers.admin",
+        "handlers.goods",
+        "handlers.nav",
+        "handlers.start"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "handlers/admin.py",
+      "module": "handlers.admin",
+      "docstring": "Админ-панель: статистика, пользователи, VIP, промокоды.",
+      "symbols": [
+        {
+          "name": "admin_home_text",
+          "kind": "function",
+          "line": 42
+        },
+        {
+          "name": "admin_main_keyboard",
+          "kind": "function",
+          "line": 50
+        },
+        {
+          "name": "_admin_stats_text",
+          "kind": "function",
+          "line": 70
+        },
+        {
+          "name": "_admin_stats_keyboard",
+          "kind": "function",
+          "line": 82
+        },
+        {
+          "name": "_admin_users_page_text",
+          "kind": "function",
+          "line": 90
+        },
+        {
+          "name": "_admin_users_keyboard",
+          "kind": "function",
+          "line": 104
+        },
+        {
+          "name": "_admin_user_keyboard",
+          "kind": "function",
+          "line": 151
+        },
+        {
+          "name": "_admin_delete_confirm_keyboard",
+          "kind": "function",
+          "line": 167
+        },
+        {
+          "name": "_admin_delete_confirm_text",
+          "kind": "function",
+          "line": 181
+        },
+        {
+          "name": "_admin_market_confirm_keyboard",
+          "kind": "function",
+          "line": 189
+        },
+        {
+          "name": "_admin_promos_keyboard",
+          "kind": "function",
+          "line": 200
+        },
+        {
+          "name": "_admin_promos_text",
+          "kind": "function",
+          "line": 214
+        },
+        {
+          "name": "_promo_codes_list_text",
+          "kind": "function",
+          "line": 218
+        },
+        {
+          "name": "_promo_codes_list_keyboard",
+          "kind": "function",
+          "line": 236
+        },
+        {
+          "name": "_show_admin_user_card",
+          "kind": "async_function",
+          "line": 249
+        },
+        {
+          "name": "_generate_promo_code",
+          "kind": "function",
+          "line": 264
+        },
+        {
+          "name": "on_admin_callback",
+          "kind": "async_function",
+          "line": 268
+        },
+        {
+          "name": "on_admin_random_promos_text",
+          "kind": "async_function",
+          "line": 514
+        },
+        {
+          "name": "on_admin_manual_promo_text",
+          "kind": "async_function",
+          "line": 563
+        },
+        {
+          "name": "on_admin_promo_delete_text",
+          "kind": "async_function",
+          "line": 608
+        },
+        {
+          "name": "on_admin_user_search_text",
+          "kind": "async_function",
+          "line": 633
+        },
+        {
+          "name": "on_admin_vip_grant_days",
+          "kind": "async_function",
+          "line": 685
+        }
+      ],
+      "routes": [
+        {
+          "handler": "on_admin_callback",
+          "line": 268,
+          "decorator": "admin_router.callback_query(lambda c: (c.data or '').startswith('adm:'))"
+        },
+        {
+          "handler": "on_admin_random_promos_text",
+          "line": 514,
+          "decorator": "admin_router.message(AdminPromoState.waiting_random, F.text, ~F.text.startswith('/'))"
+        },
+        {
+          "handler": "on_admin_manual_promo_text",
+          "line": 563,
+          "decorator": "admin_router.message(AdminPromoState.waiting_manual, F.text, ~F.text.startswith('/'))"
+        },
+        {
+          "handler": "on_admin_promo_delete_text",
+          "line": 608,
+          "decorator": "admin_router.message(AdminPromoState.waiting_delete, F.text, ~F.text.startswith('/'))"
+        },
+        {
+          "handler": "on_admin_user_search_text",
+          "line": 633,
+          "decorator": "admin_router.message(AdminUserSearchState.waiting_username, F.text, ~F.text.startswith('/'))"
+        },
+        {
+          "handler": "on_admin_vip_grant_days",
+          "line": 685,
+          "decorator": "admin_router.message(AdminVipGrantState.waiting_days, F.text, ~F.text.startswith('/'))"
+        }
+      ],
+      "imports": [
+        "db",
+        "handlers.helpers",
+        "handlers.states",
+        "logging_setup"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "handlers/goods.py",
+      "module": "handlers.goods",
+      "docstring": "Callback-кнопки выбора моделей (goods, bulk, gt, st).",
+      "symbols": [
+        {
+          "name": "show_category_screen",
+          "kind": "async_function",
+          "line": 79
+        },
+        {
+          "name": "_toggle_catalog_keyword",
+          "kind": "async_function",
+          "line": 109
+        },
+        {
+          "name": "_on_line_toggle_callback",
+          "kind": "async_function",
+          "line": 138
+        },
+        {
+          "name": "on_bulk_select_callback",
+          "kind": "async_function",
+          "line": 207
+        },
+        {
+          "name": "on_goods_callback",
+          "kind": "async_function",
+          "line": 332
+        },
+        {
+          "name": "on_samsung_series_callback",
+          "kind": "async_function",
+          "line": 381
+        },
+        {
+          "name": "on_line_toggle_callback",
+          "kind": "async_function",
+          "line": 403
+        },
+        {
+          "name": "on_laptop_line_toggle",
+          "kind": "async_function",
+          "line": 428
+        },
+        {
+          "name": "on_tablet_line_toggle",
+          "kind": "async_function",
+          "line": 441
+        },
+        {
+          "name": "on_watch_line_toggle",
+          "kind": "async_function",
+          "line": 454
+        },
+        {
+          "name": "on_goods_category",
+          "kind": "async_function",
+          "line": 467
+        },
+        {
+          "name": "on_goods_category_confirm",
+          "kind": "async_function",
+          "line": 493
+        },
+        {
+          "name": "on_keywords_done",
+          "kind": "async_function",
+          "line": 508
+        }
+      ],
+      "routes": [
+        {
+          "handler": "on_bulk_select_callback",
+          "line": 207,
+          "decorator": "router.callback_query(lambda c: (c.data or '').startswith('bulk:'))"
+        },
+        {
+          "handler": "on_goods_callback",
+          "line": 332,
+          "decorator": "router.callback_query(lambda c: (c.data or '').startswith('goods:'))"
+        },
+        {
+          "handler": "on_samsung_series_callback",
+          "line": 381,
+          "decorator": "router.callback_query(lambda c: (c.data or '').startswith('sg:'))"
+        },
+        {
+          "handler": "on_line_toggle_callback",
+          "line": 403,
+          "decorator": "router.callback_query(lambda c: (c.data or '').startswith(('gt:', 'st:')))"
+        },
+        {
+          "handler": "on_laptop_line_toggle",
+          "line": 428,
+          "decorator": "router.callback_query(lambda c: (c.data or '').startswith('lt:'))"
+        },
+        {
+          "handler": "on_tablet_line_toggle",
+          "line": 441,
+          "decorator": "router.callback_query(lambda c: (c.data or '').startswith('pt:'))"
+        },
+        {
+          "handler": "on_watch_line_toggle",
+          "line": 454,
+          "decorator": "router.callback_query(lambda c: (c.data or '').startswith('wt:'))"
+        },
+        {
+          "handler": "on_goods_category",
+          "line": 467,
+          "decorator": "router.callback_query(lambda c: (c.data or '').startswith('gc:'))"
+        },
+        {
+          "handler": "on_goods_category_confirm",
+          "line": 493,
+          "decorator": "router.callback_query(lambda c: (c.data or '').startswith('gx:'))"
+        },
+        {
+          "handler": "on_keywords_done",
+          "line": 508,
+          "decorator": "router.callback_query(lambda c: (c.data or '') == 'kw:done')"
+        }
+      ],
+      "imports": [
+        "bot_ui",
+        "db",
+        "goods_tree",
+        "handlers.goods_ui",
+        "handlers.helpers",
+        "logging_setup",
+        "product_catalog"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "handlers/goods_ui.py",
+      "module": "handlers.goods_ui",
+      "docstring": "Клавиатуры и тексты раздела «Товары» (без Telegram-роутера).",
+      "symbols": [
+        {
+          "name": "_max_keyword_slots",
+          "kind": "function",
+          "line": 47
+        },
+        {
+          "name": "_flatten_groups",
+          "kind": "function",
+          "line": 51
+        },
+        {
+          "name": "_apple_models",
+          "kind": "function",
+          "line": 58
+        },
+        {
+          "name": "_samsung_models",
+          "kind": "function",
+          "line": 62
+        },
+        {
+          "name": "_samsung_series_models",
+          "kind": "function",
+          "line": 66
+        },
+        {
+          "name": "_samsung_series_for_line",
+          "kind": "function",
+          "line": 73
+        },
+        {
+          "name": "_samsung_line_back_button",
+          "kind": "function",
+          "line": 80
+        },
+        {
+          "name": "_select_models",
+          "kind": "function",
+          "line": 87
+        },
+        {
+          "name": "_toggle_models",
+          "kind": "function",
+          "line": 98
+        },
+        {
+          "name": "_goods_mobile_brands_text",
+          "kind": "function",
+          "line": 108
+        },
+        {
+          "name": "_goods_mobile_brands_keyboard",
+          "kind": "function",
+          "line": 112
+        },
+        {
+          "name": "_goods_samsung_text",
+          "kind": "function",
+          "line": 125
+        },
+        {
+          "name": "_goods_apple_lines_text",
+          "kind": "function",
+          "line": 129
+        },
+        {
+          "name": "_goods_apple_lines_keyboard",
+          "kind": "function",
+          "line": 133
+        },
+        {
+          "name": "_goods_samsung_keyboard",
+          "kind": "function",
+          "line": 149
+        },
+        {
+          "name": "_samsung_series_text",
+          "kind": "function",
+          "line": 163
+        },
+        {
+          "name": "_samsung_series_keyboard",
+          "kind": "function",
+          "line": 168
+        },
+        {
+          "name": "_line_pick_text",
+          "kind": "function",
+          "line": 190
+        },
+        {
+          "name": "_samsung_line_pick_text",
+          "kind": "function",
+          "line": 206
+        },
+        {
+          "name": "_goods_line_pick_text",
+          "kind": "function",
+          "line": 210
+        },
+        {
+          "name": "_paginated_models_keyboard",
+          "kind": "function",
+          "line": 214
+        },
+        {
+          "name": "_samsung_line_keyboard",
+          "kind": "function",
+          "line": 278
+        },
+        {
+          "name": "_goods_line_keyboard",
+          "kind": "function",
+          "line": 297
+        },
+        {
+          "name": "_goods_categories_text",
+          "kind": "function",
+          "line": 316
+        },
+        {
+          "name": "_goods_categories_keyboard",
+          "kind": "function",
+          "line": 325
+        },
+        {
+          "name": "_goods_switch_confirm_text",
+          "kind": "function",
+          "line": 346
+        },
+        {
+          "name": "_goods_switch_confirm_keyboard",
+          "kind": "function",
+          "line": 354
+        },
+        {
+          "name": "_category_lines_text",
+          "kind": "function",
+          "line": 367
+        },
+        {
+          "name": "_laptop_lines_keyboard",
+          "kind": "function",
+          "line": 371
+        },
+        {
+          "name": "_tablet_lines_keyboard",
+          "kind": "function",
+          "line": 389
+        },
+        {
+          "name": "_watch_lines_keyboard",
+          "kind": "function",
+          "line": 405
+        },
+        {
+          "name": "_flatten_line_map",
+          "kind": "function",
+          "line": 420
+        },
+        {
+          "name": "_category_line_pick_text",
+          "kind": "function",
+          "line": 424
+        },
+        {
+          "name": "_laptop_line_pick_text",
+          "kind": "function",
+          "line": 441
+        },
+        {
+          "name": "_tablet_line_pick_text",
+          "kind": "function",
+          "line": 445
+        },
+        {
+          "name": "_watch_line_pick_text",
+          "kind": "function",
+          "line": 449
+        },
+        {
+          "name": "_laptop_line_keyboard",
+          "kind": "function",
+          "line": 453
+        },
+        {
+          "name": "_tablet_line_keyboard",
+          "kind": "function",
+          "line": 472
+        },
+        {
+          "name": "_watch_line_keyboard",
+          "kind": "function",
+          "line": 491
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "bot_ui",
+        "config",
+        "goods_tree",
+        "handlers.helpers",
+        "product_catalog"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "handlers/helpers.py",
+      "module": "handlers.helpers",
+      "docstring": "Общие хелперы Telegram-хендлеров.",
+      "symbols": [
+        {
+          "name": "is_vip_user",
+          "kind": "function",
+          "line": 21
+        },
+        {
+          "name": "is_admin",
+          "kind": "function",
+          "line": 25
+        },
+        {
+          "name": "actor_user_id",
+          "kind": "function",
+          "line": 29
+        },
+        {
+          "name": "_norm_tg_username",
+          "kind": "function",
+          "line": 35
+        },
+        {
+          "name": "sync_username_from_message",
+          "kind": "function",
+          "line": 41
+        },
+        {
+          "name": "sync_username_from_callback",
+          "kind": "function",
+          "line": 51
+        },
+        {
+          "name": "load_user_from_message",
+          "kind": "function",
+          "line": 64
+        },
+        {
+          "name": "enrich_username_from_get_chat",
+          "kind": "async_function",
+          "line": 72
+        },
+        {
+          "name": "format_user_status_html",
+          "kind": "async_function",
+          "line": 89
+        },
+        {
+          "name": "require_user_cb",
+          "kind": "async_function",
+          "line": 94
+        },
+        {
+          "name": "safe_cb_answer",
+          "kind": "async_function",
+          "line": 106
+        },
+        {
+          "name": "safe_edit_message",
+          "kind": "async_function",
+          "line": 127
+        },
+        {
+          "name": "safe_edit_reply_markup",
+          "kind": "async_function",
+          "line": 150
+        },
+        {
+          "name": "flush_screen",
+          "kind": "async_function",
+          "line": 167
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "config",
+        "db",
+        "formatter",
+        "logging_setup"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "handlers/nav.py",
+      "module": "handlers.nav",
+      "docstring": "Меню: главная, цена, память, VIP, пауза, промокод.",
+      "symbols": [
+        {
+          "name": "on_vip_buy",
+          "kind": "async_function",
+          "line": 99
+        },
+        {
+          "name": "on_vip_check",
+          "kind": "async_function",
+          "line": 133
+        },
+        {
+          "name": "_price_presets_for_user",
+          "kind": "function",
+          "line": 179
+        },
+        {
+          "name": "price_presets_keyboard",
+          "kind": "function",
+          "line": 185
+        },
+        {
+          "name": "on_memory_toggle",
+          "kind": "async_function",
+          "line": 208
+        },
+        {
+          "name": "on_city_region",
+          "kind": "async_function",
+          "line": 245
+        },
+        {
+          "name": "on_city_pick",
+          "kind": "async_function",
+          "line": 274
+        },
+        {
+          "name": "on_city_select",
+          "kind": "async_function",
+          "line": 313
+        },
+        {
+          "name": "on_country",
+          "kind": "async_function",
+          "line": 338
+        },
+        {
+          "name": "on_avito_city",
+          "kind": "async_function",
+          "line": 398
+        },
+        {
+          "name": "on_nav_callback",
+          "kind": "async_function",
+          "line": 470
+        },
+        {
+          "name": "on_nav_fsm_text",
+          "kind": "async_function",
+          "line": 797
+        },
+        {
+          "name": "on_city_text",
+          "kind": "async_function",
+          "line": 807
+        },
+        {
+          "name": "on_custom_price_text",
+          "kind": "async_function",
+          "line": 916
+        },
+        {
+          "name": "on_promo_code_text",
+          "kind": "async_function",
+          "line": 954
+        }
+      ],
+      "routes": [
+        {
+          "handler": "on_vip_buy",
+          "line": 99,
+          "decorator": "router.callback_query(lambda c: (c.data or '').startswith('vip:buy:'))"
+        },
+        {
+          "handler": "on_vip_check",
+          "line": 133,
+          "decorator": "router.callback_query(lambda c: (c.data or '').startswith('vip:check:'))"
+        },
+        {
+          "handler": "on_memory_toggle",
+          "line": 208,
+          "decorator": "router.callback_query(lambda c: (c.data or '').startswith('mem:t:'))"
+        },
+        {
+          "handler": "on_city_region",
+          "line": 245,
+          "decorator": "router.callback_query(lambda c: (c.data or '').startswith('city:rgn:'))"
+        },
+        {
+          "handler": "on_city_pick",
+          "line": 274,
+          "decorator": "router.callback_query(lambda c: (c.data or '').startswith('city:pick:'))"
+        },
+        {
+          "handler": "on_city_select",
+          "line": 313,
+          "decorator": "router.callback_query(lambda c: (c.data or '').startswith('city:t:'))"
+        },
+        {
+          "handler": "on_country",
+          "line": 338,
+          "decorator": "router.callback_query(lambda c: (c.data or '').startswith('country:'))"
+        },
+        {
+          "handler": "on_avito_city",
+          "line": 398,
+          "decorator": "router.callback_query(lambda c: (c.data or '').startswith('avito:'))"
+        },
+        {
+          "handler": "on_nav_callback",
+          "line": 470,
+          "decorator": "router.callback_query(lambda c: (c.data or '').startswith('nav:'))"
+        },
+        {
+          "handler": "on_nav_fsm_text",
+          "line": 797,
+          "decorator": "router.message(StateFilter(CityInputState.waiting_text, CustomPriceState.waiting_price, PromoCodeState.waiting_code), F.text, ~F.text.startswith('/'))"
+        }
+      ],
+      "imports": [
+        "avito_catalog",
+        "avito_geo",
+        "bot_ui",
+        "config",
+        "db",
+        "handlers.admin",
+        "handlers.goods_ui",
+        "handlers.helpers",
+        "handlers.states",
+        "kufar_catalog",
+        "kufar_geo",
+        "logging_setup",
+        "marketplace.types",
+        "payments.fulfillment",
+        "payments.rollypay",
+        "poller",
+        "product_catalog"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "handlers/start.py",
+      "module": "handlers.start",
+      "docstring": "Старт, рефералка.",
+      "symbols": [
+        {
+          "name": "extract_referral_code",
+          "kind": "function",
+          "line": 20
+        },
+        {
+          "name": "present_home",
+          "kind": "async_function",
+          "line": 32
+        },
+        {
+          "name": "on_start",
+          "kind": "async_function",
+          "line": 68
+        },
+        {
+          "name": "on_any_text",
+          "kind": "async_function",
+          "line": 74
+        }
+      ],
+      "routes": [
+        {
+          "handler": "on_start",
+          "line": 68,
+          "decorator": "router.message(CommandStart())"
+        },
+        {
+          "handler": "on_any_text",
+          "line": 74,
+          "decorator": "router.message(F.text, ~F.text.startswith('/'), StateFilter(None))"
+        }
+      ],
+      "imports": [
+        "bot_ui",
+        "config",
+        "db",
+        "handlers.helpers"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "handlers/states.py",
+      "module": "handlers.states",
+      "docstring": "",
+      "symbols": [
+        {
+          "name": "PromoCodeState",
+          "kind": "class",
+          "line": 4
+        },
+        {
+          "name": "CustomPriceState",
+          "kind": "class",
+          "line": 8
+        },
+        {
+          "name": "CityInputState",
+          "kind": "class",
+          "line": 12
+        },
+        {
+          "name": "AdminPromoState",
+          "kind": "class",
+          "line": 16
+        },
+        {
+          "name": "AdminUserSearchState",
+          "kind": "class",
+          "line": 22
+        },
+        {
+          "name": "AdminVipGrantState",
+          "kind": "class",
+          "line": 26
+        }
+      ],
+      "routes": [],
+      "imports": [],
+      "parse_error": null
+    },
+    {
+      "path": "kufar_catalog.py",
+      "module": "kufar_catalog",
+      "docstring": "Каталог фасетов Kufar search-api: модели (phm), память (ppm), города (rgn).\n\nПараметры сняты с GET search-api/v2/search/rendered-paginated (не HTML).\nМультивыбор: phm=v.or:6085,6087 и ppm=v.or:20,25.\nquery= не используем: это полнотекст, а не фильтр модели.",
+      "symbols": [
+        {
+          "name": "_norm_token",
+          "kind": "function",
+          "line": 163
+        },
+        {
+          "name": "or_facet",
+          "kind": "function",
+          "line": 167
+        },
+        {
+          "name": "normalize_city",
+          "kind": "function",
+          "line": 182
+        },
+        {
+          "name": "city_label",
+          "kind": "function",
+          "line": 187
+        },
+        {
+          "name": "user_city_label",
+          "kind": "function",
+          "line": 191
+        },
+        {
+          "name": "user_rgn",
+          "kind": "function",
+          "line": 200
+        },
+        {
+          "name": "user_ar",
+          "kind": "function",
+          "line": 206
+        },
+        {
+          "name": "city_rgn",
+          "kind": "function",
+          "line": 215
+        },
+        {
+          "name": "_memory_ppm_ids",
+          "kind": "function",
+          "line": 219
+        },
+        {
+          "name": "_split_models",
+          "kind": "function",
+          "line": 230
+        },
+        {
+          "name": "catalog_search_params",
+          "kind": "function",
+          "line": 249
+        },
+        {
+          "name": "_apply_ar",
+          "kind": "function",
+          "line": 271
+        },
+        {
+          "name": "_phone_search_params",
+          "kind": "function",
+          "line": 277
+        },
+        {
+          "name": "_laptop_search_params",
+          "kind": "function",
+          "line": 300
+        },
+        {
+          "name": "_tablet_search_params",
+          "kind": "function",
+          "line": 319
+        },
+        {
+          "name": "_watch_search_params",
+          "kind": "function",
+          "line": 340
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "config",
+        "product_catalog"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "kufar_fetch.py",
+      "module": "kufar_fetch",
+      "docstring": "Загрузка и нормализация объявлений с API Kufar.",
+      "symbols": [
+        {
+          "name": "_retry_delay",
+          "kind": "function",
+          "line": 25
+        },
+        {
+          "name": "_plain_description",
+          "kind": "function",
+          "line": 51
+        },
+        {
+          "name": "_cache_description",
+          "kind": "function",
+          "line": 59
+        },
+        {
+          "name": "_param",
+          "kind": "function",
+          "line": 77
+        },
+        {
+          "name": "_param_label",
+          "kind": "function",
+          "line": 84
+        },
+        {
+          "name": "_build_location",
+          "kind": "function",
+          "line": 98
+        },
+        {
+          "name": "_build_summary",
+          "kind": "function",
+          "line": 106
+        },
+        {
+          "name": "_price_from_cents",
+          "kind": "function",
+          "line": 123
+        },
+        {
+          "name": "_photo_urls",
+          "kind": "function",
+          "line": 132
+        },
+        {
+          "name": "normalize_listing",
+          "kind": "function",
+          "line": 143
+        },
+        {
+          "name": "_next_page_cursor",
+          "kind": "function",
+          "line": 184
+        },
+        {
+          "name": "_fetch_search_page",
+          "kind": "async_function",
+          "line": 194
+        },
+        {
+          "name": "_fetch_search_params",
+          "kind": "async_function",
+          "line": 264
+        },
+        {
+          "name": "_fetch_description",
+          "kind": "async_function",
+          "line": 291
+        },
+        {
+          "name": "_enrich_description",
+          "kind": "async_function",
+          "line": 329
+        },
+        {
+          "name": "_apply_cached_description",
+          "kind": "function",
+          "line": 340
+        },
+        {
+          "name": "_normalize_raw_ads",
+          "kind": "function",
+          "line": 358
+        },
+        {
+          "name": "enrich_ads_descriptions",
+          "kind": "async_function",
+          "line": 373
+        },
+        {
+          "name": "_catalog_request_params",
+          "kind": "function",
+          "line": 403
+        },
+        {
+          "name": "fetch_ads_for_key",
+          "kind": "async_function",
+          "line": 414
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "config",
+        "filters",
+        "kufar_catalog"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "kufar_geo.py",
+      "module": "kufar_geo",
+      "docstring": "Kufar BY settlements: static map + text search for city picker.",
+      "symbols": [
+        {
+          "name": "GeoPlace",
+          "kind": "class",
+          "line": 56
+        },
+        {
+          "name": "_norm",
+          "kind": "function",
+          "line": 64
+        },
+        {
+          "name": "resolve_geo_path",
+          "kind": "function",
+          "line": 68
+        },
+        {
+          "name": "_load_places",
+          "kind": "function",
+          "line": 76
+        },
+        {
+          "name": "_shortcut_place",
+          "kind": "function",
+          "line": 109
+        },
+        {
+          "name": "search_places",
+          "kind": "function",
+          "line": 123
+        }
+      ],
+      "routes": [],
+      "imports": [],
+      "parse_error": null
+    },
+    {
+      "path": "logging_setup.py",
+      "module": "logging_setup",
+      "docstring": "Единая настройка логов для процесса бота.",
+      "symbols": [
+        {
+          "name": "configure_logging",
+          "kind": "function",
+          "line": 8
+        },
+        {
+          "name": "log_exception",
+          "kind": "function",
+          "line": 21
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "config"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "main.py",
+      "module": "main",
+      "docstring": "",
+      "symbols": [
+        {
+          "name": "main",
+          "kind": "async_function",
+          "line": 38
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "bot_ui",
+        "config",
+        "db",
+        "handlers",
+        "logging_setup",
+        "payments.webhook_server",
+        "poller"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "marketplace/__init__.py",
+      "module": "marketplace",
+      "docstring": "Marketplace package — импорты точечные из подмодулей, без тяжёлого __init__.",
+      "symbols": [],
+      "routes": [],
+      "imports": [],
+      "parse_error": null
+    },
+    {
+      "path": "marketplace/avito.py",
+      "module": "marketplace.avito",
+      "docstring": "Адаптер Avito: mock, разрешённый search API/feed и экспериментальный live endpoint.",
+      "symbols": [
+        {
+          "name": "AvitoAdapter",
+          "kind": "class",
+          "line": 29
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "avito_fetch",
+        "avito_live",
+        "config",
+        "marketplace.keys",
+        "marketplace.types"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "marketplace/keys.py",
+      "module": "marketplace.keys",
+      "docstring": "Fetch-ключи рассылки: source + категория + geo + модели + память.",
+      "symbols": [
+        {
+          "name": "user_primary_source",
+          "kind": "function",
+          "line": 22
+        },
+        {
+          "name": "user_is_kufar_pollable",
+          "kind": "function",
+          "line": 26
+        },
+        {
+          "name": "user_is_avito_pollable",
+          "kind": "function",
+          "line": 33
+        },
+        {
+          "name": "_kufar_geo_key",
+          "kind": "function",
+          "line": 43
+        },
+        {
+          "name": "_avito_geo_key",
+          "kind": "function",
+          "line": 49
+        },
+        {
+          "name": "fetch_key_for_user",
+          "kind": "function",
+          "line": 55
+        },
+        {
+          "name": "group_users_by_fetch_key",
+          "kind": "function",
+          "line": 83
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "config",
+        "kufar_catalog",
+        "marketplace.types",
+        "product_catalog"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "marketplace/kufar.py",
+      "module": "marketplace.kufar",
+      "docstring": "Адаптер Kufar.by.",
+      "symbols": [
+        {
+          "name": "KufarAdapter",
+          "kind": "class",
+          "line": 11
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "kufar_fetch",
+        "marketplace.keys",
+        "marketplace.types"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "marketplace/protocol.py",
+      "module": "marketplace.protocol",
+      "docstring": "Интерфейс адаптера маркетплейса.",
+      "symbols": [
+        {
+          "name": "MarketplaceAdapter",
+          "kind": "class",
+          "line": 12
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "marketplace.keys",
+        "marketplace.types"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "marketplace/registry.py",
+      "module": "marketplace.registry",
+      "docstring": "Реестр адаптеров маркетплейсов.",
+      "symbols": [
+        {
+          "name": "get_adapter",
+          "kind": "function",
+          "line": 15
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "marketplace.avito",
+        "marketplace.kufar",
+        "marketplace.protocol",
+        "marketplace.types"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "marketplace/types.py",
+      "module": "marketplace.types",
+      "docstring": "Общие типы маркетплейсов (Kufar, Avito).",
+      "symbols": [
+        {
+          "name": "NormalizedAd",
+          "kind": "class",
+          "line": 26
+        },
+        {
+          "name": "normalize_country",
+          "kind": "function",
+          "line": 30
+        },
+        {
+          "name": "normalize_primary_source",
+          "kind": "function",
+          "line": 35
+        },
+        {
+          "name": "default_source_for_country",
+          "kind": "function",
+          "line": 40
+        }
+      ],
+      "routes": [],
+      "imports": [],
+      "parse_error": null
+    },
+    {
+      "path": "payments/__init__.py",
+      "module": "payments",
+      "docstring": "RollyPay VIP checkout and webhook.",
+      "symbols": [],
+      "routes": [],
+      "imports": [
+        "payments.fulfillment",
+        "payments.rollypay"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "payments/fulfillment.py",
+      "module": "payments.fulfillment",
+      "docstring": "VIP payment fulfillment: create invoice + grant after paid.",
+      "symbols": [
+        {
+          "name": "usd_to_rub_amount",
+          "kind": "function",
+          "line": 38
+        },
+        {
+          "name": "resolve_plan_amount_rub",
+          "kind": "async_function",
+          "line": 45
+        },
+        {
+          "name": "make_order_id",
+          "kind": "function",
+          "line": 60
+        },
+        {
+          "name": "start_vip_checkout",
+          "kind": "async_function",
+          "line": 64
+        },
+        {
+          "name": "fulfill_vip_payment",
+          "kind": "function",
+          "line": 107
+        },
+        {
+          "name": "notify_vip_granted",
+          "kind": "async_function",
+          "line": 135
+        },
+        {
+          "name": "check_and_fulfill_payment",
+          "kind": "async_function",
+          "line": 149
+        },
+        {
+          "name": "poll_pending_vip_payments",
+          "kind": "async_function",
+          "line": 178
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "config",
+        "db",
+        "payments.rollypay"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "payments/rollypay.py",
+      "module": "payments.rollypay",
+      "docstring": "Async RollyPay API client + webhook HMAC verification.",
+      "symbols": [
+        {
+          "name": "RollyPayError",
+          "kind": "class",
+          "line": 28
+        },
+        {
+          "name": "format_amount_rub",
+          "kind": "function",
+          "line": 35
+        },
+        {
+          "name": "verify_webhook_signature",
+          "kind": "function",
+          "line": 42
+        },
+        {
+          "name": "_request",
+          "kind": "async_function",
+          "line": 67
+        },
+        {
+          "name": "create_payment",
+          "kind": "async_function",
+          "line": 107
+        },
+        {
+          "name": "get_payment",
+          "kind": "async_function",
+          "line": 130
+        },
+        {
+          "name": "get_rub_usdt_rate",
+          "kind": "async_function",
+          "line": 141
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "config"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "payments/webhook_server.py",
+      "module": "payments.webhook_server",
+      "docstring": "HTTP webhook server for RollyPay (alongside Telegram polling).",
+      "symbols": [
+        {
+          "name": "_is_paid_event",
+          "kind": "function",
+          "line": 29
+        },
+        {
+          "name": "_extract_ids",
+          "kind": "function",
+          "line": 40
+        },
+        {
+          "name": "handle_health",
+          "kind": "async_function",
+          "line": 57
+        },
+        {
+          "name": "handle_rollypay_webhook",
+          "kind": "async_function",
+          "line": 61
+        },
+        {
+          "name": "create_webhook_app",
+          "kind": "function",
+          "line": 104
+        },
+        {
+          "name": "start_webhook_server",
+          "kind": "async_function",
+          "line": 112
+        },
+        {
+          "name": "vip_payment_poll_loop",
+          "kind": "async_function",
+          "line": 127
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "config",
+        "payments.fulfillment",
+        "payments.rollypay"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "poller.py",
+      "module": "poller",
+      "docstring": "Фоновая рассылка: парсинг Kufar и отправка подходящих объявлений подписчикам.",
+      "symbols": [
+        {
+          "name": "_evict_stale_fetch_cache",
+          "kind": "function",
+          "line": 84
+        },
+        {
+          "name": "_first_run_digest_msg",
+          "kind": "function",
+          "line": 108
+        },
+        {
+          "name": "_description_candidates",
+          "kind": "function",
+          "line": 114
+        },
+        {
+          "name": "_ingest_market_prices_from_ads",
+          "kind": "function",
+          "line": 130
+        },
+        {
+          "name": "_is_vip_user",
+          "kind": "function",
+          "line": 158
+        },
+        {
+          "name": "_poll_source",
+          "kind": "function",
+          "line": 162
+        },
+        {
+          "name": "_user_interval",
+          "kind": "function",
+          "line": 166
+        },
+        {
+          "name": "_user_last_run",
+          "kind": "function",
+          "line": 176
+        },
+        {
+          "name": "_seconds_until_due",
+          "kind": "function",
+          "line": 188
+        },
+        {
+          "name": "_should_process_user",
+          "kind": "function",
+          "line": 195
+        },
+        {
+          "name": "_poll_sleep_seconds",
+          "kind": "function",
+          "line": 205
+        },
+        {
+          "name": "_due_users_by_source",
+          "kind": "function",
+          "line": 237
+        },
+        {
+          "name": "_mark_user_polled",
+          "kind": "function",
+          "line": 251
+        },
+        {
+          "name": "_notify_vip_expired",
+          "kind": "async_function",
+          "line": 267
+        },
+        {
+          "name": "_is_unreachable_chat",
+          "kind": "function",
+          "line": 278
+        },
+        {
+          "name": "_send_ad",
+          "kind": "async_function",
+          "line": 291
+        },
+        {
+          "name": "_process_user",
+          "kind": "async_function",
+          "line": 374
+        },
+        {
+          "name": "_batch_enrich_vip_descriptions",
+          "kind": "async_function",
+          "line": 496
+        },
+        {
+          "name": "_fetch_catalog_groups",
+          "kind": "async_function",
+          "line": 549
+        },
+        {
+          "name": "_dispatch_due",
+          "kind": "async_function",
+          "line": 593
+        },
+        {
+          "name": "load_user_ads_now",
+          "kind": "async_function",
+          "line": 700
+        },
+        {
+          "name": "poller",
+          "kind": "async_function",
+          "line": 736
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "config",
+        "db",
+        "filters",
+        "formatter",
+        "kufar_fetch",
+        "logging_setup",
+        "marketplace.keys",
+        "marketplace.registry",
+        "marketplace.types",
+        "product_catalog",
+        "user_matching"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "product_catalog.py",
+      "module": "product_catalog",
+      "docstring": "Категории товаров бота: одна активная на пользователя.\n\nСмартфоны — Apple и Samsung (как раньше).\nНоутбуки / планшеты / часы — только Apple, примерно с 2020.",
+      "symbols": [
+        {
+          "name": "normalize_category",
+          "kind": "function",
+          "line": 150
+        },
+        {
+          "name": "category_label",
+          "kind": "function",
+          "line": 155
+        },
+        {
+          "name": "is_phones_category",
+          "kind": "function",
+          "line": 159
+        },
+        {
+          "name": "_token_label",
+          "kind": "function",
+          "line": 189
+        },
+        {
+          "name": "model_label",
+          "kind": "function",
+          "line": 198
+        }
+      ],
+      "routes": [],
+      "imports": [],
+      "parse_error": null
+    },
+    {
+      "path": "scripts/build_kufar_geo.py",
+      "module": "scripts.build_kufar_geo",
+      "docstring": "One-off: build data/kufar_geo.json from Kufar import documentation.",
+      "symbols": [
+        {
+          "name": "fetch_doc",
+          "kind": "function",
+          "line": 29
+        },
+        {
+          "name": "parse_places",
+          "kind": "function",
+          "line": 36
+        },
+        {
+          "name": "main",
+          "kind": "function",
+          "line": 71
+        }
+      ],
+      "routes": [],
+      "imports": [],
+      "parse_error": null
+    },
+    {
+      "path": "scripts/project_router.py",
+      "module": "scripts.project_router",
+      "docstring": "Find relevant Kufi Bot files using the generated feature and module maps.",
+      "symbols": [
+        {
+          "name": "tokens",
+          "kind": "function",
+          "line": 15
+        },
+        {
+          "name": "score",
+          "kind": "function",
+          "line": 19
+        },
+        {
+          "name": "main",
+          "kind": "function",
+          "line": 26
+        }
+      ],
+      "routes": [],
+      "imports": [],
+      "parse_error": null
+    },
+    {
+      "path": "scripts/update_project_map.py",
+      "module": "scripts.update_project_map",
+      "docstring": "Build a searchable code/navigation map for the Kufi Bot repository.",
+      "symbols": [
+        {
+          "name": "module_name",
+          "kind": "function",
+          "line": 20
+        },
+        {
+          "name": "discover_python_files",
+          "kind": "function",
+          "line": 28
+        },
+        {
+          "name": "local_import_name",
+          "kind": "function",
+          "line": 38
+        },
+        {
+          "name": "collect_file",
+          "kind": "function",
+          "line": 49
+        },
+        {
+          "name": "load_features",
+          "kind": "function",
+          "line": 104
+        },
+        {
+          "name": "validate_feature_routes",
+          "kind": "function",
+          "line": 111
+        },
+        {
+          "name": "generate_module_index",
+          "kind": "function",
+          "line": 132
+        },
+        {
+          "name": "generate_project_map",
+          "kind": "function",
+          "line": 145
+        },
+        {
+          "name": "generate_dependencies",
+          "kind": "function",
+          "line": 203
+        },
+        {
+          "name": "build",
+          "kind": "function",
+          "line": 224
+        },
+        {
+          "name": "main",
+          "kind": "function",
+          "line": 239
+        }
+      ],
+      "routes": [],
+      "imports": [],
+      "parse_error": null
+    },
+    {
+      "path": "tests/test_avito_track.py",
+      "module": "tests.test_avito_track",
+      "docstring": "Avito adapter, mock/feed fetch, and poll eligibility.",
+      "symbols": [
+        {
+          "name": "AvitoAdapterTests",
+          "kind": "class",
+          "line": 26
+        },
+        {
+          "name": "AvitoMockFetchTests",
+          "kind": "class",
+          "line": 133
+        },
+        {
+          "name": "AvitoFeedFetchTests",
+          "kind": "class",
+          "line": 150
+        },
+        {
+          "name": "AvitoCatalogTests",
+          "kind": "class",
+          "line": 189
+        },
+        {
+          "name": "AvitoLiveFetchTests",
+          "kind": "class",
+          "line": 265
+        },
+        {
+          "name": "AvitoSearchFetchTests",
+          "kind": "class",
+          "line": 319
+        },
+        {
+          "name": "AvitoRegistryTests",
+          "kind": "class",
+          "line": 351
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "avito_catalog",
+        "avito_fetch",
+        "avito_live",
+        "marketplace.avito",
+        "marketplace.keys",
+        "marketplace.registry",
+        "marketplace.types"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "tests/test_currency_display.py",
+      "module": "tests.test_currency_display",
+      "docstring": "Тройное отображение цен.",
+      "symbols": [
+        {
+          "name": "CurrencyDisplayTests",
+          "kind": "class",
+          "line": 14
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "currency_display",
+        "marketplace.types"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "tests/test_db_geo.py",
+      "module": "tests.test_db_geo",
+      "docstring": "DB geo columns and update_geo.",
+      "symbols": [
+        {
+          "name": "GeoDbTests",
+          "kind": "class",
+          "line": 10
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "db",
+        "marketplace.types"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "tests/test_filters.py",
+      "module": "tests.test_filters",
+      "docstring": "Тесты правил отбора объявлений.",
+      "symbols": [
+        {
+          "name": "_ad",
+          "kind": "function",
+          "line": 22
+        },
+        {
+          "name": "ExchangeAdTests",
+          "kind": "class",
+          "line": 46
+        },
+        {
+          "name": "SmartFilterTests",
+          "kind": "class",
+          "line": 97
+        },
+        {
+          "name": "JunkListingTests",
+          "kind": "class",
+          "line": 247
+        },
+        {
+          "name": "MemoryFilterTests",
+          "kind": "class",
+          "line": 303
+        },
+        {
+          "name": "SamsungFilterTests",
+          "kind": "class",
+          "line": 352
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "filters"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "tests/test_formatter_ad.py",
+      "module": "tests.test_formatter_ad",
+      "docstring": "Формат карточки объявления.",
+      "symbols": [
+        {
+          "name": "FormatAdTests",
+          "kind": "class",
+          "line": 7
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "formatter"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "tests/test_formatter_time.py",
+      "module": "tests.test_formatter_time",
+      "docstring": "",
+      "symbols": [
+        {
+          "name": "FormatterTimeTests",
+          "kind": "class",
+          "line": 8
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "config",
+        "formatter"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "tests/test_geo.py",
+      "module": "tests.test_geo",
+      "docstring": "Geo lookup: search_places and local filter.",
+      "symbols": [
+        {
+          "name": "GeoSearchTests",
+          "kind": "class",
+          "line": 8
+        },
+        {
+          "name": "GeoLocationFilterTests",
+          "kind": "class",
+          "line": 29
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "kufar_geo",
+        "user_matching"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "tests/test_goods_handlers.py",
+      "module": "tests.test_goods_handlers",
+      "docstring": "Проверка, что ветка «Товары» не падает с NameError.",
+      "symbols": [
+        {
+          "name": "GoodsUiImportTests",
+          "kind": "class",
+          "line": 15
+        },
+        {
+          "name": "HomeUiTests",
+          "kind": "class",
+          "line": 34
+        },
+        {
+          "name": "ModelLabelTests",
+          "kind": "class",
+          "line": 75
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "bot_ui",
+        "handlers.goods_ui",
+        "product_catalog"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "tests/test_goods_tree.py",
+      "module": "tests.test_goods_tree",
+      "docstring": "Тесты разбиения каталога по линейкам товаров.",
+      "symbols": [
+        {
+          "name": "GoodsTreeTests",
+          "kind": "class",
+          "line": 25
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "config",
+        "goods_tree",
+        "product_catalog"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "tests/test_ideal_filters.py",
+      "module": "tests.test_ideal_filters",
+      "docstring": "Тесты VIP-потока «Идеальные (бета)».",
+      "symbols": [
+        {
+          "name": "_ad",
+          "kind": "function",
+          "line": 19
+        },
+        {
+          "name": "IdealBatteryParserTests",
+          "kind": "class",
+          "line": 40
+        },
+        {
+          "name": "IdealPreTests",
+          "kind": "class",
+          "line": 47
+        },
+        {
+          "name": "IdealStrictTests",
+          "kind": "class",
+          "line": 82
+        },
+        {
+          "name": "IdealBaseFilterTests",
+          "kind": "class",
+          "line": 157
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "filters"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "tests/test_kufar_catalog.py",
+      "module": "tests.test_kufar_catalog",
+      "docstring": "Каталожные запросы Kufar: фасеты, ключ fetch, группировка пользователей.",
+      "symbols": [
+        {
+          "name": "CatalogParamsTests",
+          "kind": "class",
+          "line": 23
+        },
+        {
+          "name": "FetchKeyTests",
+          "kind": "class",
+          "line": 152
+        },
+        {
+          "name": "CatalogFilterTests",
+          "kind": "class",
+          "line": 236
+        },
+        {
+          "name": "CatalogMatchSafetyTests",
+          "kind": "class",
+          "line": 297
+        },
+        {
+          "name": "NormalizeListingTests",
+          "kind": "class",
+          "line": 365
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "filters",
+        "kufar_catalog",
+        "kufar_fetch",
+        "marketplace.keys"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "tests/test_marketplace.py",
+      "module": "tests.test_marketplace",
+      "docstring": "Marketplace layer: types, registry, Kufar adapter.",
+      "symbols": [
+        {
+          "name": "MarketplaceNormalizeTests",
+          "kind": "class",
+          "line": 10
+        },
+        {
+          "name": "MarketplaceRegistryTests",
+          "kind": "class",
+          "line": 31
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "marketplace.kufar",
+        "marketplace.registry",
+        "marketplace.types"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "tests/test_poller.py",
+      "module": "tests.test_poller",
+      "docstring": "Интервалы poller: VIP часто, обычные реже, без полной паузы после цикла.",
+      "symbols": [
+        {
+          "name": "PollerIntervalTests",
+          "kind": "class",
+          "line": 30
+        },
+        {
+          "name": "PollerFetchCacheTests",
+          "kind": "class",
+          "line": 105
+        },
+        {
+          "name": "DescriptionCandidateTests",
+          "kind": "class",
+          "line": 131
+        },
+        {
+          "name": "AvitoDeliveryTests",
+          "kind": "class",
+          "line": 150
+        },
+        {
+          "name": "DescriptionCacheTests",
+          "kind": "class",
+          "line": 200
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "config",
+        "kufar_fetch",
+        "marketplace.keys",
+        "marketplace.types",
+        "poller"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "tests/test_price_format.py",
+      "module": "tests.test_price_format",
+      "docstring": "UI price formatting by country.",
+      "symbols": [
+        {
+          "name": "PriceFormatTests",
+          "kind": "class",
+          "line": 14
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "config",
+        "marketplace.types"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "tests/test_price_retention.py",
+      "module": "tests.test_price_retention",
+      "docstring": "Тесты retention таблиц цен (market_prices, sent_prices).",
+      "symbols": [
+        {
+          "name": "_reload_db",
+          "kind": "function",
+          "line": 13
+        },
+        {
+          "name": "PriceRetentionTests",
+          "kind": "class",
+          "line": 24
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "config",
+        "db"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "tests/test_project_router.py",
+      "module": "tests.test_project_router",
+      "docstring": "Smoke tests for the repository navigation router.",
+      "symbols": [
+        {
+          "name": "ProjectRouterTests",
+          "kind": "class",
+          "line": 12
+        }
+      ],
+      "routes": [],
+      "imports": [],
+      "parse_error": null
+    },
+    {
+      "path": "tests/test_referrals.py",
+      "module": "tests.test_referrals",
+      "docstring": "Тесты реферальной системы (in-memory SQLite).",
+      "symbols": [
+        {
+          "name": "_reload_db",
+          "kind": "function",
+          "line": 13
+        },
+        {
+          "name": "ReferralTests",
+          "kind": "class",
+          "line": 24
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "config",
+        "db"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "tests/test_sprint2.py",
+      "module": "tests.test_sprint2",
+      "docstring": "Тесты спринта 2: пагинация Kufar, prune seen_ads, poll timestamps.",
+      "symbols": [
+        {
+          "name": "_reload_db",
+          "kind": "function",
+          "line": 14
+        },
+        {
+          "name": "Sprint2Tests",
+          "kind": "class",
+          "line": 25
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "config",
+        "db",
+        "kufar_fetch"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "tests/test_vip_limits.py",
+      "module": "tests.test_vip_limits",
+      "docstring": "Regular keyword/memory limits and VIP demotion trim.",
+      "symbols": [
+        {
+          "name": "VipDemotionLimitsTests",
+          "kind": "class",
+          "line": 13
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "config",
+        "db"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "tests/test_vip_payments.py",
+      "module": "tests.test_vip_payments",
+      "docstring": "RollyPay webhook signature and VIP payment DB flow.",
+      "symbols": [
+        {
+          "name": "RollyPaySignatureTests",
+          "kind": "class",
+          "line": 18
+        },
+        {
+          "name": "VipPlanTests",
+          "kind": "class",
+          "line": 50
+        },
+        {
+          "name": "VipPaymentDbTests",
+          "kind": "class",
+          "line": 64
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "config",
+        "db",
+        "payments.fulfillment",
+        "payments.rollypay"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "user_matching.py",
+      "module": "user_matching",
+      "docstring": "Сопоставление объявлений Kufar с фильтрами пользователя (ядро рассылки).",
+      "symbols": [
+        {
+          "name": "_is_avito_user",
+          "kind": "function",
+          "line": 26
+        },
+        {
+          "name": "_memory_filter_for",
+          "kind": "function",
+          "line": 30
+        },
+        {
+          "name": "_avito_junk_reject",
+          "kind": "function",
+          "line": 34
+        },
+        {
+          "name": "geo_location_matches",
+          "kind": "function",
+          "line": 40
+        },
+        {
+          "name": "_passes_base",
+          "kind": "function",
+          "line": 72
+        },
+        {
+          "name": "_log_reject",
+          "kind": "function",
+          "line": 92
+        },
+        {
+          "name": "_market_cache_key",
+          "kind": "function",
+          "line": 111
+        },
+        {
+          "name": "_market_avg",
+          "kind": "function",
+          "line": 115
+        },
+        {
+          "name": "_match_vip_ads",
+          "kind": "function",
+          "line": 129
+        },
+        {
+          "name": "_below_market_accept",
+          "kind": "function",
+          "line": 150
+        },
+        {
+          "name": "_ideal_pre_accept",
+          "kind": "function",
+          "line": 159
+        },
+        {
+          "name": "_exchange_accept",
+          "kind": "function",
+          "line": 174
+        },
+        {
+          "name": "match_ads_for_user",
+          "kind": "function",
+          "line": 187
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "config",
+        "db",
+        "filters",
+        "filters_avito",
+        "marketplace.keys",
+        "marketplace.types",
+        "product_catalog"
+      ],
+      "parse_error": null
+    }
+  ]
+}

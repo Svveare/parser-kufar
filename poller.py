@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
+from weakref import WeakValueDictionary
 
 import aiohttp
 
@@ -68,6 +69,11 @@ log = logging.getLogger("kufar_bot.poller")
 
 first_run_notified: set[int] = set()
 _fetch_cache: dict[FetchKey, tuple[float, list[dict]]] = {}
+_fetch_key_locks: WeakValueDictionary[FetchKey, asyncio.Lock] = WeakValueDictionary()
+_user_dispatch_locks: WeakValueDictionary[int, asyncio.Lock] = WeakValueDictionary()
+_manual_load_locks: WeakValueDictionary[int, asyncio.Lock] = WeakValueDictionary()
+_manual_load_at: dict[int, float] = {}
+MANUAL_LOAD_COOLDOWN_SECONDS = 60.0
 FETCH_KEY_CONCURRENCY = 3
 POLL_DUE_SLEEP_FLOOR = 1.0
 _last_description_metrics = (0.0, 0.0, 0)
@@ -563,16 +569,22 @@ async def _fetch_catalog_groups(
     if keys_to_fetch:
         sem = asyncio.Semaphore(FETCH_KEY_CONCURRENCY)
 
-        async def _one(key: FetchKey) -> tuple[FetchKey, list[dict]]:
-            async with sem:
-                ads = await get_adapter(key[0]).fetch_for_key(key, session=session)
-            return key, ads
+        async def _one(key: FetchKey) -> tuple[FetchKey, list[dict], bool]:
+            lock = _fetch_key_locks.setdefault(key, asyncio.Lock())
+            async with lock:
+                current_time = time.time()
+                cached = _fetch_cache.get(key)
+                if cached and current_time - cached[0] < FEED_REFRESH_SECONDS:
+                    return key, cached[1], False
+                async with sem:
+                    ads = await get_adapter(key[0]).fetch_for_key(key, session=session)
+                _fetch_cache[key] = (time.time(), ads)
+                return key, ads, True
 
         batches = await asyncio.gather(*(_one(key) for key in keys_to_fetch))
-        for key, ads in batches:
-            _fetch_cache[key] = (now, ads)
+        for key, ads, was_fetched in batches:
             ads_by_key[key] = ads
-            if fresh_keys is not None:
+            if was_fetched and fresh_keys is not None:
                 fresh_keys.add(key)
 
     return ads_by_key
@@ -583,9 +595,9 @@ async def _dispatch_due(
     due: list[dict],
     *,
     source: str = SOURCE_KUFAR,
-) -> None:
+) -> int:
     if not due:
-        return
+        return 0
     sql_metrics_snapshot(reset=True)
     src = normalize_primary_source(source)
     group_started = time.perf_counter()
@@ -649,27 +661,29 @@ async def _dispatch_due(
         for key, group_users in groups.items():
             ads = ads_by_key.get(key) or []
             for user in group_users:
-                try:
-                    chat_id = int(user["chat_id"])
-                    prematched = matched_by_chat.get(chat_id)
-                    if prematched is None:
-                        user_match_started = time.perf_counter()
-                        prematched = match_ads_for_user(user, ads, market_cache)
-                        match_seconds += time.perf_counter() - user_match_started
-                    sent_count += await _process_user(
-                        bot,
-                        user,
-                        ads,
-                        market_cache,
-                        matched=prematched,
-                        session=session,
-                    )
-                    _mark_user_polled(user)
-                except Exception:
-                    _mark_user_polled(user)
-                    log_exception(
-                        log, "poll user failed chat_id=%s", user["chat_id"]
-                    )
+                chat_id = int(user["chat_id"])
+                user_lock = _user_dispatch_locks.setdefault(chat_id, asyncio.Lock())
+                async with user_lock:
+                    try:
+                        prematched = matched_by_chat.get(chat_id)
+                        if prematched is None:
+                            user_match_started = time.perf_counter()
+                            prematched = match_ads_for_user(user, ads, market_cache)
+                            match_seconds += time.perf_counter() - user_match_started
+                        sent_count += await _process_user(
+                            bot,
+                            user,
+                            ads,
+                            market_cache,
+                            matched=prematched,
+                            session=session,
+                        )
+                        _mark_user_polled(user)
+                    except Exception:
+                        _mark_user_polled(user)
+                        log_exception(
+                            log, "poll user failed chat_id=%s", user["chat_id"]
+                        )
         delivery_seconds = time.perf_counter() - delivery_started
         sql_count, sql_seconds = sql_metrics_snapshot(reset=True)
         log.info(
@@ -681,6 +695,43 @@ async def _dispatch_due(
             sql_count,
             sql_seconds,
         )
+        return sent_count
+
+async def load_user_ads_now(bot: Bot, user: dict) -> int:
+    """Выполняет разовый поиск для одного пользователя с cooldown и защитой от дублей."""
+    if not isinstance(user, dict) or user.get("chat_id") is None:
+        raise ValueError("Не удалось определить пользователя.")
+    chat_id = int(user["chat_id"])
+    source = user_primary_source(user)
+    if not (user.get("keywords") or []):
+        raise ValueError("Сначала выберите хотя бы одну модель в разделе «Товары».")
+    if source == SOURCE_AVITO and not user_is_avito_pollable(user):
+        raise ValueError(
+            "Avito ещё не готов к поиску: подключите разрешённый API или партнёрский фид и выберите город."
+        )
+    if source == SOURCE_KUFAR and not user_is_kufar_pollable(user):
+        raise ValueError(
+            "Не удалось определить регион Kufar. Проверьте страну и город в настройках."
+        )
+    if not group_users_by_fetch_key([user]):
+        raise ValueError("Для текущих фильтров нет доступного поискового источника.")
+
+    lock = _manual_load_locks.setdefault(chat_id, asyncio.Lock())
+    async with lock:
+        now = time.monotonic()
+        last = _manual_load_at.get(chat_id, 0.0)
+        remaining = MANUAL_LOAD_COOLDOWN_SECONDS - (now - last)
+        if remaining > 0:
+            raise ValueError(
+                f"Повторная загрузка будет доступна через {max(1, int(remaining))} сек."
+            )
+        _manual_load_at[chat_id] = now
+        if len(_manual_load_at) > 5000:
+            cutoff = now - MANUAL_LOAD_COOLDOWN_SECONDS * 2
+            for stale_chat_id, loaded_at in list(_manual_load_at.items()):
+                if loaded_at < cutoff:
+                    _manual_load_at.pop(stale_chat_id, None)
+        return await _dispatch_due(bot, [user], source=source)
 
 async def poller(bot: Bot) -> None:
     # Тяжёлые операции (expire/prune) не обязательно делать каждый цикл.

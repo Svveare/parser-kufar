@@ -1,4 +1,4 @@
-"""Live fetch Avito через публичный JSON API (без внешнего collector)."""
+"""Экспериментальный fetch через внутренний web-endpoint Avito; не публичный API."""
 from __future__ import annotations
 
 import asyncio

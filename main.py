@@ -15,6 +15,7 @@ from config import (
     AVITO_FEED_FILE,
     AVITO_FEED_URL,
     AVITO_LIVE_ENABLED,
+    AVITO_PROVIDER_CONFIGURED,
     AVITO_SEARCH_URL,
     CHECK_INTERVAL,
     MARKET_DISCOUNT_THRESHOLD,
@@ -93,12 +94,12 @@ async def main() -> None:
     elif AVITO_ENABLED and AVITO_FEED_URL:
         log.info("avito feed configured url=%s", AVITO_FEED_URL)
     elif AVITO_ENABLED and AVITO_LIVE_ENABLED:
-        log.info("avito live fetch enabled (built-in web API)")
+        log.warning("avito experimental live endpoint enabled; verify permission and stability")
     elif AVITO_ENABLED and AVITO_FEED_FILE:
         log.info("avito feed file=%s", AVITO_FEED_FILE)
-    elif AVITO_ENABLED:
+    elif AVITO_ENABLED and not AVITO_PROVIDER_CONFIGURED:
         log.warning(
-            "AVITO_ENABLED but no data channel — set AVITO_LIVE_ENABLED or external URL"
+            "AVITO_ENABLED but no authorized data provider — configure AVITO_SEARCH_URL or AVITO_FEED_URL"
         )
 
     poll_task = asyncio.create_task(poller(bot))

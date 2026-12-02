@@ -62,8 +62,13 @@ class HomeUiTests(unittest.TestCase):
         user = {"active": True, "product_category": "phones"}
         kb = home_keyboard(is_admin=False, user=user)
         labels = [[btn.text for btn in row] for row in kb.inline_keyboard]
+        self.assertIn(["⬇️ Загрузить объявления"], labels)
         self.assertIn(["⭐ VIP", "💡 Помощь"], labels)
         self.assertIn(["📱 Товары", "💰 Цена", "💾 Память"], labels)
+        self.assertEqual(
+            next(btn.callback_data for row in kb.inline_keyboard for btn in row if btn.text == "⬇️ Загрузить объявления"),
+            "nav:load_ads",
+        )
         self.assertIn(["🌍 Страна", "📍 Город"], labels)
 
 

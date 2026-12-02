@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-from config import AVITO_ENABLED, DEFAULT_MEMORY_VOLUMES, MEMORY_VOLUME_OPTIONS
+from config import AVITO_PROVIDER_CONFIGURED, DEFAULT_MEMORY_VOLUMES, MEMORY_VOLUME_OPTIONS
 from kufar_catalog import _norm_token, user_ar, user_rgn
 from marketplace.types import (
     COUNTRY_BY,
@@ -31,7 +31,7 @@ def user_is_kufar_pollable(user: dict | None) -> bool:
 
 
 def user_is_avito_pollable(user: dict | None) -> bool:
-    if not AVITO_ENABLED or not user:
+    if not AVITO_PROVIDER_CONFIGURED or not user:
         return False
     country = normalize_country(user.get("country"))
     if country != COUNTRY_RU or user_primary_source(user) != SOURCE_AVITO:
