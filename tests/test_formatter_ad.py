@@ -1,7 +1,8 @@
 """Формат карточки объявления."""
 import unittest
 
-from formatter import format_ad
+from formatter import format_ad, truncate_ad_caption
+from html.parser import HTMLParser
 
 
 class FormatAdTests(unittest.TestCase):
@@ -45,6 +46,24 @@ class FormatAdTests(unittest.TestCase):
         self.assertIn("Средняя цена", text)
         self.assertIn("Ниже средней", text)
         self.assertIn("Открыть на Kufar", text)
+
+    def test_long_caption_keeps_balanced_html_and_source_link(self) -> None:
+        raw = (
+            "<b>" + "Описание " * 300 + "</b>\n\n"
+            '🔗 <a href="https://www.kufar.by/item/1">Открыть на Kufar</a>'
+        )
+        text = truncate_ad_caption(raw)
+        self.assertIn("Открыть на Kufar", text)
+        self.assertEqual(text.count("<b>"), text.count("</b>"))
+        self.assertEqual(text.count("<a "), text.count("</a>"))
+        self.assertEqual(text.count("…"), 1)
+
+        class HTMLCheck(HTMLParser):
+            pass
+
+        parser = HTMLCheck()
+        parser.feed(text)
+        parser.close()
 
     def test_market_avg_triple(self) -> None:
         ad = self._sample_ad()

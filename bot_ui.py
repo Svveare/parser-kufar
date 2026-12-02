@@ -1,5 +1,6 @@
 """Тексты и клавиатуры бота — отдельно от обработчиков."""
 import time
+from html import escape
 
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
@@ -46,28 +47,31 @@ TERMS_OF_SERVICE_URL = "https://telegra.ph/PUBLICHNAYA-OFERTA-08-12-15"
 SUPPORT_URL = "https://t.me/kufiBY"
 
 HELP_TEXT_BY = (
-    "💡 <b>Помощь</b>\n\n"
-    "Kufi отслеживает новые предложения на <b>Kufar.by</b> и помогает находить выгодные варианты. "
-    "Цены — в <b>Br</b>.\n\n"
-    "1. 📱 <b>Товары</b> — модель\n"
-    "2. 💰 <b>Цена</b> и 📍 <b>Город</b>\n"
-    "3. 🔔 <b>Включить</b> уведомления\n\n"
-    "⭐ Сохраняй объявления в избранное — Kufi сообщит, если их цена изменится.\n"
-    "Полная ручная загрузка и фотографии — в VIP.\n\n"
-    "Новости и документы — кнопки ниже."
+    "✨ <b>Kufi · помощь</b>\n"
+    "<i>Поиск техники на Kufar</i>\n\n"
+    "<b>Как начать</b>\n"
+    "1. Выбери категорию и модели.\n"
+    "2. Укажи бюджет и город.\n"
+    "3. Включи уведомления — Kufi будет присылать новые подходящие объявления.\n\n"
+    "<b>Полезные возможности</b>\n"
+    "⭐ Сохраняй объявления и следи за изменением цены.\n"
+    "📊 Сравнивай цены по собранной ботом выборке.\n"
+    "💎 В VIP доступны ручная проверка рынка, расширенный выбор моделей и фотографии.\n\n"
+    "<i>Нужна помощь? Напиши в поддержку.</i>"
 )
 
 HELP_TEXT_RU = (
-    "💡 <b>Помощь</b>\n\n"
-    "Kufi отслеживает новые предложения на <b>Avito</b> и помогает находить выгодные варианты. "
-    "Цены — в <b>₽</b>.\n\n"
-    "1. 📍 <b>Город</b>\n"
-    "2. 📱 <b>Товары</b> — модель\n"
-    "3. 💰 <b>Цена</b>\n"
-    "4. 🔔 <b>Включить</b> уведомления\n\n"
-    "⭐ Сохраняй объявления в избранное — Kufi сообщит, если их цена изменится.\n"
-    "Полная ручная загрузка и фотографии — в VIP.\n\n"
-    "Новости и документы — кнопки ниже."
+    "✨ <b>Kufi · помощь</b>\n"
+    "<i>Поиск техники на Avito</i>\n\n"
+    "<b>Как начать</b>\n"
+    "1. Выбери категорию и модели.\n"
+    "2. Укажи бюджет и город.\n"
+    "3. Включи уведомления — Kufi будет присылать новые подходящие объявления, когда источник подключён.\n\n"
+    "<b>Полезные возможности</b>\n"
+    "⭐ Сохраняй объявления и следи за изменением цены.\n"
+    "📊 Сравнивай цены по собранной ботом выборке.\n"
+    "💎 В VIP доступны ручная проверка рынка, расширенный выбор моделей и фотографии.\n\n"
+    "<i>Нужна помощь? Напиши в поддержку.</i>"
 )
 
 
@@ -88,6 +92,15 @@ def _memory_display(volumes: list[str] | None) -> str:
     vols = volumes or list(DEFAULT_MEMORY_VOLUMES)
     parts = [format_memory_volume(v) for v in vols]
     return ", ".join(parts) if parts else format_memory_volume("64")
+
+
+def condition_filter_label(user: dict | None) -> str:
+    value = str((user or {}).get("condition_filter") or "any")
+    return {
+        "any": "Любое состояние",
+        "good": "Хорошее и лучше",
+        "new": "Только новое",
+    }.get(value, "Любое состояние")
 
 
 def _vip_status_lines(user: dict | None) -> list[str]:
@@ -115,6 +128,14 @@ def referral_link_for_user(user: dict | None) -> str:
 
 def back_row() -> list[InlineKeyboardButton]:
     return [InlineKeyboardButton(text="⬅️ Назад", callback_data="nav:home")]
+
+
+def settings_back_row() -> list[InlineKeyboardButton]:
+    return [InlineKeyboardButton(text="← Настройки", callback_data="nav:settings")]
+
+
+def location_back_row() -> list[InlineKeyboardButton]:
+    return [InlineKeyboardButton(text="← Местоположение", callback_data="nav:location")]
 
 
 def back_keyboard() -> InlineKeyboardMarkup:
@@ -148,65 +169,65 @@ def user_avito_city_label(user: dict | None) -> str:
 
 def home_text(user: dict | None, *, is_new: bool) -> str:
     if user is None:
-        return "✨ <b>Kufi</b>\nНажмите <code>/start</code>"
+        return "✨ <b>Kufi</b>\nНажми <code>/start</code>, чтобы открыть меню."
 
-    active = user.get("active")
+    active = bool(user.get("active"))
     models_n = _kw_count(user)
     max_p = user.get("max_price") or 0
-    status = "🔔 вкл." if active else "⏸ пауза"
+    status = "🟢 <b>Поиск включён</b>" if active else "⏸ <b>Поиск на паузе</b>"
     source_line = user_source_label(user)
     cat = category_label(user.get("product_category"))
     country = normalize_country(user.get("country"))
-    if country == COUNTRY_RU:
-        geo = user_avito_city_label(user)
-    else:
-        geo = user_city_label(user)
+    geo = user_avito_city_label(user) if country == COUNTRY_RU else user_city_label(user)
 
     lines = [
-        "✨ <b>Kufi</b>",
-        f"{source_line} · {status}",
-        "",
-        f"📱 <b>{cat}</b> · {models_n} {_plural_models(models_n)}",
-        f"💰 до {format_price_for_user(max_p, user)} · 📍 {geo}",
+        "✨ <b>Kufi</b>  <i>умный поиск техники</i>",
+        f"{status} · {source_line}",
+        "┈┈┈┈┈┈┈┈┈┈",
+        "<b>ТВОЙ ПОИСК</b>",
+        f"📦 Категория: <b>{cat}</b>",
+        f"🔎 Моделей: <b>{models_n}</b>",
+        f"💰 Бюджет: <b>{format_price_for_user(max_p, user)}</b>",
+        f"📍 Город: <b>{escape(str(geo))}</b>",
     ]
     if is_phones_category(user.get("product_category")):
         mem = user.get("memory_volumes") or list(DEFAULT_MEMORY_VOLUMES)
         mem_txt = ", ".join(format_memory_volume(v, short=True) for v in mem)
-        lines[-1] += f" · 💾 {mem_txt}"
+        lines.append(f"💾 Память: <b>{mem_txt}</b>")
 
     mode = user.get("vip_feed_mode") or "normal"
     if user.get("role") == "vip":
-        if mode == "below_market":
-            lines.append("⭐ Поток: ниже рынка")
-        elif mode == "exchange":
-            lines.append("⭐ Поток: только обмен")
-        elif mode == "ideal":
-            lines.append("⭐ Поток: идеальные")
+        flow_labels = {
+            "below_market": "🔥 Ниже рынка",
+            "exchange": "🔄 Только обмен",
+            "ideal": "✨ Идеальные",
+        }
+        if mode in flow_labels:
+            lines.append(f"💎 VIP-поток: <b>{flow_labels[mode]}</b>")
 
     hint = ""
     if country == COUNTRY_RU:
         if not AVITO_ENABLED:
-            hint = "⏳ Avito пока отключён."
+            hint = "Avito сейчас отключён. Поиск недоступен."
         elif not AVITO_PROVIDER_CONFIGURED:
-            hint = "⚠️ Источник Avito ещё не подключён администратором."
+            hint = "Источник Avito ещё не подключён администратором."
         elif not user.get("avito_city_id"):
-            hint = "➡️ Выберите город."
+            hint = "Выбери город в настройках, чтобы завершить поиск."
         elif models_n == 0:
-            hint = "➡️ Выберите модель в «Товары»."
+            hint = "Добавь модели в разделе «Настройки поиска»."
         elif not active:
-            hint = "➡️ Включите уведомления."
+            hint = "Включи поиск, чтобы получать новые объявления."
     else:
         if models_n == 0:
-            hint = "➡️ Выберите модель в «Товары»."
+            hint = "Добавь модели в разделе «Настройки поиска»."
         elif not active:
-            hint = "➡️ Включите уведомления."
+            hint = "Включи поиск, чтобы получать новые объявления."
     if is_new and not hint:
-        hint = "➡️ Настройте фильтры и включите уведомления."
+        hint = "Проверь фильтры и включи уведомления."
     if hint:
-        lines += ["", hint]
+        lines.extend(["", f"💡 <i>{hint}</i>"])
 
     return "\n".join(lines)
-
 
 def _plural_models(n: int) -> str:
     n = abs(n) % 100
@@ -221,102 +242,154 @@ def _plural_models(n: int) -> str:
 
 
 def home_keyboard(*, is_admin: bool, user: dict | None = None) -> InlineKeyboardMarkup:
+    """Короткое главное меню: действия — здесь, параметры — в настройках."""
     rows: list[list[InlineKeyboardButton]] = []
-    if user and user.get("active"):
-        rows.append([InlineKeyboardButton(text="⏸ Пауза", callback_data="nav:stop")])
-    elif user:
-        rows.append(
-            [InlineKeyboardButton(text="🔔 Включить", callback_data="nav:resume")]
-        )
+
+    if user:
+        if user.get("active"):
+            rows.append([InlineKeyboardButton(text="⏸ Пауза поиска", callback_data="nav:stop")])
+        else:
+            rows.append([InlineKeyboardButton(text="🔔 Включить поиск", callback_data="nav:resume")])
+
+    rows.append([InlineKeyboardButton(text="⚙️ Настройки поиска", callback_data="nav:settings")])
+    rows.append([
+        InlineKeyboardButton(text="⭐ Избранное", callback_data="nav:favorites"),
+        InlineKeyboardButton(text="📊 Аналитика", callback_data="nav:analytics"),
+    ])
+
     if user and user.get("role") == "vip":
-        rows.append(
-            [InlineKeyboardButton(text="⬇️ Загрузить все объявления · VIP", callback_data="nav:load_ads")]
-        )
-    rows.append(
-        [
-            InlineKeyboardButton(text="⭐ Избранное", callback_data="nav:favorites"),
-            InlineKeyboardButton(text="📊 Аналитика", callback_data="nav:analytics"),
-        ]
-    )
-    rows.append(
-        [
-            InlineKeyboardButton(text="⭐ VIP", callback_data="nav:vip"),
-            InlineKeyboardButton(text="💡 Помощь", callback_data="nav:help"),
-        ]
-    )
-    goods_row = [
-        InlineKeyboardButton(text="📱 Мои модели", callback_data="nav:goods"),
-        InlineKeyboardButton(text="💰 Цена и фильтры", callback_data="nav:price"),
-    ]
-    if is_phones_category((user or {}).get("product_category")):
-        goods_row.append(
-            InlineKeyboardButton(text="💾 Память", callback_data="nav:memory")
-        )
-    rows.append(goods_row)
-    rows.append(
-        [
-            InlineKeyboardButton(text="🌍 Страна", callback_data="nav:country"),
-            InlineKeyboardButton(text="📍 Город", callback_data="nav:city"),
-        ]
-    )
+        rows.append([InlineKeyboardButton(text="🔎 Проверить рынок", callback_data="nav:load_ads")])
+
+    rows.append([
+        InlineKeyboardButton(text="⭐ VIP", callback_data="nav:vip"),
+        InlineKeyboardButton(text="💡 Помощь", callback_data="nav:help"),
+    ])
+
     if is_admin:
-        rows.append(
-            [InlineKeyboardButton(text="🔐 Админ", callback_data="nav:admin")]
-        )
+        rows.append([InlineKeyboardButton(text="🔐 Админ-панель", callback_data="nav:admin")])
+
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
+def settings_screen_text(user: dict | None) -> str:
+    """Сводка параметров поиска в едином компактном стиле."""
+    if not user:
+        return "⚙️ <b>Настройки поиска</b>\n<i>Персонализируй выдачу под себя.</i>"
+
+    models_n = _kw_count(user)
+    category = category_label(user.get("product_category"))
+    max_price = int(user.get("max_price") or 0)
+    price = format_price_for_user(max_price, user) if max_price > 0 else "без ограничения"
+    country = normalize_country(user.get("country"))
+    city = user_avito_city_label(user) if country == COUNTRY_RU else user_city_label(user)
+
+    lines = [
+        "⚙️ <b>Настройки поиска</b>",
+        "<i>Здесь можно изменить параметры выдачи.</i>",
+        "┈┈┈┈┈┈┈┈┈┈",
+        f"📦 <b>Товары</b>\n{category} · {models_n} {_plural_models(models_n)}",
+        f"💰 <b>Бюджет</b>\n{price}",
+        f"✨ <b>Состояние</b>\n{condition_filter_label(user)}",
+        f"📍 <b>Местоположение</b>\n{user_source_label(user)} · {escape(str(city))}",
+    ]
+    if is_phones_category(user.get("product_category")):
+        volumes = user.get("memory_volumes") or list(DEFAULT_MEMORY_VOLUMES)
+        lines.append(f"💾 <b>Память</b>\n{_memory_display(volumes)}")
+    lines.extend(["", "<i>Выбери раздел ниже.</i>"])
+    return "\n\n".join(lines)
+
+def settings_keyboard(user: dict | None = None) -> InlineKeyboardMarkup:
+    rows = [
+        [
+            InlineKeyboardButton(text="📱 Товары", callback_data="nav:goods"),
+            InlineKeyboardButton(text="💰 Цена и состояние", callback_data="nav:price"),
+        ],
+    ]
+    if is_phones_category((user or {}).get("product_category")):
+        rows.append([
+            InlineKeyboardButton(text="💾 Память", callback_data="nav:memory"),
+            InlineKeyboardButton(text="📍 Местоположение", callback_data="nav:location"),
+        ])
+    else:
+        rows.append([InlineKeyboardButton(text="📍 Местоположение", callback_data="nav:location")])
+    rows.append([InlineKeyboardButton(text="🏠 Главное меню", callback_data="nav:home")])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+def location_screen_text(user: dict | None) -> str:
+    country_label = user_source_label(user)
+    country = normalize_country((user or {}).get("country"))
+    city = user_avito_city_label(user) if country == COUNTRY_RU else user_city_label(user)
+    return (
+        "📍 <b>Местоположение</b>\n"
+        "<i>Регион, в котором Kufi ищет объявления.</i>\n"
+        "┈┈┈┈┈┈┈┈┈┈\n"
+        f"🌍 Страна и площадка: <b>{country_label}</b>\n"
+        f"🏙 Город: <b>{escape(str(city))}</b>\n\n"
+        "<i>Выбери, что нужно изменить.</i>"
+    )
+
+def location_keyboard() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [
+            InlineKeyboardButton(text="🌍 Страна", callback_data="nav:country"),
+            InlineKeyboardButton(text="🏙 Город", callback_data="nav:city"),
+        ],
+        settings_back_row(),
+    ])
+
+
 def vip_text(user: dict | None) -> str:
-    lines = ["⭐ <b>VIP</b>", *_vip_status_lines(user)]
+    lines = ["💎 <b>Kufi VIP</b>", *_vip_status_lines(user), "┈┈┈┈┈┈┈┈┈┈"]
 
     if user and user.get("role") == "vip":
         mode = user.get("vip_feed_mode") or "normal"
-        if mode == "below_market":
-            flow = "🔥 ниже рынка"
-        elif mode == "exchange":
-            flow = "🔄 только обмен"
-        elif mode == "ideal":
-            flow = "✨ идеальные"
-        else:
-            flow = "обычная рассылка"
-        lines += ["", f"Поток: <b>{flow}</b>"]
+        flow_labels = {
+            "below_market": "🔥 Ниже рынка",
+            "exchange": "🔄 Только обмен",
+            "ideal": "✨ Идеальные",
+        }
+        flow = flow_labels.get(mode, "Обычная рассылка")
+        lines.extend([f"<b>Твой режим</b>\n{flow}"])
         if ROLLYPAY_ENABLED:
-            lines.append("Продлить срок — кнопка ниже.")
+            lines.append("<i>Выбери другой режим или продли подписку кнопками ниже.</i>")
     else:
-        lines += [
-            "",
-            "📱 до 5 моделей на обычном тарифе",
-            "⬇️ полная ручная загрузка всех найденных объявлений",
-            "🖼 до 5 фотографий на объявление",
-            "♾ VIP: безлимитный выбор моделей",
-            "⚡ дополнительные режимы: ниже рынка, обмен, идеальные",
-        ]
+        lines.extend([
+            "<b>Что даёт VIP</b>",
+            "♾ Безлимитный выбор моделей",
+            "🔎 Ручная проверка рынка по запросу",
+            "📸 До 5 фотографий в карточке объявления",
+            "🔥 Дополнительные режимы поиска",
+        ])
         if not ROLLYPAY_ENABLED:
-            lines += [
+            lines.extend([
                 "",
-                f"Цена: <b>{format_vip_plan_price(VIP_PRICE_USD, country=normalize_country((user or {}).get('country')))}</b> / 30 дн. · @manohio",
-            ]
+                f"Стоимость: <b>{format_vip_plan_price(VIP_PRICE_USD, country=normalize_country((user or {}).get('country')))}</b> за 30 дней · @manohio",
+            ])
         else:
             month = VIP_PLANS["month"]
             week = VIP_PLANS["week"]
             country = normalize_country((user or {}).get("country"))
-            lines += [
+            lines.extend([
                 "",
-                f"От <b>{format_vip_plan_price(week['usd'], country=country, short=True)}</b> · "
-                f"30 дн. <b>{format_vip_plan_price(month['usd'], country=country, short=True)}</b>",
-            ]
+                f"От <b>{format_vip_plan_price(week['usd'], country=country, short=True)}</b> · 30 дней <b>{format_vip_plan_price(month['usd'], country=country, short=True)}</b>",
+            ])
 
     if user and user.get("chat_id") is not None:
         cid = int(user["chat_id"])
         ref_n = count_referrals(cid)
         link = referral_link_for_user(user)
         days = REFERRAL_VIP_DAYS_PER_FRIEND
-        lines += ["", f"🎁 За друга: +{days} дн. · приглашено: <b>{ref_n}</b>"]
+        lines.extend([
+            "┈┈┈┈┈┈┈┈┈┈",
+            "<b>Приглашай друзей</b>",
+            f"🎁 За каждого нового пользователя: <b>+{days} дн. VIP</b>",
+            f"Уже приглашено: <b>{ref_n}</b>",
+        ])
         if link:
             lines.append(f"<code>{link}</code>")
 
-    return "\n".join(lines)
-
+    return "\n".join(line for line in lines if line is not None).strip()
 
 def vip_keyboard(user: dict | None) -> InlineKeyboardMarkup:
     rows: list[list[InlineKeyboardButton]] = []
@@ -350,16 +423,16 @@ def vip_plans_text(user: dict | None = None) -> str:
     month = VIP_PLANS["month"]
     quarter = VIP_PLANS["quarter"]
     is_vip = bool(user and user.get("role") == "vip")
-    action = "Продление" if is_vip else "Покупка"
+    action = "Продлить подписку" if is_vip else "Выбрать подписку"
     country = normalize_country((user or {}).get("country"))
     return (
-        f"⭐ <b>Тариф VIP</b>\n"
-        f"{action} — выберите срок. Оплата онлайн, VIP включится сам.\n\n"
-        f"• {int(week['days'])} дней — <b>{format_vip_plan_price(week['usd'], country=country)}</b>\n"
-        f"• {int(month['days'])} дней — <b>{format_vip_plan_price(month['usd'], country=country)}</b> 🔥 чаще берут\n"
-        f"• {int(quarter['days'])} дней — <b>{format_vip_plan_price(quarter['usd'], country=country)}</b> 💎 выгодно"
+        "💎 <b>Kufi VIP · тарифы</b>\n"
+        f"<i>{action}. Доступ активируется автоматически после оплаты.</i>\n"
+        "┈┈┈┈┈┈┈┈┈┈\n"
+        f"🗓 <b>{int(week['days'])} дней</b>\n{format_vip_plan_price(week['usd'], country=country)}\n\n"
+        f"🔥 <b>{int(month['days'])} дней</b> · популярный\n{format_vip_plan_price(month['usd'], country=country)}\n\n"
+        f"💎 <b>{int(quarter['days'])} дней</b> · выгоднее на длительный срок\n{format_vip_plan_price(quarter['usd'], country=country)}"
     )
-
 
 def vip_plans_keyboard(user: dict | None = None) -> InlineKeyboardMarkup:
     week = VIP_PLANS["week"]
@@ -409,14 +482,15 @@ def vip_pay_text(row: dict, user: dict | None = None) -> str:
         country=country,
     )
     return (
-        "💳 <b>Оплата VIP</b>\n"
-        f"Срок: <b>{days}</b> дн.\n"
-        f"Сумма: <b>{amount}</b>\n\n"
-        "1. Нажмите «Оплатить»\n"
-        "2. Завершите платёж\n"
-        "3. VIP включится автоматически"
+        "💳 <b>Оплата Kufi VIP</b>\n"
+        "┈┈┈┈┈┈┈┈┈┈\n"
+        f"Срок подписки: <b>{days} дней</b>\n"
+        f"К оплате: <b>{amount}</b>\n\n"
+        "<b>Как активировать</b>\n"
+        "1. Нажми «Оплатить».\n"
+        "2. Заверши платёж на странице провайдера.\n"
+        "3. Вернись в бот — VIP включится автоматически."
     )
-
 
 def vip_pay_keyboard(row: dict) -> InlineKeyboardMarkup:
     order_id = str(row.get("order_id") or "")
@@ -444,16 +518,17 @@ def memory_screen_text(user: dict | None) -> str:
     vols = (user or {}).get("memory_volumes") or list(DEFAULT_MEMORY_VOLUMES)
     selected = _memory_display(vols)
     hint = (
-        "VIP: можно несколько объёмов."
+        "VIP позволяет выбрать несколько объёмов."
         if user and user.get("role") == "vip"
-        else "Один объём памяти."
+        else "На обычном тарифе доступен один объём памяти."
     )
     return (
-        "💾 <b>Память</b>\n"
-        f"Сейчас: <b>{selected}</b>\n"
-        f"{hint}"
+        "💾 <b>Объём памяти</b>\n"
+        "<i>Фильтр для объявлений о смартфонах.</i>\n"
+        "┈┈┈┈┈┈┈┈┈┈\n"
+        f"Сейчас выбрано: <b>{selected}</b>\n\n"
+        f"<i>{hint}</i>"
     )
-
 
 def memory_keyboard(user: dict | None) -> InlineKeyboardMarkup:
     selected = set((user or {}).get("memory_volumes") or DEFAULT_MEMORY_VOLUMES)
@@ -473,7 +548,7 @@ def memory_keyboard(user: dict | None) -> InlineKeyboardMarkup:
             row = []
     if row:
         rows.append(row)
-    rows.append(back_row())
+    rows.append(settings_back_row())
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
@@ -481,17 +556,18 @@ def country_screen_text(user: dict | None) -> str:
     country = normalize_country((user or {}).get("country"))
     flag = FLAG_RU if country == COUNTRY_RU else FLAG_BY
     current = COUNTRY_LABELS.get(country, country)
-    ru_note = "Avito" if AVITO_PROVIDER_CONFIGURED else "источник не подключён"
+    ru_note = "Avito" if AVITO_PROVIDER_CONFIGURED else "источник пока не подключён"
     return (
-        "🌍 <b>Страна</b>\n"
-        f"Сейчас: {flag} <b>{current}</b>\n"
-        f"{FLAG_BY} Беларусь — Kufar · {FLAG_RU} Россия — {ru_note}\n"
-        "Казахстан и Украина появятся после подключения разрешённых источников данных.\n"
-        "В каждой стране цена будет показываться в местной валюте и приблизительно в USD."
+        "🌍 <b>Страна поиска</b>\n"
+        "<i>Выбери площадку, на которой искать объявления.</i>\n"
+        "┈┈┈┈┈┈┈┈┈┈\n"
+        f"Сейчас: {flag} <b>{current}</b>\n\n"
+        f"{FLAG_BY} Беларусь — Kufar\n"
+        f"{FLAG_RU} Россия — {ru_note}\n\n"
+        "<i>Казахстан и Украина пока не подключены. Цены для доступных рынков показываются в местной валюте.</i>"
     )
 
-
-def country_keyboard(user: dict | None) -> InlineKeyboardMarkup:
+def country_keyboard(user: dict | None, *, onboarding: bool = False) -> InlineKeyboardMarkup:
     country = normalize_country((user or {}).get("country"))
     by_mark = " ✅" if country == COUNTRY_BY else ""
     ru_mark = " ✅" if country == COUNTRY_RU else ""
@@ -512,7 +588,7 @@ def country_keyboard(user: dict | None) -> InlineKeyboardMarkup:
             ],
             [InlineKeyboardButton(text="🇰🇿 Казахстан · скоро", callback_data="country:coming:kz")],
             [InlineKeyboardButton(text="🇺🇦 Украина · скоро", callback_data="country:coming:ua")],
-            back_row(),
+            back_row() if onboarding else location_back_row(),
         ]
     )
 
@@ -520,25 +596,24 @@ def country_keyboard(user: dict | None) -> InlineKeyboardMarkup:
 def avito_city_screen_text(user: dict | None) -> str:
     current = user_avito_city_label(user)
     hint = (
-        "Дальше — товары, цена и уведомления."
+        "После выбора города можно настраивать товары и фильтры."
         if AVITO_PROVIDER_CONFIGURED
-        else "Источник Avito не подключён. Город можно сохранить заранее, но поиск пока недоступен."
+        else "Источник Avito ещё не подключён. Сохранение города не запустит поиск."
     )
     return (
-        "📍 <b>Город</b>\n"
-        f"Сейчас: <b>{current}</b>\n"
-        f"{hint}"
+        "🏙 <b>Город поиска</b>\n"
+        f"Сейчас: <b>{escape(str(current))}</b>\n\n"
+        f"<i>{hint}</i>"
     )
-
 
 def avito_city_typed_prompt_text() -> str:
     return (
-        "📍 <b>Город</b>\n"
-        "Введите название, например <code>Москва</code>."
+        "⌨️ <b>Ввести город</b>\n"
+        "Отправь название одним сообщением.\n"
+        "Например: <code>Москва</code>."
     )
 
-
-def avito_city_pick_keyboard(options: list[dict]) -> InlineKeyboardMarkup:
+def avito_city_pick_keyboard(options: list[dict], *, onboarding: bool = False) -> InlineKeyboardMarkup:
     rows: list[list[InlineKeyboardButton]] = []
     for idx, opt in enumerate(options):
         label = str(opt.get("label") or "")
@@ -550,11 +625,11 @@ def avito_city_pick_keyboard(options: list[dict]) -> InlineKeyboardMarkup:
                 )
             ]
         )
-    rows.append(back_row())
+    rows.append(back_row() if onboarding else location_back_row())
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
-def avito_city_keyboard(user: dict | None) -> InlineKeyboardMarkup:
+def avito_city_keyboard(user: dict | None, *, onboarding: bool = False) -> InlineKeyboardMarkup:
     rows: list[list[InlineKeyboardButton]] = []
     row: list[InlineKeyboardButton] = []
     current_city = str((user or {}).get("avito_city_id") or "").strip()
@@ -579,27 +654,26 @@ def avito_city_keyboard(user: dict | None) -> InlineKeyboardMarkup:
             )
         ]
     )
-    rows.append(back_row())
+    rows.append(back_row() if onboarding else location_back_row())
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
 def city_screen_text(user: dict | None) -> str:
     current = user_city_label(user)
     return (
-        "📍 <b>Город</b>\n"
-        f"Сейчас: <b>{current}</b>\n"
-        "Область ниже или ввод названия."
+        "🏙 <b>Город поиска</b>\n"
+        f"Сейчас: <b>{escape(str(current))}</b>\n\n"
+        "<i>Выбери область или введи название конкретного города.</i>"
     )
-
 
 def city_typed_prompt_text() -> str:
     return (
-        "📍 <b>Город</b>\n"
-        "Введите название, например <code>Барановичи</code>."
+        "⌨️ <b>Ввести город</b>\n"
+        "Отправь название одним сообщением.\n"
+        "Например: <code>Барановичи</code>."
     )
 
-
-def city_pick_keyboard(options: list[dict]) -> InlineKeyboardMarkup:
+def city_pick_keyboard(options: list[dict], *, onboarding: bool = False) -> InlineKeyboardMarkup:
     rows: list[list[InlineKeyboardButton]] = []
     for idx, opt in enumerate(options):
         label = str(opt.get("label") or "")
@@ -611,7 +685,7 @@ def city_pick_keyboard(options: list[dict]) -> InlineKeyboardMarkup:
                 )
             ]
         )
-    rows.append(back_row())
+    rows.append(back_row() if onboarding else location_back_row())
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
@@ -621,7 +695,7 @@ def _region_selected(user: dict | None, rgn: int) -> bool:
     return int(user.get("city_rgn") or 0) == rgn and user.get("city_ar") is None
 
 
-def city_keyboard(user: dict | None) -> InlineKeyboardMarkup:
+def city_keyboard(user: dict | None, *, onboarding: bool = False) -> InlineKeyboardMarkup:
     rows: list[list[InlineKeyboardButton]] = []
     row: list[InlineKeyboardButton] = []
     for rgn, label in QUICK_RGN_BUTTONS:
@@ -645,33 +719,32 @@ def city_keyboard(user: dict | None) -> InlineKeyboardMarkup:
             )
         ]
     )
-    rows.append(back_row())
+    rows.append(back_row() if onboarding else location_back_row())
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
 def price_screen_text(user: dict | None) -> str:
     cur = user.get("max_price") if user else None
-    cur_txt = (
-        f"<b>{format_price_for_user(cur, user)}</b>"
-        if cur is not None
-        else "не задана"
-    )
+    cur_txt = f"<b>{format_price_for_user(cur, user)}</b>" if cur is not None else "не задана"
     country = normalize_country((user or {}).get("country"))
-    hint = "Объявления не дороже этой суммы."
+    hint = "Kufi будет показывать объявления не дороже указанной суммы."
     if country == COUNTRY_RU:
-        hint = "Лимит в ₽. Обычно 10–50 тыс. для б/у."
+        hint = "Лимит задаётся в рублях. Будут показаны объявления не дороже этой суммы."
     if user and user.get("role") == "vip":
-        hint += " Своя сумма — кнопка ниже."
+        hint += " Можно указать собственный лимит."
     return (
-        "💰 <b>Цена</b>\n"
-        f"Сейчас: {cur_txt}\n"
-        f"{hint}"
+        "💰 <b>Бюджет поиска</b>\n"
+        "┈┈┈┈┈┈┈┈┈┈\n"
+        f"Максимальная цена: {cur_txt}\n"
+        f"Состояние: <b>{condition_filter_label(user)}</b>\n\n"
+        f"<i>{hint}</i>"
     )
-
 
 def promo_prompt_text() -> str:
-    return "🎟 <b>Промокод</b>\nОтправьте код одним сообщением."
-
+    return (
+        "🎟 <b>Активация промокода</b>\n"
+        "Отправь код одним сообщением."
+    )
 
 def promo_back_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
@@ -686,7 +759,8 @@ def custom_price_prompt_text(user: dict | None = None) -> str:
     sign = "₽" if country == COUNTRY_RU else "Br"
     example = "25000" if country == COUNTRY_RU else "1200"
     return (
-        "🎯 <b>Своя цена</b>\n"
-        f"Максимум в {sign}, одним числом.\n"
-        f"Например: <code>{example}</code>"
+        "🎯 <b>Свой бюджет</b>\n"
+        f"Введи максимальную цену в {sign} одним числом.\n"
+        f"Например: <code>{example}</code>."
     )
+

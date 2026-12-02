@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from html import escape
 import time
 from weakref import WeakValueDictionary
 
@@ -96,17 +97,23 @@ def _evict_stale_fetch_cache(now: float) -> None:
         _fetch_cache.pop(key, None)
 
 VIP_EXPIRED_MSG = (
-    "⭐ <b>VIP закончился</b>\n\n"
-    "Память сброшена на <b>64 ГБ</b>. "
-    "Модели и лимит цены сохранены — при необходимости продлите VIP в меню."
+    "💎 <b>Подписка VIP завершилась</b>\n"
+    "┈┈┈┈┈┈┈┈┈┈\n"
+    "Объёмы памяти возвращены к базовому значению <b>64 ГБ</b>.\n"
+    "Модели и бюджет сохранены.\n\n"
+    "<i>Продлить VIP можно в главном меню.</i>"
 )
 FIRST_RUN_DIGEST_MSG_KUFAR = (
-    "ℹ️ Показали первые <b>{n}</b> объявления. "
-    "Остальные новые совпадения будут приходить по мере появления на Kufar."
+    "🔎 <b>Первичная проверка завершена</b>\n"
+    "┈┈┈┈┈┈┈┈┈┈\n"
+    "Показали первые <b>{n}</b> подходящих объявлений.\n"
+    "Остальные новые совпадения Kufi будет присылать автоматически."
 )
 FIRST_RUN_DIGEST_MSG_AVITO = (
-    "ℹ️ Показали первые <b>{n}</b> объявления. "
-    "Остальные новые совпадения будут приходить по мере появления на Avito."
+    "🔎 <b>Первичная проверка завершена</b>\n"
+    "┈┈┈┈┈┈┈┈┈┈\n"
+    "Показали первые <b>{n}</b> подходящих объявлений.\n"
+    "Остальные новые совпадения Kufi будет присылать автоматически."
 )
 
 
@@ -363,7 +370,12 @@ async def _send_ad(
             # Не отправляем album и controls одним плотным burst: Telegram ограничивает
             # частоту исходящих сообщений в личный чат.
             await asyncio.sleep(1.05)
-            await bot.send_message(chat_id, "Управление объявлением:", reply_markup=controls)
+            await bot.send_message(
+                chat_id,
+                "⭐ <b>Действия с объявлением</b>\n<i>Сохрани его в избранное или убери из списка.</i>",
+                parse_mode=ParseMode.HTML,
+                reply_markup=controls,
+            )
 
     async def _deliver() -> None:
         if include_photos and photos:
@@ -442,11 +454,13 @@ async def _process_user(
                     )
                     await bot.send_message(
                         chat_id,
-                        f"{'📉' if new_price < old_price else '📈'} <b>Цена {direction}</b>\n\n"
-                        f"{event['title']}\n{price_text}",
+                        f"{'📉' if new_price < old_price else '📈'} <b>Цена в избранном {direction}</b>\n"
+                        "┈┈┈┈┈┈┈┈┈┈\n"
+                        f"{escape(str(event['title'] or 'Объявление'))}\n\n"
+                        f"<b>{price_text}</b>",
                         parse_mode=ParseMode.HTML,
                         reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
-                            InlineKeyboardButton(text="Открыть объявление", url=event["link"])
+                            InlineKeyboardButton(text="↗ Открыть объявление", url=event["link"])
                         ]]),
                     )
                 except Exception as exc:

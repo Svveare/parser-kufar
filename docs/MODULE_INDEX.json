@@ -230,182 +230,217 @@
         {
           "name": "help_text",
           "kind": "function",
-          "line": 74
+          "line": 78
         },
         {
           "name": "_kw_count",
           "kind": "function",
-          "line": 81
+          "line": 85
         },
         {
           "name": "_memory_display",
           "kind": "function",
-          "line": 87
+          "line": 91
+        },
+        {
+          "name": "condition_filter_label",
+          "kind": "function",
+          "line": 97
         },
         {
           "name": "_vip_status_lines",
           "kind": "function",
-          "line": 93
+          "line": 106
         },
         {
           "name": "referral_link_for_user",
           "kind": "function",
-          "line": 104
+          "line": 117
         },
         {
           "name": "back_row",
           "kind": "function",
-          "line": 116
+          "line": 129
         },
         {
-          "name": "back_keyboard",
+          "name": "settings_back_row",
           "kind": "function",
-          "line": 120
+          "line": 133
         },
         {
-          "name": "help_keyboard",
-          "kind": "function",
-          "line": 124
-        },
-        {
-          "name": "user_source_label",
+          "name": "location_back_row",
           "kind": "function",
           "line": 137
         },
         {
+          "name": "back_keyboard",
+          "kind": "function",
+          "line": 141
+        },
+        {
+          "name": "help_keyboard",
+          "kind": "function",
+          "line": 145
+        },
+        {
+          "name": "user_source_label",
+          "kind": "function",
+          "line": 158
+        },
+        {
           "name": "user_avito_city_label",
           "kind": "function",
-          "line": 144
+          "line": 165
         },
         {
           "name": "home_text",
           "kind": "function",
-          "line": 149
+          "line": 170
         },
         {
           "name": "_plural_models",
           "kind": "function",
-          "line": 211
+          "line": 232
         },
         {
           "name": "home_keyboard",
           "kind": "function",
-          "line": 223
+          "line": 244
+        },
+        {
+          "name": "settings_screen_text",
+          "kind": "function",
+          "line": 274
+        },
+        {
+          "name": "settings_keyboard",
+          "kind": "function",
+          "line": 301
+        },
+        {
+          "name": "location_screen_text",
+          "kind": "function",
+          "line": 319
+        },
+        {
+          "name": "location_keyboard",
+          "kind": "function",
+          "line": 332
         },
         {
           "name": "vip_text",
           "kind": "function",
-          "line": 269
+          "line": 342
         },
         {
           "name": "vip_keyboard",
           "kind": "function",
-          "line": 321
+          "line": 394
         },
         {
           "name": "vip_plans_text",
           "kind": "function",
-          "line": 348
+          "line": 421
         },
         {
           "name": "vip_plans_keyboard",
           "kind": "function",
-          "line": 364
+          "line": 437
         },
         {
           "name": "vip_pay_text",
           "kind": "function",
-          "line": 403
+          "line": 476
         },
         {
           "name": "vip_pay_keyboard",
           "kind": "function",
-          "line": 421
+          "line": 495
         },
         {
           "name": "memory_screen_text",
           "kind": "function",
-          "line": 443
+          "line": 517
         },
         {
           "name": "memory_keyboard",
           "kind": "function",
-          "line": 458
+          "line": 533
         },
         {
           "name": "country_screen_text",
           "kind": "function",
-          "line": 480
+          "line": 555
         },
         {
           "name": "country_keyboard",
           "kind": "function",
-          "line": 494
+          "line": 570
         },
         {
           "name": "avito_city_screen_text",
           "kind": "function",
-          "line": 520
+          "line": 596
         },
         {
           "name": "avito_city_typed_prompt_text",
           "kind": "function",
-          "line": 534
+          "line": 609
         },
         {
           "name": "avito_city_pick_keyboard",
           "kind": "function",
-          "line": 541
+          "line": 616
         },
         {
           "name": "avito_city_keyboard",
           "kind": "function",
-          "line": 557
+          "line": 632
         },
         {
           "name": "city_screen_text",
           "kind": "function",
-          "line": 586
+          "line": 661
         },
         {
           "name": "city_typed_prompt_text",
           "kind": "function",
-          "line": 595
+          "line": 669
         },
         {
           "name": "city_pick_keyboard",
           "kind": "function",
-          "line": 602
+          "line": 676
         },
         {
           "name": "_region_selected",
           "kind": "function",
-          "line": 618
+          "line": 692
         },
         {
           "name": "city_keyboard",
           "kind": "function",
-          "line": 624
+          "line": 698
         },
         {
           "name": "price_screen_text",
           "kind": "function",
-          "line": 652
+          "line": 726
         },
         {
           "name": "promo_prompt_text",
           "kind": "function",
-          "line": 672
+          "line": 743
         },
         {
           "name": "promo_back_keyboard",
           "kind": "function",
-          "line": 676
+          "line": 749
         },
         {
           "name": "custom_price_prompt_text",
           "kind": "function",
-          "line": 684
+          "line": 757
         }
       ],
       "routes": [],
@@ -1232,27 +1267,32 @@
         {
           "name": "_esc",
           "kind": "function",
-          "line": 20
+          "line": 21
         },
         {
           "name": "_format_list_time",
           "kind": "function",
-          "line": 26
+          "line": 27
+        },
+        {
+          "name": "_HTMLTruncator",
+          "kind": "class",
+          "line": 51
         },
         {
           "name": "truncate_ad_caption",
           "kind": "function",
-          "line": 50
+          "line": 105
         },
         {
           "name": "format_ad",
           "kind": "function",
-          "line": 67
+          "line": 123
         },
         {
           "name": "format_status",
           "kind": "function",
-          "line": 143
+          "line": 200
         }
       ],
       "routes": [],
@@ -1354,138 +1394,138 @@
         {
           "name": "admin_main_keyboard",
           "kind": "function",
-          "line": 50
+          "line": 54
         },
         {
           "name": "_admin_stats_text",
           "kind": "function",
-          "line": 70
+          "line": 74
         },
         {
           "name": "_admin_stats_keyboard",
           "kind": "function",
-          "line": 82
+          "line": 87
         },
         {
           "name": "_admin_users_page_text",
           "kind": "function",
-          "line": 90
+          "line": 95
         },
         {
           "name": "_admin_users_keyboard",
           "kind": "function",
-          "line": 104
+          "line": 110
         },
         {
           "name": "_admin_user_keyboard",
           "kind": "function",
-          "line": 151
+          "line": 157
         },
         {
           "name": "_admin_delete_confirm_keyboard",
           "kind": "function",
-          "line": 167
+          "line": 173
         },
         {
           "name": "_admin_delete_confirm_text",
           "kind": "function",
-          "line": 181
+          "line": 187
         },
         {
           "name": "_admin_market_confirm_keyboard",
           "kind": "function",
-          "line": 189
+          "line": 196
         },
         {
           "name": "_admin_promos_keyboard",
           "kind": "function",
-          "line": 200
+          "line": 207
         },
         {
           "name": "_admin_promos_text",
           "kind": "function",
-          "line": 214
+          "line": 221
         },
         {
           "name": "_promo_codes_list_text",
           "kind": "function",
-          "line": 218
+          "line": 225
         },
         {
           "name": "_promo_codes_list_keyboard",
           "kind": "function",
-          "line": 236
+          "line": 243
         },
         {
           "name": "_show_admin_user_card",
           "kind": "async_function",
-          "line": 249
+          "line": 256
         },
         {
           "name": "_generate_promo_code",
           "kind": "function",
-          "line": 264
+          "line": 271
         },
         {
           "name": "on_admin_callback",
           "kind": "async_function",
-          "line": 268
+          "line": 275
         },
         {
           "name": "on_admin_random_promos_text",
           "kind": "async_function",
-          "line": 514
+          "line": 522
         },
         {
           "name": "on_admin_manual_promo_text",
           "kind": "async_function",
-          "line": 563
+          "line": 575
         },
         {
           "name": "on_admin_promo_delete_text",
           "kind": "async_function",
-          "line": 608
+          "line": 621
         },
         {
           "name": "on_admin_user_search_text",
           "kind": "async_function",
-          "line": 633
+          "line": 646
         },
         {
           "name": "on_admin_vip_grant_days",
           "kind": "async_function",
-          "line": 685
+          "line": 697
         }
       ],
       "routes": [
         {
           "handler": "on_admin_callback",
-          "line": 268,
+          "line": 275,
           "decorator": "admin_router.callback_query(lambda c: (c.data or '').startswith('adm:'))"
         },
         {
           "handler": "on_admin_random_promos_text",
-          "line": 514,
+          "line": 522,
           "decorator": "admin_router.message(AdminPromoState.waiting_random, F.text, ~F.text.startswith('/'))"
         },
         {
           "handler": "on_admin_manual_promo_text",
-          "line": 563,
+          "line": 575,
           "decorator": "admin_router.message(AdminPromoState.waiting_manual, F.text, ~F.text.startswith('/'))"
         },
         {
           "handler": "on_admin_promo_delete_text",
-          "line": 608,
+          "line": 621,
           "decorator": "admin_router.message(AdminPromoState.waiting_delete, F.text, ~F.text.startswith('/'))"
         },
         {
           "handler": "on_admin_user_search_text",
-          "line": 633,
+          "line": 646,
           "decorator": "admin_router.message(AdminUserSearchState.waiting_username, F.text, ~F.text.startswith('/'))"
         },
         {
           "handler": "on_admin_vip_grant_days",
-          "line": 685,
+          "line": 697,
           "decorator": "admin_router.message(AdminVipGrantState.waiting_days, F.text, ~F.text.startswith('/'))"
         }
       ],
@@ -1749,107 +1789,107 @@
         {
           "name": "_samsung_line_pick_text",
           "kind": "function",
-          "line": 250
+          "line": 252
         },
         {
           "name": "_goods_line_pick_text",
           "kind": "function",
-          "line": 254
+          "line": 256
         },
         {
           "name": "_paginated_models_keyboard",
           "kind": "function",
-          "line": 258
+          "line": 260
         },
         {
           "name": "_samsung_line_keyboard",
           "kind": "function",
-          "line": 322
+          "line": 324
         },
         {
           "name": "_goods_line_keyboard",
           "kind": "function",
-          "line": 341
+          "line": 343
         },
         {
           "name": "_goods_categories_text",
           "kind": "function",
-          "line": 360
+          "line": 362
         },
         {
           "name": "_goods_categories_keyboard",
           "kind": "function",
-          "line": 369
+          "line": 373
         },
         {
           "name": "_goods_switch_confirm_text",
           "kind": "function",
-          "line": 390
+          "line": 397
         },
         {
           "name": "_goods_switch_confirm_keyboard",
           "kind": "function",
-          "line": 398
+          "line": 405
         },
         {
           "name": "_category_lines_text",
           "kind": "function",
-          "line": 411
+          "line": 418
         },
         {
           "name": "_laptop_lines_keyboard",
           "kind": "function",
-          "line": 415
+          "line": 422
         },
         {
           "name": "_tablet_lines_keyboard",
           "kind": "function",
-          "line": 433
+          "line": 440
         },
         {
           "name": "_watch_lines_keyboard",
           "kind": "function",
-          "line": 449
+          "line": 456
         },
         {
           "name": "_flatten_line_map",
           "kind": "function",
-          "line": 464
+          "line": 471
         },
         {
           "name": "_category_line_pick_text",
           "kind": "function",
-          "line": 468
+          "line": 475
         },
         {
           "name": "_laptop_line_pick_text",
           "kind": "function",
-          "line": 483
+          "line": 492
         },
         {
           "name": "_tablet_line_pick_text",
           "kind": "function",
-          "line": 487
+          "line": 496
         },
         {
           "name": "_watch_line_pick_text",
           "kind": "function",
-          "line": 491
+          "line": 500
         },
         {
           "name": "_laptop_line_keyboard",
           "kind": "function",
-          "line": 495
+          "line": 504
         },
         {
           "name": "_tablet_line_keyboard",
           "kind": "function",
-          "line": 514
+          "line": 523
         },
         {
           "name": "_watch_line_keyboard",
           "kind": "function",
-          "line": 533
+          "line": 542
         }
       ],
       "routes": [],
@@ -1955,153 +1995,148 @@
         {
           "name": "on_vip_buy",
           "kind": "async_function",
-          "line": 112
+          "line": 118
         },
         {
           "name": "on_vip_check",
           "kind": "async_function",
-          "line": 146
+          "line": 152
         },
         {
           "name": "_price_presets_for_user",
           "kind": "function",
-          "line": 192
+          "line": 198
         },
         {
           "name": "price_presets_keyboard",
           "kind": "function",
-          "line": 198
+          "line": 204
         },
         {
           "name": "on_memory_toggle",
           "kind": "async_function",
-          "line": 224
+          "line": 230
         },
         {
           "name": "on_city_region",
           "kind": "async_function",
-          "line": 261
+          "line": 267
         },
         {
           "name": "on_city_pick",
           "kind": "async_function",
-          "line": 292
+          "line": 303
         },
         {
           "name": "on_city_select",
           "kind": "async_function",
-          "line": 334
+          "line": 345
         },
         {
           "name": "_continue_onboarding_callback",
           "kind": "async_function",
-          "line": 358
+          "line": 369
         },
         {
           "name": "on_country",
           "kind": "async_function",
-          "line": 380
+          "line": 391
         },
         {
           "name": "on_avito_city",
           "kind": "async_function",
-          "line": 456
+          "line": 467
         },
         {
           "name": "_analytics_screen",
           "kind": "function",
-          "line": 537
+          "line": 549
         },
         {
           "name": "_favorites_screen",
           "kind": "function",
-          "line": 622
+          "line": 635
         },
         {
           "name": "on_favorite_callback",
           "kind": "async_function",
-          "line": 654
+          "line": 677
         },
         {
           "name": "on_nav_callback",
           "kind": "async_function",
-          "line": 705
+          "line": 728
         },
         {
           "name": "on_nav_fsm_text",
           "kind": "async_function",
-          "line": 1073
+          "line": 1128
         },
         {
           "name": "on_city_text",
           "kind": "async_function",
-          "line": 1083
+          "line": 1138
         },
         {
           "name": "on_custom_price_text",
           "kind": "async_function",
-          "line": 1210
+          "line": 1265
         },
         {
           "name": "on_promo_code_text",
           "kind": "async_function",
-          "line": 1248
+          "line": 1303
         }
       ],
       "routes": [
         {
           "handler": "on_vip_buy",
-          "line": 112,
+          "line": 118,
           "decorator": "router.callback_query(lambda c: (c.data or '').startswith('vip:buy:'))"
         },
         {
           "handler": "on_vip_check",
-          "line": 146,
+          "line": 152,
           "decorator": "router.callback_query(lambda c: (c.data or '').startswith('vip:check:'))"
         },
         {
           "handler": "on_memory_toggle",
-          "line": 224,
+          "line": 230,
           "decorator": "router.callback_query(lambda c: (c.data or '').startswith('mem:t:'))"
         },
         {
           "handler": "on_city_region",
-          "line": 261,
+          "line": 267,
           "decorator": "router.callback_query(lambda c: (c.data or '').startswith('city:rgn:'))"
         },
         {
           "handler": "on_city_pick",
-          "line": 292,
+          "line": 303,
           "decorator": "router.callback_query(lambda c: (c.data or '').startswith('city:pick:'))"
         },
         {
           "handler": "on_city_select",
-          "line": 334,
+          "line": 345,
           "decorator": "router.callback_query(lambda c: (c.data or '').startswith('city:t:'))"
         },
         {
           "handler": "on_country",
-          "line": 380,
+          "line": 391,
           "decorator": "router.callback_query(lambda c: (c.data or '').startswith('country:'))"
         },
         {
           "handler": "on_avito_city",
-          "line": 456,
+          "line": 467,
           "decorator": "router.callback_query(lambda c: (c.data or '').startswith('avito:'))"
         },
         {
-          "handler": "on_favorite_callback",
-          "line": 654,
-          "decorator": "router.callback_query(lambda c: (c.data or '').startswith('fav:'))"
-        },
-        {
           "handler": "on_nav_callback",
-          "line": 705,
+          "line": 728,
           "decorator": "router.callback_query(lambda c: (c.data or '').startswith('nav:'))"
         },
         {
           "handler": "on_nav_fsm_text",
-          "line": 1073,
+          "line": 1128,
           "decorator": "router.message(StateFilter(CityInputState.waiting_text, CustomPriceState.waiting_price, PromoCodeState.waiting_code), F.text, ~F.text.startswith('/'))"
         }
       ],
@@ -2146,33 +2181,33 @@
         {
           "name": "on_onboarding_begin",
           "kind": "async_function",
-          "line": 84
+          "line": 85
         },
         {
           "name": "on_start",
           "kind": "async_function",
-          "line": 103
+          "line": 104
         },
         {
           "name": "on_any_text",
           "kind": "async_function",
-          "line": 109
+          "line": 110
         }
       ],
       "routes": [
         {
           "handler": "on_onboarding_begin",
-          "line": 84,
+          "line": 85,
           "decorator": "router.callback_query(F.data == 'onboarding:begin')"
         },
         {
           "handler": "on_start",
-          "line": 103,
+          "line": 104,
           "decorator": "router.message(CommandStart())"
         },
         {
           "handler": "on_any_text",
-          "line": 109,
+          "line": 110,
           "decorator": "router.message(F.text, ~F.text.startswith('/'), StateFilter(None))"
         }
       ],
@@ -2733,12 +2768,12 @@
         {
           "name": "check_and_fulfill_payment",
           "kind": "async_function",
-          "line": 149
+          "line": 151
         },
         {
           "name": "poll_pending_vip_payments",
           "kind": "async_function",
-          "line": 178
+          "line": 180
         }
       ],
       "routes": [],
@@ -2853,122 +2888,122 @@
         {
           "name": "_evict_stale_fetch_cache",
           "kind": "function",
-          "line": 89
+          "line": 90
         },
         {
           "name": "_first_run_digest_msg",
           "kind": "function",
-          "line": 113
+          "line": 120
         },
         {
           "name": "_description_candidates",
           "kind": "function",
-          "line": 119
+          "line": 126
         },
         {
           "name": "_ingest_market_prices_from_ads",
           "kind": "function",
-          "line": 135
+          "line": 142
         },
         {
           "name": "_is_vip_user",
           "kind": "function",
-          "line": 163
+          "line": 170
         },
         {
           "name": "_poll_source",
           "kind": "function",
-          "line": 167
+          "line": 174
         },
         {
           "name": "_user_interval",
           "kind": "function",
-          "line": 171
+          "line": 178
         },
         {
           "name": "_user_last_run",
           "kind": "function",
-          "line": 181
+          "line": 188
         },
         {
           "name": "_seconds_until_due",
           "kind": "function",
-          "line": 193
+          "line": 200
         },
         {
           "name": "_should_process_user",
           "kind": "function",
-          "line": 200
+          "line": 207
         },
         {
           "name": "_poll_sleep_seconds",
           "kind": "function",
-          "line": 210
+          "line": 217
         },
         {
           "name": "_due_users_by_source",
           "kind": "function",
-          "line": 242
+          "line": 249
         },
         {
           "name": "_mark_user_polled",
           "kind": "function",
-          "line": 256
+          "line": 263
         },
         {
           "name": "_notify_vip_expired",
           "kind": "async_function",
-          "line": 272
+          "line": 279
         },
         {
           "name": "_is_unreachable_chat",
           "kind": "function",
-          "line": 283
+          "line": 290
         },
         {
           "name": "_favorite_keyboard",
           "kind": "function",
-          "line": 296
+          "line": 303
         },
         {
           "name": "_send_ad",
           "kind": "async_function",
-          "line": 308
+          "line": 315
         },
         {
           "name": "_process_user",
           "kind": "async_function",
-          "line": 410
+          "line": 422
         },
         {
           "name": "_batch_enrich_vip_descriptions",
           "kind": "async_function",
-          "line": 563
+          "line": 577
         },
         {
           "name": "_fetch_catalog_groups",
           "kind": "async_function",
-          "line": 616
+          "line": 630
         },
         {
           "name": "_dispatch_due",
           "kind": "async_function",
-          "line": 661
+          "line": 675
         },
         {
           "name": "load_user_ads_now",
           "kind": "async_function",
-          "line": 768
+          "line": 782
         },
         {
           "name": "load_all_vip_ads_now",
           "kind": "async_function",
-          "line": 773
+          "line": 787
         },
         {
           "name": "poller",
           "kind": "async_function",
-          "line": 865
+          "line": 879
         }
       ],
       "routes": [],
@@ -3313,7 +3348,7 @@
         {
           "name": "FormatAdTests",
           "kind": "class",
-          "line": 7
+          "line": 8
         }
       ],
       "routes": [],
@@ -3371,17 +3406,22 @@
         {
           "name": "GoodsUiImportTests",
           "kind": "class",
-          "line": 15
+          "line": 19
         },
         {
           "name": "HomeUiTests",
           "kind": "class",
-          "line": 34
+          "line": 38
         },
         {
           "name": "ModelLabelTests",
           "kind": "class",
-          "line": 79
+          "line": 100
+        },
+        {
+          "name": "MessageFormattingTests",
+          "kind": "class",
+          "line": 114
         }
       ],
       "routes": [],

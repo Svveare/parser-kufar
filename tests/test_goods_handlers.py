@@ -2,7 +2,11 @@
 import unittest
 from unittest.mock import patch
 
-from bot_ui import country_keyboard, home_keyboard, home_text
+from bot_ui import (
+    avito_city_screen_text, city_keyboard, country_keyboard, home_keyboard, home_text,
+    location_keyboard, location_screen_text, price_screen_text, settings_keyboard,
+    settings_screen_text,
+)
 from handlers.goods_ui import (
     _goods_categories_keyboard,
     _goods_categories_text,
@@ -20,7 +24,7 @@ class GoodsUiImportTests(unittest.TestCase):
         self.assertIn("Смартфоны", text)
         self.assertTrue(kb.inline_keyboard)
         last_row = kb.inline_keyboard[-1]
-        self.assertEqual(last_row[0].callback_data, "nav:home")
+        self.assertEqual(last_row[0].callback_data, "nav:settings")
 
     def test_mobile_brands_screen_builds(self):
         text = _goods_mobile_brands_text()
@@ -54,7 +58,7 @@ class HomeUiTests(unittest.TestCase):
         text = home_text(user, is_new=False)
         self.assertIn("<b>Kufi</b>", text)
         self.assertIn("Kufar", text)
-        self.assertIn("🔔 вкл.", text)
+        self.assertIn("Поиск включён", text)
         self.assertIn("Смартфоны", text)
         self.assertNotIn("поиск телефонов", text)
 
@@ -62,18 +66,35 @@ class HomeUiTests(unittest.TestCase):
         user = {"active": True, "product_category": "phones"}
         kb = home_keyboard(is_admin=False, user=user)
         labels = [[btn.text for btn in row] for row in kb.inline_keyboard]
-        self.assertNotIn(["⬇️ Загрузить все объявления · VIP"], labels)
+        self.assertIn(["⚙️ Настройки поиска"], labels)
         self.assertIn(["⭐ Избранное", "📊 Аналитика"], labels)
-        self.assertIn(["⭐ VIP", "💡 Помощь"], labels)
-        self.assertIn(["📱 Товары", "💰 Цена", "💾 Память"], labels)
+        self.assertNotIn(["📱 Мои модели", "💰 Цена и фильтры", "💾 Память"], labels)
         vip_kb = home_keyboard(is_admin=False, user={"role": "vip", "active": True})
         vip_labels = [[btn.text for btn in row] for row in vip_kb.inline_keyboard]
-        self.assertIn(["⬇️ Загрузить все объявления · VIP"], vip_labels)
+        self.assertIn(["🔎 Проверить рынок"], vip_labels)
         self.assertEqual(
-            next(btn.callback_data for row in vip_kb.inline_keyboard for btn in row if btn.text == "⬇️ Загрузить все объявления · VIP"),
+            next(btn.callback_data for row in vip_kb.inline_keyboard for btn in row if btn.text == "🔎 Проверить рынок"),
             "nav:load_ads",
         )
-        self.assertIn(["🌍 Страна", "📍 Город"], labels)
+
+    def test_settings_menu_groups_search_options(self):
+        user = {
+            "active": True, "role": "regular", "country": "by",
+            "product_category": "phones", "keywords": ["iphone 15", "iphone 15 pro"],
+            "max_price": 500, "memory_volumes": ["128"], "city": "minsk",
+        }
+        text = settings_screen_text(user)
+        self.assertIn("Настройки поиска", text)
+        self.assertIn("2 модели", text)
+        self.assertIn("Любое состояние", text)
+        self.assertIn("Состояние: <b>Любое состояние</b>", price_screen_text(user))
+        labels = [[btn.text for btn in row] for row in settings_keyboard(user).inline_keyboard]
+        self.assertIn(["📱 Товары", "💰 Цена и состояние"], labels)
+        self.assertIn(["💾 Память", "📍 Местоположение"], labels)
+        self.assertEqual(location_keyboard().inline_keyboard[-1][0].callback_data, "nav:settings")
+        self.assertEqual(country_keyboard(user, onboarding=True).inline_keyboard[-1][0].callback_data, "nav:home")
+        self.assertEqual(city_keyboard(user, onboarding=True).inline_keyboard[-1][0].callback_data, "nav:home")
+        self.assertEqual(city_keyboard(user).inline_keyboard[-1][0].callback_data, "nav:location")
 
 
 class ModelLabelTests(unittest.TestCase):
@@ -89,3 +110,26 @@ class ModelLabelTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class MessageFormattingTests(unittest.TestCase):
+    def test_user_provided_city_is_html_escaped(self) -> None:
+        user = {
+            "active": True,
+            "role": "regular",
+            "country": "ru",
+            "product_category": "phones",
+            "keywords": ["iphone 15"],
+            "max_price": 25000,
+            "memory_volumes": ["128"],
+            "avito_city_label": "<script>alert(1)</script> & Москва",
+        }
+        screens = (
+            home_text(user, is_new=False),
+            settings_screen_text(user),
+            location_screen_text(user),
+            avito_city_screen_text(user),
+        )
+        for screen in screens:
+            self.assertNotIn("<script>", screen)
+            self.assertIn("&lt;script&gt;", screen)
+

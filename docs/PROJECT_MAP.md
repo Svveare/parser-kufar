@@ -33,8 +33,9 @@
 
 ### Главное меню, кнопки и UX Telegram
 
-Файлы: `bot_ui.py`, `handlers/nav.py`, `handlers/start.py`, `handlers/__init__.py`.
-Символы: `home_text`, `home_keyboard`, `on_nav_callback`, `present_home`, `on_onboarding_begin`.
+Файлы: `bot_ui.py`, `handlers/nav.py`, `handlers/start.py`, `handlers/__init__.py`, `handlers/goods.py`, `handlers/goods_ui.py`, `docs/UX_NAVIGATION.md`.
+Символы: `home_text`, `home_keyboard`, `on_nav_callback`, `present_home`, `on_onboarding_begin`, `settings_screen_text`, `settings_keyboard`, `location_screen_text`, `location_keyboard`.
+Проверки: `tests/test_goods_handlers.py`.
 
 ### Ручная загрузка объявлений (VIP, полный свежий поиск)
 
@@ -152,13 +153,13 @@
 | `avito_fetch.py` | Mock и JSON feed Avito (без парсинга avito.ru). | `_load_mock_ads, normalize_feed_ad, _title_matches_models, _geo_matches, filter_ads_for_key, fetch_mock_ads_for_key, _parse_feed_payload, _read_feed_file` |
 | `avito_geo.py` | Avito RU settlements: static map + text search (preview UI). | `AvitoGeoPlace, _norm, resolve_geo_path, _load_places, _shortcut_place, search_places, place_to_option` |
 | `avito_live.py` | Экспериментальный fetch через внутренний web-endpoint Avito; не публичный API. | `_absolute_url, _extract_price, _extract_photos, parse_live_item, _parse_live_payload, _fetch_live_http, fetch_live_ads_for_key` |
-| `bot_ui.py` | Тексты и клавиатуры бота — отдельно от обработчиков. | `help_text, _kw_count, _memory_display, _vip_status_lines, referral_link_for_user, back_row, back_keyboard, help_keyboard` |
+| `bot_ui.py` | Тексты и клавиатуры бота — отдельно от обработчиков. | `help_text, _kw_count, _memory_display, condition_filter_label, _vip_status_lines, referral_link_for_user, back_row, settings_back_row` |
 | `config.py` | см. функциональные маршруты выше | `format_local_datetime, get_vip_plan, format_memory_volume, format_price, _nearest_preset, map_max_price_on_country_switch, format_price_for_country, format_price_for_user` |
 | `currency_display.py` | Тройное отображение цен по стране: BY — Br · $ · ₽, RU — ₽ · Br · $. | `_fmt_int, _fmt_byn, _fmt_usd, _fmt_rub, _fmt_kzt, _fmt_uah, _ceil_money, _triple_from_byn` |
 | `db.py` | см. функциональные маршруты выше | `_norm_username, _norm_promo_code, _norm_memory_volumes, _memory_csv, _keywords_csv, _trim_keywords_for_regular, _regular_search_limits_sql, _parse_memory_csv` |
 | `filters.py` | Правила отбора объявлений под подписку пользователя. | `normalize, normalize_for_exchange_match, ad_full_text, ad_headline, ad_matching_text, _contains_stem, is_whole_phone_listing, _contains_phrase` |
 | `filters_avito.py` | Анти-мусор для объявлений Avito (RU). | `avito_thin_junk_reason` |
-| `formatter.py` | см. функциональные маршруты выше | `_esc, _format_list_time, truncate_ad_caption, format_ad, format_status` |
+| `formatter.py` | см. функциональные маршруты выше | `_esc, _format_list_time, _HTMLTruncator, truncate_ad_caption, format_ad, format_status` |
 | `goods_tree.py` | Дерево «Товары»: линейки по категориям. | `line_slug_for_catalog_entry, apple_lines_map, samsung_line_slug_for_catalog_entry, samsung_lines_map, laptop_line_slug_for_catalog_entry, laptop_lines_map, tablet_line_slug_for_catalog_entry, tablet_lines_map` |
 | `handlers/__init__.py` | Сборка всех Telegram-роутеров. | `—` |
 | `handlers/admin.py` | Админ-панель: статистика, пользователи, VIP, промокоды. | `admin_home_text, admin_main_keyboard, _admin_stats_text, _admin_stats_keyboard, _admin_users_page_text, _admin_users_keyboard, _admin_user_keyboard, _admin_delete_confirm_keyboard` |
@@ -198,7 +199,7 @@
 | `tests/test_formatter_ad.py` | Формат карточки объявления. | `FormatAdTests` |
 | `tests/test_formatter_time.py` | см. функциональные маршруты выше | `FormatterTimeTests` |
 | `tests/test_geo.py` | Geo lookup: search_places and local filter. | `GeoSearchTests, GeoLocationFilterTests` |
-| `tests/test_goods_handlers.py` | Проверка, что ветка «Товары» не падает с NameError. | `GoodsUiImportTests, HomeUiTests, ModelLabelTests` |
+| `tests/test_goods_handlers.py` | Проверка, что ветка «Товары» не падает с NameError. | `GoodsUiImportTests, HomeUiTests, ModelLabelTests, MessageFormattingTests` |
 | `tests/test_goods_tree.py` | Тесты разбиения каталога по линейкам товаров. | `GoodsTreeTests` |
 | `tests/test_ideal_filters.py` | Тесты VIP-потока «Идеальные (бета)». | `_ad, IdealBatteryParserTests, IdealPreTests, IdealStrictTests, IdealBaseFilterTests` |
 | `tests/test_kufar_catalog.py` | Каталожные запросы Kufar: фасеты, ключ fetch, группировка пользователей. | `CatalogParamsTests, FetchKeyTests, CatalogFilterTests, CatalogMatchSafetyTests, NormalizeListingTests` |

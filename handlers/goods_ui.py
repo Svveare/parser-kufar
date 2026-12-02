@@ -116,21 +116,21 @@ def _toggle_models(user: dict, models: list[str] | tuple[str, ...]) -> tuple[lis
 
 def _selection_summary(user: dict | None) -> str:
     selected = list((user or {}).get("keywords") or [])
-    lines = [f"Выбрано моделей: <b>{len(selected)}</b>"]
+    lines = [f"<b>Выбрано моделей: {len(selected)}</b>"]
     if selected:
         preview = [model_label(item) for item in selected[:3]]
         suffix = f" и ещё {len(selected) - 3}" if len(selected) > 3 else ""
-        lines.append(" · ".join(preview) + suffix)
+        lines.append("<i>" + " · ".join(preview) + suffix + "</i>")
     if not is_vip_user(user):
         limit = _max_keyword_slots(user or {"role": "regular"})
-        lines.append(f"Обычный тариф: до {limit} моделей · VIP: без лимита")
+        lines.append(f"<i>Обычный тариф: до {limit} моделей · VIP: без лимита</i>")
     else:
-        lines.append("VIP: без лимита моделей")
+        lines.append("<i>VIP · без лимита моделей</i>")
     return "\n".join(lines)
 
 
 def _goods_mobile_brands_text(user: dict | None = None) -> str:
-    return f"{GOODS_CRUMB} › <b>Смартфоны</b>\n{_selection_summary(user)}"
+    return f"📱 {GOODS_CRUMB} › <b>Смартфоны</b>\n{_selection_summary(user)}\n\n<i>Выбери бренд, затем отметь нужные модели.</i>"
 
 
 def _goods_mobile_brands_keyboard(user: dict | None = None) -> InlineKeyboardMarkup:
@@ -150,7 +150,7 @@ def _goods_mobile_brands_keyboard(user: dict | None = None) -> InlineKeyboardMar
 def _xiaomi_text(user: dict | None = None) -> str:
     return (
         f"{GOODS_CRUMB} › <b>Xiaomi</b> · актуальные флагманы\n"
-        f"{_selection_summary(user)}\nВыбери нужные модели."
+        f"{_selection_summary(user)}\n\n<i>Отметь нужные модели и нажми «Готово».</i>"
     )
 
 
@@ -169,11 +169,11 @@ def _xiaomi_keyboard(user: dict, page: int = 0) -> InlineKeyboardMarkup | None:
 
 
 def _goods_samsung_text() -> str:
-    return f"{GOODS_CRUMB} › <b>Samsung</b>"
+    return f"📱 {GOODS_CRUMB} › <b>Samsung</b>\n<i>Выбери линейку устройств.</i>"
 
 
 def _goods_apple_lines_text() -> str:
-    return f"{GOODS_CRUMB} › <b>Apple</b>"
+    return f"🍎 {GOODS_CRUMB} › <b>Apple</b>\n<i>Выбери линейку iPhone.</i>"
 
 
 def _goods_apple_lines_keyboard(user: dict | None = None) -> InlineKeyboardMarkup:
@@ -208,7 +208,7 @@ def _goods_samsung_keyboard(user: dict | None = None) -> InlineKeyboardMarkup:
 
 def _samsung_series_text(series_slug: str) -> str:
     title = SAMSUNG_SERIES_LABELS.get(series_slug, "Samsung")
-    return f"{GOODS_CRUMB} › <b>Samsung</b> › <b>{title}</b>"
+    return f"📱 {GOODS_CRUMB} › <b>Samsung</b> › <b>{title}</b>\n<i>Выбери серию, чтобы открыть список моделей.</i>"
 
 
 def _samsung_series_keyboard(series_slug: str, user: dict | None = None) -> InlineKeyboardMarkup | None:
@@ -241,8 +241,10 @@ def _line_pick_text(line_slug: str, *, brand: str, user: dict | None = None) -> 
         title = SAMSUNG_LINE_LABELS.get(line_slug, line_slug)
         brand_title = "Samsung"
     lines = [
-        f"{GOODS_CRUMB} › <b>{brand_title}</b> › <b>{title}</b>",
+        f"📱 {GOODS_CRUMB} › <b>{brand_title}</b> › <b>{title}</b>",
         _selection_summary(user),
+        "",
+        "<i>Нажми на модель, чтобы добавить или убрать её из поиска.</i>",
     ]
     return "\n".join(lines)
 
@@ -360,13 +362,15 @@ def _goods_line_keyboard(user: dict, line_slug: str, page: int) -> InlineKeyboar
 def _goods_categories_text(user: dict | None = None) -> str:
     current = category_label((user or {}).get("product_category"))
     return (
-        f"{GOODS_CRUMB}\n\n"
-        f"Сейчас: <b>{current}</b>\n\n"
-        "Одна категория. Смена сбросит модели."
+        f"📦 {GOODS_CRUMB}\n"
+        "<i>Выбери, какую технику отслеживать.</i>\n"
+        "┈┈┈┈┈┈┈┈┈┈\n"
+        f"Текущая категория: <b>{current}</b>\n\n"
+        "<i>При смене категории текущий список моделей будет сброшен.</i>"
     )
 
 
-def _goods_categories_keyboard(user: dict | None = None) -> InlineKeyboardMarkup:
+def _goods_categories_keyboard(user: dict | None = None, *, onboarding: bool = False) -> InlineKeyboardMarkup:
     current = normalize_category((user or {}).get("product_category"))
     rows: list[list[InlineKeyboardButton]] = []
     row: list[InlineKeyboardButton] = []
@@ -383,15 +387,18 @@ def _goods_categories_keyboard(user: dict | None = None) -> InlineKeyboardMarkup
             row = []
     if row:
         rows.append(row)
-    rows.append([InlineKeyboardButton(text="⬅️ Назад", callback_data="nav:home")])
+    if onboarding:
+        rows.append([InlineKeyboardButton(text="⬅️ Главное меню", callback_data="nav:home")])
+    else:
+        rows.append([InlineKeyboardButton(text="⬅️ К настройкам", callback_data="nav:settings")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
 def _goods_switch_confirm_text(slug: str) -> str:
     return (
-        f"{GOODS_CRUMB}\n\n"
-        f"Сменить на <b>{category_label(slug)}</b>?\n"
-        "Выбранные модели сбросятся."
+        "⚠️ <b>Сменить категорию?</b>\n\n"
+        f"Новая категория: <b>{category_label(slug)}</b>.\n"
+        "Текущий список моделей будет очищен."
     )
 
 
@@ -409,7 +416,7 @@ def _goods_switch_confirm_keyboard(slug: str) -> InlineKeyboardMarkup:
 
 
 def _category_lines_text(slug: str) -> str:
-    return f"{GOODS_CRUMB} › <b>{category_label(slug)}</b>"
+    return f"📦 {GOODS_CRUMB} › <b>{category_label(slug)}</b>\n<i>Выбери линейку или серию.</i>"
 
 
 def _laptop_lines_keyboard(user: dict | None = None) -> InlineKeyboardMarkup:
@@ -474,8 +481,10 @@ def _category_line_pick_text(brand: str, line_slug: str, user: dict | None = Non
     line_labels, brand_title = labels[brand]
     title = line_labels.get(line_slug, line_slug)
     lines = [
-        f"{GOODS_CRUMB} › <b>{brand_title}</b> › <b>{title}</b>",
+        f"📱 {GOODS_CRUMB} › <b>{brand_title}</b> › <b>{title}</b>",
         _selection_summary(user),
+        "",
+        "<i>Нажми на модель, чтобы добавить или убрать её из поиска.</i>",
     ]
     return "\n".join(lines)
 

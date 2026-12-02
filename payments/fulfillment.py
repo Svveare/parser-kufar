@@ -138,8 +138,10 @@ async def notify_vip_granted(bot: Bot, row: dict[str, Any]) -> None:
     try:
         await bot.send_message(
             chat_id,
-            f"✅ <b>VIP активирован</b> на <b>{days}</b> дн.\n"
-            "Оплата получена — уведомления VIP уже доступны.",
+            "🎉 <b>VIP успешно активирован</b>\n"
+            "┈┈┈┈┈┈┈┈┈┈\n"
+            f"Подписка продлена на <b>{days} дней</b>.\n\n"
+            "Все возможности VIP уже доступны — возвращайся к поиску!",
             parse_mode=ParseMode.HTML,
         )
     except Exception:

@@ -158,11 +158,11 @@ async def _on_line_toggle_callback(
     data = (cb.data or "").strip()
     parts = data.split(":")
     if len(parts) != 4 or parts[0] != prefix:
-        await cb.answer("Ошибка", show_alert=True)
+        await cb.answer("Не удалось открыть список моделей. Обнови меню.", show_alert=True)
         return
     line_slug, action, arg_raw = parts[1], parts[2], parts[3]
     if line_slug not in line_labels or not arg_raw.isdigit():
-        await cb.answer("Ошибка", show_alert=True)
+        await cb.answer("Не удалось открыть список моделей. Обнови меню.", show_alert=True)
         return
     arg = int(arg_raw)
 
@@ -181,7 +181,7 @@ async def _on_line_toggle_callback(
         if action == "p":
             kb = line_keyboard(user, line_slug, arg)
             if kb is None:
-                await cb.answer("Нет моделей", show_alert=True)
+                await cb.answer("В этом разделе пока нет доступных моделей.", show_alert=True)
                 return
             await flush_screen(cb, screen_text, reply_markup=kb)
             return
@@ -221,7 +221,7 @@ async def on_bulk_select_callback(cb: CallbackQuery) -> None:
     if user is None:
         return
     if not is_vip_user(user):
-        await cb.answer("Только для VIP", show_alert=True)
+        await cb.answer("Эта функция доступна в VIP ⭐", show_alert=True)
         return
 
     models: list[str] | tuple[str, ...] = []
@@ -254,7 +254,7 @@ async def on_bulk_select_callback(cb: CallbackQuery) -> None:
             models = _samsung_series_models(series_slug)
             kb = _samsung_series_keyboard(series_slug, user)
             if kb is None:
-                await cb.answer("Серия не найдена", show_alert=True)
+                await cb.answer("Серия больше недоступна. Открой список заново.", show_alert=True)
                 return
             text = _samsung_series_text(series_slug)
             markup = kb
@@ -291,7 +291,7 @@ async def on_bulk_select_callback(cb: CallbackQuery) -> None:
             return
 
         if not models:
-            await cb.answer("Нет моделей для выбора", show_alert=True)
+            await cb.answer("В этом разделе пока нет моделей для выбора.", show_alert=True)
             return
 
         selected, selected_all = _toggle_models(user, models)
@@ -324,7 +324,7 @@ async def on_bulk_select_callback(cb: CallbackQuery) -> None:
         elif len(parts) == 3 and parts[1] == "wl" and parts[2] in WATCH_LINE_LABELS:
             markup = _watch_line_keyboard(user, parts[2], 0)
         if markup is None:
-            await cb.answer("Нет моделей для выбора", show_alert=True)
+            await cb.answer("В этом разделе пока нет моделей для выбора.", show_alert=True)
             return
 
         action = "Выбрано" if selected_all else "Снято"
@@ -537,18 +537,18 @@ async def on_keywords_done(cb: CallbackQuery, state: FSMContext) -> None:
     if user is None:
         return
     if not (user.get("keywords") or []):
-        await cb.answer("Выбери хотя бы одну модель", show_alert=True)
+        await cb.answer("Сначала отметь хотя бы одну модель.", show_alert=True)
         return
     fsm_data = await state.get_data()
     if fsm_data.get("onboarding"):
         from bot_ui import price_screen_text
         from handlers.nav import price_presets_keyboard
-        await flush_screen(cb, "<b>Шаг 4 из 4 · Максимальная цена</b>\n" + price_screen_text(user), reply_markup=price_presets_keyboard(user), notice="Модели сохранены")
+        await flush_screen(cb, "<b>Шаг 4 из 4 · Максимальная цена</b>\n" + price_screen_text(user), reply_markup=price_presets_keyboard(user, onboarding=True), notice="Модели сохранены")
         return
-    uid = cb.from_user.id if cb.from_user else 0
+    from bot_ui import settings_keyboard, settings_screen_text
     await flush_screen(
         cb,
-        home_text(user, is_new=False),
-        reply_markup=home_keyboard(is_admin=is_admin(uid), user=user),
-        notice="Сохранено",
+        settings_screen_text(user),
+        reply_markup=settings_keyboard(user),
+        notice="Модели сохранены",
     )

@@ -1,0 +1,8 @@
+warning: in the working copy of 'RELEASE_NOTES.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'bot_ui.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/DEPENDENCIES.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/FEATURE_ROUTES.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/MODULE_INDEX.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/PROJECT_MAP.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'formatter.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'handlers/admin.py', LF will be replaced by CRLF the next time Git touches it

@@ -100,20 +100,34 @@
         "навигация",
         "приветствие",
         "первый запуск",
-        "онбординг"
+        "онбординг",
+        "настройки поиска",
+        "местоположение",
+        "меню настроек",
+        "экран настроек"
       ],
       "files": [
         "bot_ui.py",
         "handlers/nav.py",
         "handlers/start.py",
-        "handlers/__init__.py"
+        "handlers/__init__.py",
+        "handlers/goods.py",
+        "handlers/goods_ui.py",
+        "docs/UX_NAVIGATION.md"
       ],
       "symbols": [
         "home_text",
         "home_keyboard",
         "on_nav_callback",
         "present_home",
-        "on_onboarding_begin"
+        "on_onboarding_begin",
+        "settings_screen_text",
+        "settings_keyboard",
+        "location_screen_text",
+        "location_keyboard"
+      ],
+      "tests": [
+        "tests/test_goods_handlers.py"
       ]
     },
     {

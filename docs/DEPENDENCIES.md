@@ -54,12 +54,12 @@
 
 Зависит от: `db`, `handlers.helpers`, `handlers.states`, `logging_setup`.
 Обработчики Telegram:
-- `on_admin_callback` (строка 268): `admin_router.callback_query(lambda c: (c.data or '').startswith('adm:'))`
-- `on_admin_random_promos_text` (строка 514): `admin_router.message(AdminPromoState.waiting_random, F.text, ~F.text.startswith('/'))`
-- `on_admin_manual_promo_text` (строка 563): `admin_router.message(AdminPromoState.waiting_manual, F.text, ~F.text.startswith('/'))`
-- `on_admin_promo_delete_text` (строка 608): `admin_router.message(AdminPromoState.waiting_delete, F.text, ~F.text.startswith('/'))`
-- `on_admin_user_search_text` (строка 633): `admin_router.message(AdminUserSearchState.waiting_username, F.text, ~F.text.startswith('/'))`
-- `on_admin_vip_grant_days` (строка 685): `admin_router.message(AdminVipGrantState.waiting_days, F.text, ~F.text.startswith('/'))`
+- `on_admin_callback` (строка 275): `admin_router.callback_query(lambda c: (c.data or '').startswith('adm:'))`
+- `on_admin_random_promos_text` (строка 522): `admin_router.message(AdminPromoState.waiting_random, F.text, ~F.text.startswith('/'))`
+- `on_admin_manual_promo_text` (строка 575): `admin_router.message(AdminPromoState.waiting_manual, F.text, ~F.text.startswith('/'))`
+- `on_admin_promo_delete_text` (строка 621): `admin_router.message(AdminPromoState.waiting_delete, F.text, ~F.text.startswith('/'))`
+- `on_admin_user_search_text` (строка 646): `admin_router.message(AdminUserSearchState.waiting_username, F.text, ~F.text.startswith('/'))`
+- `on_admin_vip_grant_days` (строка 697): `admin_router.message(AdminVipGrantState.waiting_days, F.text, ~F.text.startswith('/'))`
 
 ## `handlers/goods.py`
 
@@ -88,25 +88,24 @@
 
 Зависит от: `avito_catalog`, `avito_geo`, `bot_ui`, `config`, `currency_display`, `db`, `filters`, `handlers.admin`, `handlers.goods_ui`, `handlers.helpers`, `handlers.states`, `kufar_catalog`, `kufar_geo`, `logging_setup`, `marketplace.types`, `payments.fulfillment`, `payments.rollypay`, `poller`, `product_catalog`.
 Обработчики Telegram:
-- `on_vip_buy` (строка 112): `router.callback_query(lambda c: (c.data or '').startswith('vip:buy:'))`
-- `on_vip_check` (строка 146): `router.callback_query(lambda c: (c.data or '').startswith('vip:check:'))`
-- `on_memory_toggle` (строка 224): `router.callback_query(lambda c: (c.data or '').startswith('mem:t:'))`
-- `on_city_region` (строка 261): `router.callback_query(lambda c: (c.data or '').startswith('city:rgn:'))`
-- `on_city_pick` (строка 292): `router.callback_query(lambda c: (c.data or '').startswith('city:pick:'))`
-- `on_city_select` (строка 334): `router.callback_query(lambda c: (c.data or '').startswith('city:t:'))`
-- `on_country` (строка 380): `router.callback_query(lambda c: (c.data or '').startswith('country:'))`
-- `on_avito_city` (строка 456): `router.callback_query(lambda c: (c.data or '').startswith('avito:'))`
-- `on_favorite_callback` (строка 654): `router.callback_query(lambda c: (c.data or '').startswith('fav:'))`
-- `on_nav_callback` (строка 705): `router.callback_query(lambda c: (c.data or '').startswith('nav:'))`
-- `on_nav_fsm_text` (строка 1073): `router.message(StateFilter(CityInputState.waiting_text, CustomPriceState.waiting_price, PromoCodeState.waiting_code), F.text, ~F.text.startswith('/'))`
+- `on_vip_buy` (строка 118): `router.callback_query(lambda c: (c.data or '').startswith('vip:buy:'))`
+- `on_vip_check` (строка 152): `router.callback_query(lambda c: (c.data or '').startswith('vip:check:'))`
+- `on_memory_toggle` (строка 230): `router.callback_query(lambda c: (c.data or '').startswith('mem:t:'))`
+- `on_city_region` (строка 267): `router.callback_query(lambda c: (c.data or '').startswith('city:rgn:'))`
+- `on_city_pick` (строка 303): `router.callback_query(lambda c: (c.data or '').startswith('city:pick:'))`
+- `on_city_select` (строка 345): `router.callback_query(lambda c: (c.data or '').startswith('city:t:'))`
+- `on_country` (строка 391): `router.callback_query(lambda c: (c.data or '').startswith('country:'))`
+- `on_avito_city` (строка 467): `router.callback_query(lambda c: (c.data or '').startswith('avito:'))`
+- `on_nav_callback` (строка 728): `router.callback_query(lambda c: (c.data or '').startswith('nav:'))`
+- `on_nav_fsm_text` (строка 1128): `router.message(StateFilter(CityInputState.waiting_text, CustomPriceState.waiting_price, PromoCodeState.waiting_code), F.text, ~F.text.startswith('/'))`
 
 ## `handlers/start.py`
 
 Зависит от: `bot_ui`, `config`, `db`, `handlers.helpers`.
 Обработчики Telegram:
-- `on_onboarding_begin` (строка 84): `router.callback_query(F.data == 'onboarding:begin')`
-- `on_start` (строка 103): `router.message(CommandStart())`
-- `on_any_text` (строка 109): `router.message(F.text, ~F.text.startswith('/'), StateFilter(None))`
+- `on_onboarding_begin` (строка 85): `router.callback_query(F.data == 'onboarding:begin')`
+- `on_start` (строка 104): `router.message(CommandStart())`
+- `on_any_text` (строка 110): `router.message(F.text, ~F.text.startswith('/'), StateFilter(None))`
 
 ## `kufar_catalog.py`
 

@@ -51,8 +51,9 @@ async def present_home(
             try:
                 await bot.send_message(
                     referrer_id,
-                    f"🎁 <b>+{REFERRAL_VIP_DAYS_PER_FRIEND} дн. VIP</b> — "
-                    "новый пользователь перешёл по вашей ссылке.",
+                    "🎁 <b>Приглашение сработало!</b>\n"
+                    f"На твой счёт начислено <b>+{REFERRAL_VIP_DAYS_PER_FRIEND} дней VIP</b>.\n\n"
+                    "Спасибо, что рекомендуешь Kufi.",
                     parse_mode=ParseMode.HTML,
                 )
             except TelegramForbiddenError:
@@ -94,7 +95,7 @@ async def on_onboarding_begin(cb: CallbackQuery, state: FSMContext) -> None:
         pass
     await cb.message.answer(
         "<b>Шаг 1 из 4 · Страна</b>\nВыбери рынок, где будем искать объявления.",
-        reply_markup=country_keyboard(user), parse_mode=ParseMode.HTML,
+        reply_markup=country_keyboard(user, onboarding=True), parse_mode=ParseMode.HTML,
     )
     await cb.answer()
 
