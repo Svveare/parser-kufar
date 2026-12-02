@@ -11,7 +11,7 @@ from config import (
 )
 from currency_display import format_triple_price
 from kufar_catalog import user_city_label
-from marketplace.types import normalize_country, SOURCE_AVITO
+from marketplace.types import SOURCE_AVITO
 from product_catalog import category_label
 
 _CAPTION_SAFE_MAX = 980
@@ -75,7 +75,9 @@ def format_ad(
 ) -> str:
     """Превращает словарь объявления в HTML-сообщение для Telegram."""
     title = _esc(ad.get("title") or "Без названия")
-    user_country = normalize_country(country)
+    # Не нормализуем до BY/RU здесь: KZT/UAH должны сохраняться в валютных карточках.
+    # format_triple_price сам обрабатывает BY/RU и безопасно откатывается к BY для неизвестного кода.
+    user_country = str(country or "by").strip().lower()
 
     price = ad.get("price")
     price_usd = ad.get("price_usd")
@@ -101,29 +103,40 @@ def format_ad(
 
     parts: list[str] = []
     if ideal_feed:
-        parts.append("✨ <b>Идеальные</b>")
-        parts.append("")
+        parts.extend(["✨ <b>Подходит под фильтр «Идеальные»</b>", ""])
     elif below_market:
-        parts.append("🔥 <b>Ниже рынка</b>")
-        parts.append("")
-    parts.append(f"<b>{title}</b>")
-    parts.append(f"<b>{_esc(price_str)}</b>")
+        parts.extend(["🔥 <b>Выгодное предложение</b>", ""])
+
+    parts.append(f"📱 <b>{title}</b>")
+    parts.append(f"💰 <b>{_esc(price_str)}</b>")
+
     if market_avg_price is not None and market_avg_price > 0:
         avg_str = format_triple_price(market_avg_price, country=user_country)
-        parts.append(f"Средняя · {_esc(avg_str)}")
-    if summary:
-        parts.append(summary)
-    if location:
-        parts.append(location)
-    if listed and not compact:
-        parts.append(f"Опубликовано · {listed}")
-    if description:
-        parts.append("")
-        parts.append(description)
-    parts.append("")
-    link_label = "Открыть на Avito" if ad.get("source") == SOURCE_AVITO else "Открыть на Kufar"
-    parts.append(f'🔗 <a href="{_esc(link)}">{link_label}</a>')
+        market_line = f"📊 Средняя цена · {_esc(avg_str)}"
+        if isinstance(price, int) and price > 0:
+            difference = round((market_avg_price - price) / market_avg_price * 100)
+            if difference > 0:
+                market_line += f"\n🟢 Ниже средней на {difference}%"
+            elif difference < 0:
+                market_line += f"\n🟠 Выше средней на {abs(difference)}%"
+            else:
+                market_line += "\n⚪ На уровне средней цены"
+        parts.append(market_line)
 
+    details: list[str] = []
+    if location:
+        details.append(f"📍 {_esc(location)}")
+    if summary:
+        details.append(f"ℹ️ {_esc(summary[:180])}")
+    if listed and not compact:
+        details.append(f"🕒 Опубликовано · {listed}")
+    if details:
+        parts.extend(["", *details])
+
+    if description:
+        parts.extend(["", "<b>Описание</b>", description])
+
+    parts.extend(["", f'🔗 <a href="{_esc(link)}">Открыть на {"Avito" if ad.get("source") == SOURCE_AVITO else "Kufar"}</a>'])
     return "\n".join(parts)
 
 

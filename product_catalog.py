@@ -1,6 +1,6 @@
 """Категории товаров бота: одна активная на пользователя.
 
-Смартфоны — Apple и Samsung (как раньше).
+Смартфоны — Apple, Samsung и актуальные флагманы Xiaomi.
 Ноутбуки / планшеты / часы — только Apple, примерно с 2020.
 """
 from __future__ import annotations
@@ -79,6 +79,9 @@ PHONE_MODELS: tuple[str, ...] = (
     "samsung galaxy s25",
     "samsung galaxy s25 plus",
     "samsung galaxy s25 ultra",
+    "samsung galaxy s26",
+    "samsung galaxy s26 plus",
+    "samsung galaxy s26 ultra",
     "samsung galaxy z flip",
     "samsung galaxy z flip 5g",
     "samsung galaxy z flip 3",
@@ -94,6 +97,11 @@ PHONE_MODELS: tuple[str, ...] = (
     "samsung galaxy z fold 5",
     "samsung galaxy z fold 6",
     "samsung galaxy z fold 7",
+    # Актуальные флагманские Xiaomi на декабрь 2026 (без Redmi / POCO и старых поколений).
+    "xiaomi 17 ultra",
+    "xiaomi 18 pro",
+    "xiaomi 18 pro max",
+    "xiaomi 18 fold",
 )
 
 # Apple silicon с M1 (2020). Intel 2019 в каталог не кладём.
@@ -164,6 +172,7 @@ _MODEL_PREFIXES: tuple[tuple[str, str], ...] = (
     ("samsung galaxy z flip", "Galaxy Z Flip"),
     ("samsung galaxy z fold", "Galaxy Z Fold"),
     ("samsung galaxy", "Galaxy"),
+    ("xiaomi", "Xiaomi"),
     ("apple watch", "Apple Watch"),
     ("macbook", "MacBook"),
     ("ipad", "iPad"),

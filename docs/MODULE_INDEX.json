@@ -230,182 +230,182 @@
         {
           "name": "help_text",
           "kind": "function",
-          "line": 70
+          "line": 74
         },
         {
           "name": "_kw_count",
           "kind": "function",
-          "line": 77
+          "line": 81
         },
         {
           "name": "_memory_display",
           "kind": "function",
-          "line": 83
+          "line": 87
         },
         {
           "name": "_vip_status_lines",
           "kind": "function",
-          "line": 89
+          "line": 93
         },
         {
           "name": "referral_link_for_user",
           "kind": "function",
-          "line": 100
+          "line": 104
         },
         {
           "name": "back_row",
           "kind": "function",
-          "line": 112
+          "line": 116
         },
         {
           "name": "back_keyboard",
           "kind": "function",
-          "line": 116
+          "line": 120
         },
         {
           "name": "help_keyboard",
           "kind": "function",
-          "line": 120
+          "line": 124
         },
         {
           "name": "user_source_label",
           "kind": "function",
-          "line": 133
+          "line": 137
         },
         {
           "name": "user_avito_city_label",
           "kind": "function",
-          "line": 140
+          "line": 144
         },
         {
           "name": "home_text",
           "kind": "function",
-          "line": 145
+          "line": 149
         },
         {
           "name": "_plural_models",
           "kind": "function",
-          "line": 207
+          "line": 211
         },
         {
           "name": "home_keyboard",
           "kind": "function",
-          "line": 219
+          "line": 223
         },
         {
           "name": "vip_text",
           "kind": "function",
-          "line": 258
+          "line": 269
         },
         {
           "name": "vip_keyboard",
           "kind": "function",
-          "line": 308
+          "line": 321
         },
         {
           "name": "vip_plans_text",
           "kind": "function",
-          "line": 335
+          "line": 348
         },
         {
           "name": "vip_plans_keyboard",
           "kind": "function",
-          "line": 351
+          "line": 364
         },
         {
           "name": "vip_pay_text",
           "kind": "function",
-          "line": 390
+          "line": 403
         },
         {
           "name": "vip_pay_keyboard",
           "kind": "function",
-          "line": 408
+          "line": 421
         },
         {
           "name": "memory_screen_text",
           "kind": "function",
-          "line": 430
+          "line": 443
         },
         {
           "name": "memory_keyboard",
           "kind": "function",
-          "line": 445
+          "line": 458
         },
         {
           "name": "country_screen_text",
           "kind": "function",
-          "line": 467
+          "line": 480
         },
         {
           "name": "country_keyboard",
           "kind": "function",
-          "line": 480
+          "line": 494
         },
         {
           "name": "avito_city_screen_text",
           "kind": "function",
-          "line": 504
+          "line": 520
         },
         {
           "name": "avito_city_typed_prompt_text",
           "kind": "function",
-          "line": 518
+          "line": 534
         },
         {
           "name": "avito_city_pick_keyboard",
           "kind": "function",
-          "line": 525
+          "line": 541
         },
         {
           "name": "avito_city_keyboard",
           "kind": "function",
-          "line": 541
+          "line": 557
         },
         {
           "name": "city_screen_text",
           "kind": "function",
-          "line": 570
+          "line": 586
         },
         {
           "name": "city_typed_prompt_text",
           "kind": "function",
-          "line": 579
+          "line": 595
         },
         {
           "name": "city_pick_keyboard",
           "kind": "function",
-          "line": 586
+          "line": 602
         },
         {
           "name": "_region_selected",
           "kind": "function",
-          "line": 602
+          "line": 618
         },
         {
           "name": "city_keyboard",
           "kind": "function",
-          "line": 608
+          "line": 624
         },
         {
           "name": "price_screen_text",
           "kind": "function",
-          "line": 636
+          "line": 652
         },
         {
           "name": "promo_prompt_text",
           "kind": "function",
-          "line": 656
+          "line": 672
         },
         {
           "name": "promo_back_keyboard",
           "kind": "function",
-          "line": 660
+          "line": 676
         },
         {
           "name": "custom_price_prompt_text",
           "kind": "function",
-          "line": 668
+          "line": 684
         }
       ],
       "routes": [],
@@ -463,7 +463,12 @@
         {
           "name": "format_price_for_user",
           "kind": "function",
-          "line": 228
+          "line": 231
+        },
+        {
+          "name": "_is_real_provider_url",
+          "kind": "function",
+          "line": 404
         }
       ],
       "routes": [],
@@ -480,57 +485,67 @@
         {
           "name": "_fmt_int",
           "kind": "function",
-          "line": 11
+          "line": 14
         },
         {
           "name": "_fmt_byn",
           "kind": "function",
-          "line": 15
+          "line": 18
         },
         {
           "name": "_fmt_usd",
           "kind": "function",
-          "line": 20
+          "line": 23
         },
         {
           "name": "_fmt_rub",
           "kind": "function",
-          "line": 25
+          "line": 28
+        },
+        {
+          "name": "_fmt_kzt",
+          "kind": "function",
+          "line": 33
+        },
+        {
+          "name": "_fmt_uah",
+          "kind": "function",
+          "line": 38
         },
         {
           "name": "_ceil_money",
           "kind": "function",
-          "line": 30
+          "line": 43
         },
         {
           "name": "_triple_from_byn",
           "kind": "function",
-          "line": 37
+          "line": 50
         },
         {
           "name": "_triple_from_rub",
           "kind": "function",
-          "line": 49
+          "line": 62
         },
         {
           "name": "_triple_from_usd",
           "kind": "function",
-          "line": 57
+          "line": 70
         },
         {
           "name": "format_triple_price",
           "kind": "function",
-          "line": 67
+          "line": 80
         },
         {
           "name": "format_vip_plan_price",
           "kind": "function",
-          "line": 89
+          "line": 109
         },
         {
           "name": "format_vip_checkout_price",
           "kind": "function",
-          "line": 113
+          "line": 140
         }
       ],
       "routes": [],
@@ -598,347 +613,407 @@
         {
           "name": "_migrate_legacy_db",
           "kind": "function",
-          "line": 176
+          "line": 177
         },
         {
           "name": "_sqlite_path",
           "kind": "function",
-          "line": 196
+          "line": 197
         },
         {
           "name": "_connect",
           "kind": "function",
-          "line": 227
+          "line": 228
         },
         {
           "name": "_execute",
           "kind": "function",
-          "line": 246
+          "line": 247
         },
         {
           "name": "_executemany",
           "kind": "function",
-          "line": 256
+          "line": 257
         },
         {
           "name": "sql_metrics_snapshot",
           "kind": "function",
-          "line": 273
+          "line": 274
         },
         {
           "name": "_executescript",
           "kind": "function",
-          "line": 281
+          "line": 282
         },
         {
           "name": "_table_columns",
           "kind": "function",
-          "line": 286
+          "line": 287
         },
         {
           "name": "init_db",
           "kind": "function",
-          "line": 291
+          "line": 292
         },
         {
           "name": "_backfill_city_geo_from_slug",
           "kind": "function",
-          "line": 516
+          "line": 582
         },
         {
           "name": "_backfill_referral_codes",
           "kind": "function",
-          "line": 525
+          "line": 591
         },
         {
           "name": "update_user_username",
           "kind": "function",
-          "line": 536
+          "line": 602
         },
         {
           "name": "add_user",
           "kind": "function",
-          "line": 545
+          "line": 611
         },
         {
           "name": "set_active",
           "kind": "function",
-          "line": 586
+          "line": 652
         },
         {
           "name": "get_user",
           "kind": "function",
-          "line": 593
+          "line": 659
         },
         {
           "name": "count_users_total",
           "kind": "function",
-          "line": 639
+          "line": 705
         },
         {
           "name": "count_users_active",
           "kind": "function",
-          "line": 644
+          "line": 710
         },
         {
           "name": "count_users_vip",
           "kind": "function",
-          "line": 649
+          "line": 715
         },
         {
           "name": "list_users_page",
           "kind": "function",
-          "line": 659
+          "line": 725
         },
         {
           "name": "clear_market_prices",
           "kind": "function",
-          "line": 668
+          "line": 734
         },
         {
           "name": "get_active_users",
           "kind": "function",
-          "line": 673
+          "line": 739
+        },
+        {
+          "name": "update_condition_filter",
+          "kind": "function",
+          "line": 746
         },
         {
           "name": "update_max_price",
           "kind": "function",
-          "line": 680
+          "line": 752
         },
         {
           "name": "update_keywords",
           "kind": "function",
-          "line": 688
+          "line": 760
         },
         {
           "name": "update_memory_volumes",
           "kind": "function",
-          "line": 697
+          "line": 769
         },
         {
           "name": "update_city",
           "kind": "function",
-          "line": 706
+          "line": 778
         },
         {
           "name": "update_country",
           "kind": "function",
-          "line": 718
+          "line": 790
         },
         {
           "name": "update_geo",
           "kind": "function",
-          "line": 745
+          "line": 817
         },
         {
           "name": "update_avito_geo",
           "kind": "function",
-          "line": 768
+          "line": 840
         },
         {
           "name": "update_product_category",
           "kind": "function",
-          "line": 789
+          "line": 861
         },
         {
           "name": "ensure_referral_code",
           "kind": "function",
-          "line": 804
+          "line": 876
         },
         {
           "name": "get_user_by_referral_code",
           "kind": "function",
-          "line": 831
+          "line": 903
         },
         {
           "name": "count_referrals",
           "kind": "function",
-          "line": 845
+          "line": 917
         },
         {
           "name": "grant_vip_days",
           "kind": "function",
-          "line": 853
+          "line": 925
         },
         {
           "name": "process_referral_signup",
           "kind": "function",
-          "line": 857
+          "line": 929
         },
         {
           "name": "seen_links_for",
           "kind": "function",
-          "line": 894
+          "line": 966
         },
         {
           "name": "mark_seen",
           "kind": "function",
-          "line": 913
+          "line": 985
         },
         {
           "name": "prune_seen_ads",
           "kind": "function",
-          "line": 921
+          "line": 993
         },
         {
           "name": "set_poll_last_run",
           "kind": "function",
-          "line": 929
+          "line": 1001
         },
         {
           "name": "has_seen_any",
           "kind": "function",
-          "line": 961
+          "line": 1033
         },
         {
           "name": "increment_sent",
           "kind": "function",
-          "line": 968
+          "line": 1040
+        },
+        {
+          "name": "_favorite_key",
+          "kind": "function",
+          "line": 1047
+        },
+        {
+          "name": "save_ad_snapshot",
+          "kind": "function",
+          "line": 1053
+        },
+        {
+          "name": "get_ad_snapshot",
+          "kind": "function",
+          "line": 1076
+        },
+        {
+          "name": "is_favorite",
+          "kind": "function",
+          "line": 1092
+        },
+        {
+          "name": "add_favorite",
+          "kind": "function",
+          "line": 1100
+        },
+        {
+          "name": "remove_favorite",
+          "kind": "function",
+          "line": 1120
+        },
+        {
+          "name": "get_favorites",
+          "kind": "function",
+          "line": 1128
+        },
+        {
+          "name": "count_favorites",
+          "kind": "function",
+          "line": 1150
+        },
+        {
+          "name": "favorite_links",
+          "kind": "function",
+          "line": 1155
+        },
+        {
+          "name": "update_favorite_price",
+          "kind": "function",
+          "line": 1163
+        },
+        {
+          "name": "market_price_stats",
+          "kind": "function",
+          "line": 1206
         },
         {
           "name": "save_market_prices",
           "kind": "function",
-          "line": 975
+          "line": 1225
         },
         {
           "name": "_price_retention_cutoff",
           "kind": "function",
-          "line": 1002
+          "line": 1254
         },
         {
           "name": "prune_price_tables",
           "kind": "function",
-          "line": 1007
+          "line": 1259
         },
         {
           "name": "prune_unknown_market_prices",
           "kind": "function",
-          "line": 1017
+          "line": 1269
         },
         {
           "name": "avg_market_price",
           "kind": "function",
-          "line": 1029
+          "line": 1281
         },
         {
           "name": "update_vip_feed_mode",
           "kind": "function",
-          "line": 1043
+          "line": 1295
         },
         {
           "name": "checkpoint_wal",
           "kind": "function",
-          "line": 1052
+          "line": 1304
         },
         {
           "name": "close",
           "kind": "function",
-          "line": 1060
+          "line": 1312
         },
         {
           "name": "set_vip",
           "kind": "function",
-          "line": 1068
+          "line": 1320
         },
         {
           "name": "_vip_payment_row",
           "kind": "function",
-          "line": 1094
+          "line": 1346
         },
         {
           "name": "create_vip_payment_row",
           "kind": "function",
-          "line": 1118
+          "line": 1370
         },
         {
           "name": "update_vip_payment_provider",
           "kind": "function",
-          "line": 1140
+          "line": 1392
         },
         {
           "name": "get_vip_payment_by_order",
           "kind": "function",
-          "line": 1149
+          "line": 1401
         },
         {
           "name": "get_vip_payment_by_payment_id",
           "kind": "function",
-          "line": 1154
+          "line": 1406
         },
         {
           "name": "mark_vip_payment_status",
           "kind": "function",
-          "line": 1162
+          "line": 1414
         },
         {
           "name": "mark_vip_payment_paid",
           "kind": "function",
-          "line": 1169
+          "line": 1421
         },
         {
           "name": "list_pending_vip_payments",
           "kind": "function",
-          "line": 1189
+          "line": 1441
         },
         {
           "name": "redeem_promo_code",
           "kind": "function",
-          "line": 1199
+          "line": 1451
         },
         {
           "name": "create_promo_code",
           "kind": "function",
-          "line": 1232
+          "line": 1484
         },
         {
           "name": "find_users_by_username",
           "kind": "function",
-          "line": 1247
+          "line": 1499
         },
         {
           "name": "delete_user_completely",
           "kind": "function",
-          "line": 1259
+          "line": 1511
         },
         {
           "name": "delete_promo_code",
           "kind": "function",
-          "line": 1274
+          "line": 1526
         },
         {
           "name": "list_active_promo_codes",
           "kind": "function",
-          "line": 1286
+          "line": 1538
         },
         {
           "name": "_regular_defaults_sql_values",
           "kind": "function",
-          "line": 1316
+          "line": 1568
         },
         {
           "name": "revoke_vip",
           "kind": "function",
-          "line": 1324
+          "line": 1576
         },
         {
           "name": "_vip_expiry_memory_sql",
           "kind": "function",
-          "line": 1336
+          "line": 1588
         },
         {
           "name": "expire_all_vip",
           "kind": "function",
-          "line": 1340
+          "line": 1592
         },
         {
           "name": "_promo_uses_count",
           "kind": "function",
-          "line": 1366
+          "line": 1618
         },
         {
           "name": "_cleanup_used_up_promo_codes",
           "kind": "function",
-          "line": 1374
+          "line": 1626
         }
       ],
       "routes": [],
@@ -1177,7 +1252,7 @@
         {
           "name": "format_status",
           "kind": "function",
-          "line": 130
+          "line": 143
         }
       ],
       "routes": [],
@@ -1198,52 +1273,52 @@
         {
           "name": "line_slug_for_catalog_entry",
           "kind": "function",
-          "line": 78
+          "line": 84
         },
         {
           "name": "apple_lines_map",
           "kind": "function",
-          "line": 89
+          "line": 95
         },
         {
           "name": "samsung_line_slug_for_catalog_entry",
           "kind": "function",
-          "line": 99
+          "line": 105
         },
         {
           "name": "samsung_lines_map",
           "kind": "function",
-          "line": 114
+          "line": 120
         },
         {
           "name": "laptop_line_slug_for_catalog_entry",
           "kind": "function",
-          "line": 129
+          "line": 135
         },
         {
           "name": "laptop_lines_map",
           "kind": "function",
-          "line": 138
+          "line": 144
         },
         {
           "name": "tablet_line_slug_for_catalog_entry",
           "kind": "function",
-          "line": 147
+          "line": 153
         },
         {
           "name": "tablet_lines_map",
           "kind": "function",
-          "line": 160
+          "line": 166
         },
         {
           "name": "watch_line_slug_for_catalog_entry",
           "kind": "function",
-          "line": 174
+          "line": 180
         },
         {
           "name": "watch_lines_map",
           "kind": "function",
-          "line": 185
+          "line": 191
         }
       ],
       "routes": [],
@@ -1430,118 +1505,118 @@
         {
           "name": "show_category_screen",
           "kind": "async_function",
-          "line": 79
+          "line": 85
         },
         {
           "name": "_toggle_catalog_keyword",
           "kind": "async_function",
-          "line": 109
+          "line": 115
         },
         {
           "name": "_on_line_toggle_callback",
           "kind": "async_function",
-          "line": 138
+          "line": 144
         },
         {
           "name": "on_bulk_select_callback",
           "kind": "async_function",
-          "line": 207
+          "line": 213
         },
         {
           "name": "on_goods_callback",
           "kind": "async_function",
-          "line": 332
+          "line": 344
         },
         {
           "name": "on_samsung_series_callback",
           "kind": "async_function",
-          "line": 381
+          "line": 397
         },
         {
           "name": "on_line_toggle_callback",
           "kind": "async_function",
-          "line": 403
+          "line": 419
         },
         {
           "name": "on_laptop_line_toggle",
           "kind": "async_function",
-          "line": 428
+          "line": 452
         },
         {
           "name": "on_tablet_line_toggle",
           "kind": "async_function",
-          "line": 441
+          "line": 465
         },
         {
           "name": "on_watch_line_toggle",
           "kind": "async_function",
-          "line": 454
+          "line": 478
         },
         {
           "name": "on_goods_category",
           "kind": "async_function",
-          "line": 467
+          "line": 491
         },
         {
           "name": "on_goods_category_confirm",
           "kind": "async_function",
-          "line": 493
+          "line": 517
         },
         {
           "name": "on_keywords_done",
           "kind": "async_function",
-          "line": 508
+          "line": 532
         }
       ],
       "routes": [
         {
           "handler": "on_bulk_select_callback",
-          "line": 207,
+          "line": 213,
           "decorator": "router.callback_query(lambda c: (c.data or '').startswith('bulk:'))"
         },
         {
           "handler": "on_goods_callback",
-          "line": 332,
+          "line": 344,
           "decorator": "router.callback_query(lambda c: (c.data or '').startswith('goods:'))"
         },
         {
           "handler": "on_samsung_series_callback",
-          "line": 381,
+          "line": 397,
           "decorator": "router.callback_query(lambda c: (c.data or '').startswith('sg:'))"
         },
         {
           "handler": "on_line_toggle_callback",
-          "line": 403,
-          "decorator": "router.callback_query(lambda c: (c.data or '').startswith(('gt:', 'st:')))"
+          "line": 419,
+          "decorator": "router.callback_query(lambda c: (c.data or '').startswith(('gt:', 'st:', 'xt:')))"
         },
         {
           "handler": "on_laptop_line_toggle",
-          "line": 428,
+          "line": 452,
           "decorator": "router.callback_query(lambda c: (c.data or '').startswith('lt:'))"
         },
         {
           "handler": "on_tablet_line_toggle",
-          "line": 441,
+          "line": 465,
           "decorator": "router.callback_query(lambda c: (c.data or '').startswith('pt:'))"
         },
         {
           "handler": "on_watch_line_toggle",
-          "line": 454,
+          "line": 478,
           "decorator": "router.callback_query(lambda c: (c.data or '').startswith('wt:'))"
         },
         {
           "handler": "on_goods_category",
-          "line": 467,
+          "line": 491,
           "decorator": "router.callback_query(lambda c: (c.data or '').startswith('gc:'))"
         },
         {
           "handler": "on_goods_category_confirm",
-          "line": 493,
+          "line": 517,
           "decorator": "router.callback_query(lambda c: (c.data or '').startswith('gx:'))"
         },
         {
           "handler": "on_keywords_done",
-          "line": 508,
+          "line": 532,
           "decorator": "router.callback_query(lambda c: (c.data or '') == 'kw:done')"
         }
       ],
@@ -1564,197 +1639,217 @@
         {
           "name": "_max_keyword_slots",
           "kind": "function",
-          "line": 47
+          "line": 52
         },
         {
           "name": "_flatten_groups",
           "kind": "function",
-          "line": 51
+          "line": 56
         },
         {
           "name": "_apple_models",
           "kind": "function",
-          "line": 58
+          "line": 63
         },
         {
           "name": "_samsung_models",
           "kind": "function",
-          "line": 62
+          "line": 67
+        },
+        {
+          "name": "_xiaomi_models",
+          "kind": "function",
+          "line": 71
         },
         {
           "name": "_samsung_series_models",
           "kind": "function",
-          "line": 66
+          "line": 75
         },
         {
           "name": "_samsung_series_for_line",
           "kind": "function",
-          "line": 73
+          "line": 82
         },
         {
           "name": "_samsung_line_back_button",
           "kind": "function",
-          "line": 80
+          "line": 89
         },
         {
           "name": "_select_models",
           "kind": "function",
-          "line": 87
+          "line": 96
         },
         {
           "name": "_toggle_models",
           "kind": "function",
-          "line": 98
+          "line": 107
+        },
+        {
+          "name": "_selection_summary",
+          "kind": "function",
+          "line": 117
         },
         {
           "name": "_goods_mobile_brands_text",
           "kind": "function",
-          "line": 108
+          "line": 132
         },
         {
           "name": "_goods_mobile_brands_keyboard",
           "kind": "function",
-          "line": 112
+          "line": 136
+        },
+        {
+          "name": "_xiaomi_text",
+          "kind": "function",
+          "line": 150
+        },
+        {
+          "name": "_xiaomi_keyboard",
+          "kind": "function",
+          "line": 157
         },
         {
           "name": "_goods_samsung_text",
           "kind": "function",
-          "line": 125
+          "line": 171
         },
         {
           "name": "_goods_apple_lines_text",
           "kind": "function",
-          "line": 129
+          "line": 175
         },
         {
           "name": "_goods_apple_lines_keyboard",
           "kind": "function",
-          "line": 133
+          "line": 179
         },
         {
           "name": "_goods_samsung_keyboard",
           "kind": "function",
-          "line": 149
+          "line": 195
         },
         {
           "name": "_samsung_series_text",
           "kind": "function",
-          "line": 163
+          "line": 209
         },
         {
           "name": "_samsung_series_keyboard",
           "kind": "function",
-          "line": 168
+          "line": 214
         },
         {
           "name": "_line_pick_text",
           "kind": "function",
-          "line": 190
+          "line": 236
         },
         {
           "name": "_samsung_line_pick_text",
           "kind": "function",
-          "line": 206
+          "line": 250
         },
         {
           "name": "_goods_line_pick_text",
           "kind": "function",
-          "line": 210
+          "line": 254
         },
         {
           "name": "_paginated_models_keyboard",
           "kind": "function",
-          "line": 214
+          "line": 258
         },
         {
           "name": "_samsung_line_keyboard",
           "kind": "function",
-          "line": 278
+          "line": 322
         },
         {
           "name": "_goods_line_keyboard",
           "kind": "function",
-          "line": 297
+          "line": 341
         },
         {
           "name": "_goods_categories_text",
           "kind": "function",
-          "line": 316
+          "line": 360
         },
         {
           "name": "_goods_categories_keyboard",
           "kind": "function",
-          "line": 325
+          "line": 369
         },
         {
           "name": "_goods_switch_confirm_text",
           "kind": "function",
-          "line": 346
+          "line": 390
         },
         {
           "name": "_goods_switch_confirm_keyboard",
           "kind": "function",
-          "line": 354
+          "line": 398
         },
         {
           "name": "_category_lines_text",
           "kind": "function",
-          "line": 367
+          "line": 411
         },
         {
           "name": "_laptop_lines_keyboard",
           "kind": "function",
-          "line": 371
+          "line": 415
         },
         {
           "name": "_tablet_lines_keyboard",
           "kind": "function",
-          "line": 389
+          "line": 433
         },
         {
           "name": "_watch_lines_keyboard",
           "kind": "function",
-          "line": 405
+          "line": 449
         },
         {
           "name": "_flatten_line_map",
           "kind": "function",
-          "line": 420
+          "line": 464
         },
         {
           "name": "_category_line_pick_text",
           "kind": "function",
-          "line": 424
+          "line": 468
         },
         {
           "name": "_laptop_line_pick_text",
           "kind": "function",
-          "line": 441
+          "line": 483
         },
         {
           "name": "_tablet_line_pick_text",
           "kind": "function",
-          "line": 445
+          "line": 487
         },
         {
           "name": "_watch_line_pick_text",
           "kind": "function",
-          "line": 449
+          "line": 491
         },
         {
           "name": "_laptop_line_keyboard",
           "kind": "function",
-          "line": 453
+          "line": 495
         },
         {
           "name": "_tablet_line_keyboard",
           "kind": "function",
-          "line": 472
+          "line": 514
         },
         {
           "name": "_watch_line_keyboard",
           "kind": "function",
-          "line": 491
+          "line": 533
         }
       ],
       "routes": [],
@@ -1860,128 +1955,153 @@
         {
           "name": "on_vip_buy",
           "kind": "async_function",
-          "line": 99
+          "line": 112
         },
         {
           "name": "on_vip_check",
           "kind": "async_function",
-          "line": 133
+          "line": 146
         },
         {
           "name": "_price_presets_for_user",
           "kind": "function",
-          "line": 179
+          "line": 192
         },
         {
           "name": "price_presets_keyboard",
           "kind": "function",
-          "line": 185
+          "line": 198
         },
         {
           "name": "on_memory_toggle",
           "kind": "async_function",
-          "line": 208
+          "line": 224
         },
         {
           "name": "on_city_region",
           "kind": "async_function",
-          "line": 245
+          "line": 261
         },
         {
           "name": "on_city_pick",
           "kind": "async_function",
-          "line": 274
+          "line": 292
         },
         {
           "name": "on_city_select",
           "kind": "async_function",
-          "line": 313
+          "line": 334
+        },
+        {
+          "name": "_continue_onboarding_callback",
+          "kind": "async_function",
+          "line": 358
         },
         {
           "name": "on_country",
           "kind": "async_function",
-          "line": 338
+          "line": 380
         },
         {
           "name": "on_avito_city",
           "kind": "async_function",
-          "line": 398
+          "line": 456
+        },
+        {
+          "name": "_analytics_screen",
+          "kind": "function",
+          "line": 537
+        },
+        {
+          "name": "_favorites_screen",
+          "kind": "function",
+          "line": 622
+        },
+        {
+          "name": "on_favorite_callback",
+          "kind": "async_function",
+          "line": 654
         },
         {
           "name": "on_nav_callback",
           "kind": "async_function",
-          "line": 470
+          "line": 705
         },
         {
           "name": "on_nav_fsm_text",
           "kind": "async_function",
-          "line": 797
+          "line": 1073
         },
         {
           "name": "on_city_text",
           "kind": "async_function",
-          "line": 807
+          "line": 1083
         },
         {
           "name": "on_custom_price_text",
           "kind": "async_function",
-          "line": 916
+          "line": 1210
         },
         {
           "name": "on_promo_code_text",
           "kind": "async_function",
-          "line": 954
+          "line": 1248
         }
       ],
       "routes": [
         {
           "handler": "on_vip_buy",
-          "line": 99,
+          "line": 112,
           "decorator": "router.callback_query(lambda c: (c.data or '').startswith('vip:buy:'))"
         },
         {
           "handler": "on_vip_check",
-          "line": 133,
+          "line": 146,
           "decorator": "router.callback_query(lambda c: (c.data or '').startswith('vip:check:'))"
         },
         {
           "handler": "on_memory_toggle",
-          "line": 208,
+          "line": 224,
           "decorator": "router.callback_query(lambda c: (c.data or '').startswith('mem:t:'))"
         },
         {
           "handler": "on_city_region",
-          "line": 245,
+          "line": 261,
           "decorator": "router.callback_query(lambda c: (c.data or '').startswith('city:rgn:'))"
         },
         {
           "handler": "on_city_pick",
-          "line": 274,
+          "line": 292,
           "decorator": "router.callback_query(lambda c: (c.data or '').startswith('city:pick:'))"
         },
         {
           "handler": "on_city_select",
-          "line": 313,
+          "line": 334,
           "decorator": "router.callback_query(lambda c: (c.data or '').startswith('city:t:'))"
         },
         {
           "handler": "on_country",
-          "line": 338,
+          "line": 380,
           "decorator": "router.callback_query(lambda c: (c.data or '').startswith('country:'))"
         },
         {
           "handler": "on_avito_city",
-          "line": 398,
+          "line": 456,
           "decorator": "router.callback_query(lambda c: (c.data or '').startswith('avito:'))"
         },
         {
+          "handler": "on_favorite_callback",
+          "line": 654,
+          "decorator": "router.callback_query(lambda c: (c.data or '').startswith('fav:'))"
+        },
+        {
           "handler": "on_nav_callback",
-          "line": 470,
+          "line": 705,
           "decorator": "router.callback_query(lambda c: (c.data or '').startswith('nav:'))"
         },
         {
           "handler": "on_nav_fsm_text",
-          "line": 797,
+          "line": 1073,
           "decorator": "router.message(StateFilter(CityInputState.waiting_text, CustomPriceState.waiting_price, PromoCodeState.waiting_code), F.text, ~F.text.startswith('/'))"
         }
       ],
@@ -1990,7 +2110,9 @@
         "avito_geo",
         "bot_ui",
         "config",
+        "currency_display",
         "db",
+        "filters",
         "handlers.admin",
         "handlers.goods_ui",
         "handlers.helpers",
@@ -2014,33 +2136,43 @@
         {
           "name": "extract_referral_code",
           "kind": "function",
-          "line": 20
+          "line": 22
         },
         {
           "name": "present_home",
           "kind": "async_function",
-          "line": 32
+          "line": 34
+        },
+        {
+          "name": "on_onboarding_begin",
+          "kind": "async_function",
+          "line": 84
         },
         {
           "name": "on_start",
           "kind": "async_function",
-          "line": 68
+          "line": 103
         },
         {
           "name": "on_any_text",
           "kind": "async_function",
-          "line": 74
+          "line": 109
         }
       ],
       "routes": [
         {
+          "handler": "on_onboarding_begin",
+          "line": 84,
+          "decorator": "router.callback_query(F.data == 'onboarding:begin')"
+        },
+        {
           "handler": "on_start",
-          "line": 68,
+          "line": 103,
           "decorator": "router.message(CommandStart())"
         },
         {
           "handler": "on_any_text",
-          "line": 74,
+          "line": 109,
           "decorator": "router.message(F.text, ~F.text.startswith('/'), StateFilter(None))"
         }
       ],
@@ -2095,87 +2227,87 @@
     {
       "path": "kufar_catalog.py",
       "module": "kufar_catalog",
-      "docstring": "Каталог фасетов Kufar search-api: модели (phm), память (ppm), города (rgn).\n\nПараметры сняты с GET search-api/v2/search/rendered-paginated (не HTML).\nМультивыбор: phm=v.or:6085,6087 и ppm=v.or:20,25.\nquery= не используем: это полнотекст, а не фильтр модели.",
+      "docstring": "Каталог фасетов Kufar search-api: модели (phm), память (ppm), города (rgn).\n\nПараметры сняты с GET search-api/v2/search/rendered-paginated.\nМультивыбор известных моделей: phm=v.or:6085,6087 и ppm=v.or:20,25.\nДля новых моделей без phm используется осторожный query fallback; совпадения\nвсё равно перепроверяются строгим фильтром модели на стороне бота.",
       "symbols": [
         {
           "name": "_norm_token",
           "kind": "function",
-          "line": 163
+          "line": 165
         },
         {
           "name": "or_facet",
           "kind": "function",
-          "line": 167
+          "line": 169
         },
         {
           "name": "normalize_city",
           "kind": "function",
-          "line": 182
+          "line": 184
         },
         {
           "name": "city_label",
           "kind": "function",
-          "line": 187
+          "line": 189
         },
         {
           "name": "user_city_label",
           "kind": "function",
-          "line": 191
+          "line": 193
         },
         {
           "name": "user_rgn",
           "kind": "function",
-          "line": 200
+          "line": 202
         },
         {
           "name": "user_ar",
           "kind": "function",
-          "line": 206
+          "line": 208
         },
         {
           "name": "city_rgn",
           "kind": "function",
-          "line": 215
+          "line": 217
         },
         {
           "name": "_memory_ppm_ids",
           "kind": "function",
-          "line": 219
+          "line": 221
         },
         {
           "name": "_split_models",
           "kind": "function",
-          "line": 230
+          "line": 232
         },
         {
           "name": "catalog_search_params",
           "kind": "function",
-          "line": 249
+          "line": 251
         },
         {
           "name": "_apply_ar",
           "kind": "function",
-          "line": 271
+          "line": 273
         },
         {
           "name": "_phone_search_params",
           "kind": "function",
-          "line": 277
+          "line": 279
         },
         {
           "name": "_laptop_search_params",
           "kind": "function",
-          "line": 300
+          "line": 324
         },
         {
           "name": "_tablet_search_params",
           "kind": "function",
-          "line": 319
+          "line": 343
         },
         {
           "name": "_watch_search_params",
           "kind": "function",
-          "line": 340
+          "line": 364
         }
       ],
       "routes": [],
@@ -2721,112 +2853,122 @@
         {
           "name": "_evict_stale_fetch_cache",
           "kind": "function",
-          "line": 84
+          "line": 89
         },
         {
           "name": "_first_run_digest_msg",
           "kind": "function",
-          "line": 108
+          "line": 113
         },
         {
           "name": "_description_candidates",
           "kind": "function",
-          "line": 114
+          "line": 119
         },
         {
           "name": "_ingest_market_prices_from_ads",
           "kind": "function",
-          "line": 130
+          "line": 135
         },
         {
           "name": "_is_vip_user",
           "kind": "function",
-          "line": 158
+          "line": 163
         },
         {
           "name": "_poll_source",
           "kind": "function",
-          "line": 162
+          "line": 167
         },
         {
           "name": "_user_interval",
           "kind": "function",
-          "line": 166
+          "line": 171
         },
         {
           "name": "_user_last_run",
           "kind": "function",
-          "line": 176
+          "line": 181
         },
         {
           "name": "_seconds_until_due",
           "kind": "function",
-          "line": 188
+          "line": 193
         },
         {
           "name": "_should_process_user",
           "kind": "function",
-          "line": 195
+          "line": 200
         },
         {
           "name": "_poll_sleep_seconds",
           "kind": "function",
-          "line": 205
+          "line": 210
         },
         {
           "name": "_due_users_by_source",
           "kind": "function",
-          "line": 237
+          "line": 242
         },
         {
           "name": "_mark_user_polled",
           "kind": "function",
-          "line": 251
+          "line": 256
         },
         {
           "name": "_notify_vip_expired",
           "kind": "async_function",
-          "line": 267
+          "line": 272
         },
         {
           "name": "_is_unreachable_chat",
           "kind": "function",
-          "line": 278
+          "line": 283
+        },
+        {
+          "name": "_favorite_keyboard",
+          "kind": "function",
+          "line": 296
         },
         {
           "name": "_send_ad",
           "kind": "async_function",
-          "line": 291
+          "line": 308
         },
         {
           "name": "_process_user",
           "kind": "async_function",
-          "line": 374
+          "line": 410
         },
         {
           "name": "_batch_enrich_vip_descriptions",
           "kind": "async_function",
-          "line": 496
+          "line": 563
         },
         {
           "name": "_fetch_catalog_groups",
           "kind": "async_function",
-          "line": 549
+          "line": 616
         },
         {
           "name": "_dispatch_due",
           "kind": "async_function",
-          "line": 593
+          "line": 661
         },
         {
           "name": "load_user_ads_now",
           "kind": "async_function",
-          "line": 700
+          "line": 768
+        },
+        {
+          "name": "load_all_vip_ads_now",
+          "kind": "async_function",
+          "line": 773
         },
         {
           "name": "poller",
           "kind": "async_function",
-          "line": 736
+          "line": 865
         }
       ],
       "routes": [],
@@ -2848,32 +2990,32 @@
     {
       "path": "product_catalog.py",
       "module": "product_catalog",
-      "docstring": "Категории товаров бота: одна активная на пользователя.\n\nСмартфоны — Apple и Samsung (как раньше).\nНоутбуки / планшеты / часы — только Apple, примерно с 2020.",
+      "docstring": "Категории товаров бота: одна активная на пользователя.\n\nСмартфоны — Apple, Samsung и актуальные флагманы Xiaomi.\nНоутбуки / планшеты / часы — только Apple, примерно с 2020.",
       "symbols": [
         {
           "name": "normalize_category",
           "kind": "function",
-          "line": 150
+          "line": 158
         },
         {
           "name": "category_label",
           "kind": "function",
-          "line": 155
+          "line": 163
         },
         {
           "name": "is_phones_category",
           "kind": "function",
-          "line": 159
+          "line": 167
         },
         {
           "name": "_token_label",
           "kind": "function",
-          "line": 189
+          "line": 198
         },
         {
           "name": "model_label",
           "kind": "function",
-          "line": 198
+          "line": 207
         }
       ],
       "routes": [],
@@ -2996,6 +3138,21 @@
       "parse_error": null
     },
     {
+      "path": "tests/test_avito_environment_safety.py",
+      "module": "tests.test_avito_environment_safety",
+      "docstring": "Проверяет, что mock Avito и локальный JSON-файл не активируются в production.",
+      "symbols": [
+        {
+          "name": "AvitoEnvironmentSafetyTests",
+          "kind": "class",
+          "line": 10
+        }
+      ],
+      "routes": [],
+      "imports": [],
+      "parse_error": null
+    },
+    {
       "path": "tests/test_avito_track.py",
       "module": "tests.test_avito_track",
       "docstring": "Avito adapter, mock/feed fetch, and poll eligibility.",
@@ -3034,6 +3191,11 @@
           "name": "AvitoRegistryTests",
           "kind": "class",
           "line": 351
+        },
+        {
+          "name": "AvitoProviderUrlValidationTests",
+          "kind": "class",
+          "line": 373
         }
       ],
       "routes": [],
@@ -3081,6 +3243,23 @@
       "imports": [
         "db",
         "marketplace.types"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "tests/test_favorites.py",
+      "module": "tests.test_favorites",
+      "docstring": "Избранное, снимки объявлений и отслеживание изменения цены.",
+      "symbols": [
+        {
+          "name": "FavoriteTests",
+          "kind": "class",
+          "line": 11
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "db"
       ],
       "parse_error": null
     },
@@ -3202,7 +3381,7 @@
         {
           "name": "ModelLabelTests",
           "kind": "class",
-          "line": 75
+          "line": 79
         }
       ],
       "routes": [],
@@ -3221,7 +3400,7 @@
         {
           "name": "GoodsTreeTests",
           "kind": "class",
-          "line": 25
+          "line": 26
         }
       ],
       "routes": [],
@@ -3282,22 +3461,22 @@
         {
           "name": "FetchKeyTests",
           "kind": "class",
-          "line": 152
+          "line": 168
         },
         {
           "name": "CatalogFilterTests",
           "kind": "class",
-          "line": 236
+          "line": 252
         },
         {
           "name": "CatalogMatchSafetyTests",
           "kind": "class",
-          "line": 297
+          "line": 313
         },
         {
           "name": "NormalizeListingTests",
           "kind": "class",
-          "line": 365
+          "line": 381
         }
       ],
       "routes": [],
@@ -3306,6 +3485,23 @@
         "kufar_catalog",
         "kufar_fetch",
         "marketplace.keys"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "tests/test_legacy_migration.py",
+      "module": "tests.test_legacy_migration",
+      "docstring": "Проверка, что новые поля не уничтожают старые аккаунты и платежи.",
+      "symbols": [
+        {
+          "name": "LegacyMigrationTests",
+          "kind": "class",
+          "line": 13
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "db"
       ],
       "parse_error": null
     },
@@ -3478,6 +3674,23 @@
       "parse_error": null
     },
     {
+      "path": "tests/test_user_condition_filter.py",
+      "module": "tests.test_user_condition_filter",
+      "docstring": "Проверки дополнительных фильтров по состоянию устройства.",
+      "symbols": [
+        {
+          "name": "ConditionFilterTests",
+          "kind": "class",
+          "line": 7
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "user_matching"
+      ],
+      "parse_error": null
+    },
+    {
       "path": "tests/test_vip_limits.py",
       "module": "tests.test_vip_limits",
       "docstring": "Regular keyword/memory limits and VIP demotion trim.",
@@ -3526,6 +3739,28 @@
       "parse_error": null
     },
     {
+      "path": "tests/test_xiaomi_catalog.py",
+      "module": "tests.test_xiaomi_catalog",
+      "docstring": "Проверка компактного каталога актуальных флагманов Xiaomi.",
+      "symbols": [
+        {
+          "name": "XiaomiCatalogTests",
+          "kind": "class",
+          "line": 7
+        },
+        {
+          "name": "SamsungCatalogTests",
+          "kind": "class",
+          "line": 25
+        }
+      ],
+      "routes": [],
+      "imports": [
+        "goods_tree"
+      ],
+      "parse_error": null
+    },
+    {
       "path": "user_matching.py",
       "module": "user_matching",
       "docstring": "Сопоставление объявлений Kufar с фильтрами пользователя (ядро рассылки).",
@@ -3551,49 +3786,54 @@
           "line": 40
         },
         {
+          "name": "_condition_filter_matches",
+          "kind": "function",
+          "line": 74
+        },
+        {
           "name": "_passes_base",
           "kind": "function",
-          "line": 72
+          "line": 94
         },
         {
           "name": "_log_reject",
           "kind": "function",
-          "line": 92
+          "line": 116
         },
         {
           "name": "_market_cache_key",
           "kind": "function",
-          "line": 111
+          "line": 135
         },
         {
           "name": "_market_avg",
           "kind": "function",
-          "line": 115
+          "line": 139
         },
         {
           "name": "_match_vip_ads",
           "kind": "function",
-          "line": 129
+          "line": 153
         },
         {
           "name": "_below_market_accept",
           "kind": "function",
-          "line": 150
+          "line": 174
         },
         {
           "name": "_ideal_pre_accept",
           "kind": "function",
-          "line": 159
+          "line": 183
         },
         {
           "name": "_exchange_accept",
           "kind": "function",
-          "line": 174
+          "line": 198
         },
         {
           "name": "match_ads_for_user",
           "kind": "function",
-          "line": 187
+          "line": 211
         }
       ],
       "routes": [],

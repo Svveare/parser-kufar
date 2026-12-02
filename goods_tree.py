@@ -8,6 +8,12 @@ from product_catalog import (
     WATCH_MODELS,
 )
 
+XIAOMI_MODELS: tuple[str, ...] = tuple(
+    item for item in PHONE_MODELS if item.startswith("xiaomi ")
+)
+XIAOMI_LINE_LABELS: dict[str, str] = {"xi": "Xiaomi — флагманы"}
+XIAOMI_LINES: dict[str, tuple[str, ...]] = {"xi": XIAOMI_MODELS}
+
 # Короткие slug для callback (Telegram лимит 64 байта на callback_data)
 LINE_BASIC = "b"
 LINE_PRO = "p"

@@ -370,5 +370,16 @@ class AvitoRegistryTests(unittest.TestCase):
             self.assertTrue(user_is_avito_pollable(user))
 
 
+class AvitoProviderUrlValidationTests(unittest.TestCase):
+    def test_example_provider_url_is_not_configured(self) -> None:
+        from config import _is_real_provider_url
+        self.assertFalse(_is_real_provider_url("https://partner.example/avito-feed.json"))
+        self.assertFalse(_is_real_provider_url("https://example.com/feed"))
+
+    def test_https_provider_url_is_accepted(self) -> None:
+        from config import _is_real_provider_url
+        self.assertTrue(_is_real_provider_url("https://feed.vendor-data.net/data"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -23,6 +23,8 @@ from goods_tree import (
     TABLET_LINES,
     WATCH_LINE_LABELS,
     WATCH_LINES,
+    XIAOMI_LINE_LABELS,
+    XIAOMI_LINES,
 )
 from handlers.helpers import is_vip_user
 from product_catalog import (
@@ -38,6 +40,9 @@ __all__ = [
     "_max_keyword_slots",
     "_apple_models",
     "_samsung_models",
+    "_xiaomi_models",
+    "_xiaomi_keyboard",
+    "_xiaomi_text",
     "_toggle_models",
     "_goods_mobile_brands_text",
     "_goods_mobile_brands_keyboard",
@@ -61,6 +66,10 @@ def _apple_models() -> list[str]:
 
 def _samsung_models() -> list[str]:
     return _flatten_groups(SAMSUNG_LINES)
+
+
+def _xiaomi_models() -> list[str]:
+    return _flatten_groups(XIAOMI_LINES)
 
 
 def _samsung_series_models(series_slug: str) -> list[str]:
@@ -105,8 +114,23 @@ def _toggle_models(user: dict, models: list[str] | tuple[str, ...]) -> tuple[lis
     return _select_models(user, model_values), True
 
 
-def _goods_mobile_brands_text() -> str:
-    return f"{GOODS_CRUMB} › <b>Смартфоны</b>"
+def _selection_summary(user: dict | None) -> str:
+    selected = list((user or {}).get("keywords") or [])
+    lines = [f"Выбрано моделей: <b>{len(selected)}</b>"]
+    if selected:
+        preview = [model_label(item) for item in selected[:3]]
+        suffix = f" и ещё {len(selected) - 3}" if len(selected) > 3 else ""
+        lines.append(" · ".join(preview) + suffix)
+    if not is_vip_user(user):
+        limit = _max_keyword_slots(user or {"role": "regular"})
+        lines.append(f"Обычный тариф: до {limit} моделей · VIP: без лимита")
+    else:
+        lines.append("VIP: без лимита моделей")
+    return "\n".join(lines)
+
+
+def _goods_mobile_brands_text(user: dict | None = None) -> str:
+    return f"{GOODS_CRUMB} › <b>Смартфоны</b>\n{_selection_summary(user)}"
 
 
 def _goods_mobile_brands_keyboard(user: dict | None = None) -> InlineKeyboardMarkup:
@@ -115,11 +139,33 @@ def _goods_mobile_brands_keyboard(user: dict | None = None) -> InlineKeyboardMar
             InlineKeyboardButton(text="🍎 Apple", callback_data="goods:a"),
             InlineKeyboardButton(text="📱 Samsung", callback_data="goods:s"),
         ],
+        [InlineKeyboardButton(text="⚡ Xiaomi · флагманы", callback_data="goods:x")],
     ]
     if is_vip_user(user):
-        rows.append([InlineKeyboardButton(text="Все бренды", callback_data="bulk:all")])
+        rows.append([InlineKeyboardButton(text="Все модели всех брендов", callback_data="bulk:all")])
     rows.append([InlineKeyboardButton(text="⬅️ Назад", callback_data="nav:goods")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+def _xiaomi_text(user: dict | None = None) -> str:
+    return (
+        f"{GOODS_CRUMB} › <b>Xiaomi</b> · актуальные флагманы\n"
+        f"{_selection_summary(user)}\nВыбери нужные модели."
+    )
+
+
+def _xiaomi_keyboard(user: dict, page: int = 0) -> InlineKeyboardMarkup | None:
+    models = XIAOMI_LINES.get("xi", ())
+    if not models:
+        return None
+    return _paginated_models_keyboard(
+        user, models, "xi", page, toggle_prefix="xt",
+        bulk_callback="bulk:xiaomi" if is_vip_user(user) else None,
+        footer_buttons=[
+            InlineKeyboardButton(text="Готово", callback_data="kw:done"),
+            InlineKeyboardButton(text="⬅️ Назад", callback_data="goods:m"),
+        ],
+    )
 
 
 def _goods_samsung_text() -> str:
@@ -196,10 +242,8 @@ def _line_pick_text(line_slug: str, *, brand: str, user: dict | None = None) -> 
         brand_title = "Samsung"
     lines = [
         f"{GOODS_CRUMB} › <b>{brand_title}</b> › <b>{title}</b>",
+        _selection_summary(user),
     ]
-    if not is_vip_user(user):
-        limit = _max_keyword_slots({"role": "regular"})
-        lines += ["", "Обычный аккаунт: 1 модель." if limit == 1 else f"До {limit} моделей."]
     return "\n".join(lines)
 
 
@@ -431,10 +475,8 @@ def _category_line_pick_text(brand: str, line_slug: str, user: dict | None = Non
     title = line_labels.get(line_slug, line_slug)
     lines = [
         f"{GOODS_CRUMB} › <b>{brand_title}</b> › <b>{title}</b>",
+        _selection_summary(user),
     ]
-    if not is_vip_user(user):
-        limit = _max_keyword_slots({"role": "regular"})
-        lines += ["", "Обычный аккаунт: 1 модель." if limit == 1 else f"До {limit} моделей."]
     return "\n".join(lines)
 
 

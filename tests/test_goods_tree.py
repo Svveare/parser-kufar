@@ -16,6 +16,7 @@ from goods_tree import (
     SAMSUNG_LINES,
     TABLET_LINES,
     WATCH_LINES,
+    XIAOMI_LINES,
     line_slug_for_catalog_entry,
     samsung_line_slug_for_catalog_entry,
 )
@@ -35,6 +36,8 @@ class GoodsTreeTests(unittest.TestCase):
             SAMSUNG_LINE_FOLD,
         ):
             union.update(SAMSUNG_LINES[slug])
+        for models in XIAOMI_LINES.values():
+            union.update(models)
         self.assertEqual(union, set(PHONE_MODELS))
         all_models = set(union)
         for lines in (LAPTOP_LINES, TABLET_LINES, WATCH_LINES):

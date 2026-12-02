@@ -4,7 +4,10 @@ from __future__ import annotations
 import math
 from decimal import Decimal
 
-from config import BYN_TO_RUB, BYN_TO_USD, CURRENCY_SIGN, RUB_TO_BYN, RUB_TO_USD
+from config import (
+    BYN_TO_RUB, BYN_TO_USD, CURRENCY_SIGN, RUB_TO_BYN, RUB_TO_USD,
+    KZT_PER_USD, UAH_PER_USD,
+)
 from marketplace.types import COUNTRY_RU, normalize_country
 
 
@@ -25,6 +28,16 @@ def _fmt_usd(amount: int, *, approx: bool = True) -> str:
 def _fmt_rub(amount: int, *, approx: bool = True) -> str:
     prefix = "≈ " if approx else ""
     return f"{prefix}{_fmt_int(amount)} ₽"
+
+
+def _fmt_kzt(amount: int, *, approx: bool = False) -> str:
+    prefix = "≈ " if approx else ""
+    return f"{prefix}{_fmt_int(amount)} ₸"
+
+
+def _fmt_uah(amount: int, *, approx: bool = False) -> str:
+    prefix = "≈ " if approx else ""
+    return f"{prefix}{_fmt_int(amount)} ₴"
 
 
 def _ceil_money(value: float) -> int:
@@ -74,6 +87,13 @@ def format_triple_price(
     amount = int(amount_primary)
     if amount <= 0:
         return "договорная"
+    raw_country = str(country or "").strip().lower()
+    if raw_country == "kz":
+        usd = _ceil_money(amount / KZT_PER_USD)
+        return f"{_fmt_kzt(amount, approx=False)} · {_fmt_usd(usd)}"
+    if raw_country == "ua":
+        usd = _ceil_money(amount / UAH_PER_USD)
+        return f"{_fmt_uah(amount, approx=False)} · {_fmt_usd(usd)}"
     c = normalize_country(country)
 
     if c == COUNTRY_RU:
@@ -100,6 +120,13 @@ def format_vip_plan_price(
     usd_s = f"${usd_i}"
     byn_s = _fmt_byn(byn, approx=True)
     rub_s = _fmt_rub(rub, approx=True)
+    raw_country = str(country or "").strip().lower()
+    if raw_country == "kz":
+        local = _fmt_kzt(_ceil_money(usd_i * KZT_PER_USD), approx=True)
+        return f"{local} · {usd_s}" if short else f"{local} · {usd_s}"
+    if raw_country == "ua":
+        local = _fmt_uah(_ceil_money(usd_i * UAH_PER_USD), approx=True)
+        return f"{local} · {usd_s}" if short else f"{local} · {usd_s}"
     c = normalize_country(country)
     if c == COUNTRY_RU:
         if short:
@@ -126,6 +153,22 @@ def format_vip_checkout_price(
     byn, _, rub_approx = _triple_from_usd(usd_i) if usd_i > 0 else (0, 0, 0)
     usd_s = f"${usd_i}" if usd_i > 0 else ""
     byn_s = _fmt_byn(byn, approx=True) if byn > 0 else ""
+    raw_country = str(country or "").strip().lower()
+    if raw_country == "kz":
+        parts = []
+        if rub_txt:
+            # Сумма списания у платёжного провайдера остаётся в RUB, рядом даём местный эквивалент и USD.
+            parts.append(rub_txt)
+        if usd_i > 0:
+            parts.append(f"{_fmt_kzt(_ceil_money(usd_i * KZT_PER_USD), approx=True)} · ${usd_i}")
+        return " · ".join(parts) if parts else "—"
+    if raw_country == "ua":
+        parts = []
+        if rub_txt:
+            parts.append(rub_txt)
+        if usd_i > 0:
+            parts.append(f"{_fmt_uah(_ceil_money(usd_i * UAH_PER_USD), approx=True)} · ${usd_i}")
+        return " · ".join(parts) if parts else "—"
     c = normalize_country(country)
 
     parts: list[str] = []

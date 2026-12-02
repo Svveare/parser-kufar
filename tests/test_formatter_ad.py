@@ -37,6 +37,15 @@ class FormatAdTests(unittest.TestCase):
         self.assertIn("$", text)
         self.assertIn("₽", text)
 
+    def test_card_has_clear_visual_sections_and_market_delta(self) -> None:
+        ad = self._sample_ad()
+        text = format_ad(ad, market_avg_price=6000, compact=True, country="by")
+        self.assertIn("📱 <b>iPhone 15", text)
+        self.assertIn("💰 <b>", text)
+        self.assertIn("Средняя цена", text)
+        self.assertIn("Ниже средней", text)
+        self.assertIn("Открыть на Kufar", text)
+
     def test_market_avg_triple(self) -> None:
         ad = self._sample_ad()
         text = format_ad(
@@ -60,6 +69,22 @@ class FormatAdTests(unittest.TestCase):
         ad["price"] = None
         text = format_ad(ad, compact=True, country="by")
         self.assertIn("договорная", text)
+
+    def test_kazakhstan_price_keeps_tenge_and_usd(self) -> None:
+        ad = self._sample_ad()
+        ad["price"] = 45558
+        text = format_ad(ad, compact=True, country="kz")
+        self.assertIn("₸", text)
+        self.assertIn("$", text)
+        self.assertNotIn("Br", text)
+
+    def test_ukraine_price_keeps_hryvnia_and_usd(self) -> None:
+        ad = self._sample_ad()
+        ad["price"] = 4512
+        text = format_ad(ad, compact=True, country="ua")
+        self.assertIn("₴", text)
+        self.assertIn("$", text)
+        self.assertNotIn("Br", text)
 
 
 if __name__ == "__main__":

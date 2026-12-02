@@ -15,7 +15,7 @@ from aiogram.exceptions import (
     TelegramForbiddenError,
     TelegramRetryAfter,
 )
-from aiogram.types import InputMediaPhoto
+from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, InputMediaPhoto
 
 from config import (
     AVITO_CHECK_INTERVAL,
@@ -29,8 +29,13 @@ from config import (
     VIP_CHECK_INTERVAL,
 )
 from db import (
+    add_favorite,
     avg_market_price,
     checkpoint_wal,
+    favorite_links,
+    is_favorite,
+    save_ad_snapshot,
+    update_favorite_price,
     expire_all_vip,
     get_active_users,
     has_seen_any,
@@ -57,7 +62,7 @@ from marketplace.keys import (
     user_primary_source,
 )
 from marketplace.registry import get_adapter
-from marketplace.types import SOURCE_AVITO, SOURCE_KUFAR, normalize_country, normalize_primary_source
+from marketplace.types import SOURCE_AVITO, SOURCE_KUFAR, normalize_primary_source
 from kufar_fetch import (
     DEFAULT_HEADERS,
     enrich_ads_descriptions,
@@ -288,6 +293,18 @@ def _is_unreachable_chat(exc: TelegramBadRequest) -> bool:
     )
 
 
+def _favorite_keyboard(snapshot_id: str, saved: bool) -> InlineKeyboardMarkup:
+    if saved:
+        text = "⭐ В избранном · убрать"
+        action = "r"
+    else:
+        text = "☆ В избранное"
+        action = "a"
+    return InlineKeyboardMarkup(inline_keyboard=[[
+        InlineKeyboardButton(text=text, callback_data=f"fav:{action}:{snapshot_id}")
+    ]])
+
+
 async def _send_ad(
     bot: Bot,
     chat_id: int,
@@ -313,12 +330,26 @@ async def _send_ad(
     )
     photos = [p for p in (ad.get("photo_urls") or []) if isinstance(p, str) and p.strip()]
     if include_photos and photos:
-        photos = photos[:MAX_AD_PHOTOS]
+        photos = photos[: min(5, MAX_AD_PHOTOS)]
+    else:
+        photos = []
+
+    snapshot_id = await asyncio.to_thread(save_ad_snapshot, chat_id, ad)
+    saved = await asyncio.to_thread(is_favorite, chat_id, ad.get("source") or SOURCE_KUFAR, ad.get("link") or "")
+    controls = _favorite_keyboard(snapshot_id, saved) if snapshot_id else None
 
     async def _deliver_text() -> None:
-        await bot.send_message(chat_id, text, disable_web_page_preview=False)
+        await bot.send_message(
+            chat_id, text, disable_web_page_preview=False, reply_markup=controls
+        )
 
     async def _deliver_media() -> None:
+        if len(photos) == 1:
+            await bot.send_photo(
+                chat_id=chat_id, photo=photos[0], caption=text,
+                parse_mode=ParseMode.HTML, reply_markup=controls,
+            )
+            return
         media = [
             InputMediaPhoto(
                 media=photo,
@@ -328,6 +359,11 @@ async def _send_ad(
             for i, photo in enumerate(photos)
         ]
         await bot.send_media_group(chat_id=chat_id, media=media)
+        if controls:
+            # Не отправляем album и controls одним плотным burst: Telegram ограничивает
+            # частоту исходящих сообщений в личный чат.
+            await asyncio.sleep(1.05)
+            await bot.send_message(chat_id, "Управление объявлением:", reply_markup=controls)
 
     async def _deliver() -> None:
         if include_photos and photos:
@@ -384,6 +420,37 @@ async def _process_user(
     is_vip = user.get("role") == "vip"
     feed_mode = (user.get("vip_feed_mode") or "normal") if is_vip else "normal"
     source = user_primary_source(user)
+
+    # Отслеживаем изменение цены только у избранных объявлений.
+    # Проверяем весь свежий набор источника, а не только совпадения по текущему лимиту цены.
+    fav_links = await asyncio.to_thread(favorite_links, chat_id, source)
+    if fav_links:
+        for candidate in ads:
+            link = str(candidate.get("link") or "")
+            if not link or link not in fav_links:
+                continue
+            event = await asyncio.to_thread(update_favorite_price, chat_id, source, candidate)
+            if event:
+                old_price = event["old_price"]
+                new_price = event["new_price"]
+                direction = "снизилась" if new_price < old_price else "повысилась"
+                try:
+                    from currency_display import format_triple_price
+                    price_text = (
+                        f"{format_triple_price(old_price, country=user.get('country'))} → "
+                        f"<b>{format_triple_price(new_price, country=user.get('country'))}</b>"
+                    )
+                    await bot.send_message(
+                        chat_id,
+                        f"{'📉' if new_price < old_price else '📈'} <b>Цена {direction}</b>\n\n"
+                        f"{event['title']}\n{price_text}",
+                        parse_mode=ParseMode.HTML,
+                        reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
+                            InlineKeyboardButton(text="Открыть объявление", url=event["link"])
+                        ]]),
+                    )
+                except Exception as exc:
+                    log_exception(log, "favorite price alert failed chat_id=%s: %s", chat_id, exc)
 
     if matched is None:
         matched = match_ads_for_user(user, ads, market_cache)
@@ -458,7 +525,7 @@ async def _process_user(
             ideal_feed=ideal_mode,
             include_photos=is_vip,
             compact=not is_vip,
-            country=normalize_country(user.get("country")),
+            country=str(user.get("country") or "by").strip().lower(),
         )
         if ok:
             delivered_count += 1
@@ -559,9 +626,10 @@ async def _fetch_catalog_groups(
     _evict_stale_fetch_cache(now)
     ads_by_key: dict[FetchKey, list[dict]] = {}
     keys_to_fetch: list[FetchKey] = []
+    forced = fresh_keys or set()
     for key in keys:
         cached = _fetch_cache.get(key)
-        if cached and now - cached[0] < FEED_REFRESH_SECONDS:
+        if key not in forced and cached and now - cached[0] < FEED_REFRESH_SECONDS:
             ads_by_key[key] = cached[1]
         else:
             keys_to_fetch.append(key)
@@ -574,7 +642,7 @@ async def _fetch_catalog_groups(
             async with lock:
                 current_time = time.time()
                 cached = _fetch_cache.get(key)
-                if cached and current_time - cached[0] < FEED_REFRESH_SECONDS:
+                if key not in forced and cached and current_time - cached[0] < FEED_REFRESH_SECONDS:
                     return key, cached[1], False
                 async with sem:
                     ads = await get_adapter(key[0]).fetch_for_key(key, session=session)
@@ -698,40 +766,101 @@ async def _dispatch_due(
         return sent_count
 
 async def load_user_ads_now(bot: Bot, user: dict) -> int:
-    """Выполняет разовый поиск для одного пользователя с cooldown и защитой от дублей."""
+    """Совместимый entrypoint: полная ручная загрузка разрешена только VIP."""
+    return await load_all_vip_ads_now(bot, user)
+
+
+async def load_all_vip_ads_now(bot: Bot, user: dict) -> int:
+    """Свежий ручной поиск для VIP: не зависит от seen_ads и FIRST_RUN_LIMIT."""
     if not isinstance(user, dict) or user.get("chat_id") is None:
         raise ValueError("Не удалось определить пользователя.")
+    if user.get("role") != "vip":
+        raise ValueError("Полная ручная загрузка доступна только VIP.")
     chat_id = int(user["chat_id"])
     source = user_primary_source(user)
     if not (user.get("keywords") or []):
         raise ValueError("Сначала выберите хотя бы одну модель в разделе «Товары».")
     if source == SOURCE_AVITO and not user_is_avito_pollable(user):
         raise ValueError(
-            "Avito ещё не готов к поиску: подключите разрешённый API или партнёрский фид и выберите город."
+            "Источник Avito не подключён или недоступен. Настройте разрешённый канал данных и выберите город."
         )
     if source == SOURCE_KUFAR and not user_is_kufar_pollable(user):
-        raise ValueError(
-            "Не удалось определить регион Kufar. Проверьте страну и город в настройках."
-        )
-    if not group_users_by_fetch_key([user]):
+        raise ValueError("Проверьте страну и город в настройках поиска.")
+    groups = group_users_by_fetch_key([user])
+    if not groups:
         raise ValueError("Для текущих фильтров нет доступного поискового источника.")
 
+    # Синхронизируем ручную выгрузку с автоматической рассылкой для того же
+    # пользователя: один и тот же лот не должен прийти двумя каналами одновременно.
     lock = _manual_load_locks.setdefault(chat_id, asyncio.Lock())
+    dispatch_lock = _user_dispatch_locks.setdefault(chat_id, asyncio.Lock())
     async with lock:
-        now = time.monotonic()
-        last = _manual_load_at.get(chat_id, 0.0)
-        remaining = MANUAL_LOAD_COOLDOWN_SECONDS - (now - last)
-        if remaining > 0:
-            raise ValueError(
-                f"Повторная загрузка будет доступна через {max(1, int(remaining))} сек."
-            )
-        _manual_load_at[chat_id] = now
-        if len(_manual_load_at) > 5000:
-            cutoff = now - MANUAL_LOAD_COOLDOWN_SECONDS * 2
-            for stale_chat_id, loaded_at in list(_manual_load_at.items()):
-                if loaded_at < cutoff:
-                    _manual_load_at.pop(stale_chat_id, None)
-        return await _dispatch_due(bot, [user], source=source)
+        async with dispatch_lock:
+            now = time.monotonic()
+            last = _manual_load_at.get(chat_id, 0.0)
+            remaining = MANUAL_LOAD_COOLDOWN_SECONDS - (now - last)
+            if remaining > 0:
+                raise ValueError(
+                    f"Повторная полная загрузка будет доступна через {max(1, int(remaining))} сек."
+                )
+            _manual_load_at[chat_id] = now
+            if len(_manual_load_at) > 5000:
+                cutoff = now - MANUAL_LOAD_COOLDOWN_SECONDS * 2
+                for stale_chat_id, loaded_at in list(_manual_load_at.items()):
+                    if loaded_at < cutoff:
+                        _manual_load_at.pop(stale_chat_id, None)
+
+            timeout = aiohttp.ClientTimeout(total=30)
+            connector = aiohttp.TCPConnector(limit=8, ttl_dns_cache=300)
+            headers = dict(DEFAULT_HEADERS)
+            async with aiohttp.ClientSession(timeout=timeout, connector=connector, headers=headers) as session:
+                ads_by_key = await _fetch_catalog_groups(groups, session=session, fresh_keys=set(groups))
+                all_ads: list[dict] = []
+                for items in ads_by_key.values():
+                    all_ads.extend(items or [])
+                # Уникальность по источнику и ссылке, но никакой фильтрации по seen_ads.
+                unique: dict[tuple[str, str], dict] = {}
+                for ad in all_ads:
+                    link = str(ad.get("link") or "").strip()
+                    if link:
+                        unique[(source, link)] = ad
+                candidates = list(unique.values())
+                _ingest_market_prices_from_ads(candidates)
+                market_cache: dict[str, int | None] = {}
+                # Ручная полная выгрузка показывает все объявления, совпавшие с
+                # основными фильтрами пользователя. VIP-режимы потока (ниже рынка,
+                # обмен, идеальные) остаются настройкой автоматических уведомлений.
+                manual_user = dict(user)
+                manual_user["vip_feed_mode"] = "normal"
+                matched = match_ads_for_user(manual_user, candidates, market_cache)
+                if not matched:
+                    return 0
+                # VIP full-load order is predictable and easy to compare.
+                matched.sort(key=lambda item: (int(item.get("price") or 0) <= 0, int(item.get("price") or 0)))
+                delivered = 0
+                for ad in matched:
+                    dk = ad_device_key(ad)
+                    market_avg = market_cache.get(f"{source}:{dk}") if dk else None
+                    if market_avg is None and dk:
+                        market_avg = avg_market_price(dk, source=source)
+                        market_cache[f"{source}:{dk}"] = market_avg
+                    ok, deactivated = await _send_ad(
+                        bot, chat_id, ad, market_avg_price=market_avg,
+                        include_photos=True, compact=False,
+                        country=str(user.get("country") or "by").strip().lower(),
+                    )
+                    if ok:
+                        delivered += 1
+                        # Запоминаем успешную ручную доставку, чтобы обычный poller
+                        # не прислал тот же товар повторно на следующем тике.
+                        mark_seen(chat_id, str(ad.get("link") or ""), source=source)
+                        increment_sent(chat_id)
+                    elif deactivated:
+                        break
+                    # Одна карточка может породить несколько Telegram-сообщений
+                    # (альбом + кнопка избранного), поэтому держим безопасную паузу.
+                    await asyncio.sleep(1.05)
+                return delivered
 
 async def poller(bot: Bot) -> None:
     # Тяжёлые операции (expire/prune) не обязательно делать каждый цикл.

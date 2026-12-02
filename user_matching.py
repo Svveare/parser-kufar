@@ -69,6 +69,28 @@ def geo_location_matches(ad: dict, user: dict) -> bool:
     return token in hay_norm
 
 
+
+
+def _condition_filter_matches(ad: dict, mode: str) -> bool:
+    """Optional user filter: any condition, good-or-better, or new only."""
+    import re
+    from filters import normalize
+
+    selected = str(mode or "any").strip().lower()
+    if selected == "any":
+        return True
+    label = normalize(str(ad.get("condition_label") or ""))
+    summary = normalize(str(ad.get("summary") or ""))
+    title = normalize(str(ad.get("title") or ""))
+    text = " ".join(part for part in (label, summary, title) if part)
+    if selected == "new":
+        return bool(re.search(r"\b(нов(ый|ая|ое|ые)|новое|запечатан|sealed|brand new)\b", text))
+    if selected == "good":
+        bad = ("не работает", "неисправ", "на запчасти", "под восстановление", "разбит", "трещина", "не включается", "плохое состояние")
+        return not any(term in text for term in bad)
+    return True
+
+
 def _passes_base(ad: dict, user: dict, *, max_price: int, skip_new_phone: bool = False) -> bool:
     if not matches_filters(
         ad,
@@ -85,6 +107,8 @@ def _passes_base(ad: dict, user: dict, *, max_price: int, skip_new_phone: bool =
     ):
         return False
     if _avito_junk_reject(ad, user):
+        return False
+    if not _condition_filter_matches(ad, user.get("condition_filter", "any")):
         return False
     return geo_location_matches(ad, user)
 

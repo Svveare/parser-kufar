@@ -76,7 +76,7 @@ class CatalogParamsTests(unittest.TestCase):
         self.assertIn("30", ppm)
         self.assertIn("35", ppm)
 
-    def test_unmapped_model_skipped_no_query(self) -> None:
+    def test_unmapped_unknown_text_is_skipped(self) -> None:
         rows = catalog_search_params(
             7,
             None,
@@ -91,14 +91,30 @@ class CatalogParamsTests(unittest.TestCase):
             [],
         )
 
-    def test_full_catalog_one_phm_request(self) -> None:
+    def test_new_catalog_model_uses_query_fallback(self) -> None:
+        rows = catalog_search_params(7, None, ["xiaomi 18 pro"], ["256"])
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["query"], "xiaomi 18 pro")
+        self.assertNotIn("phm", rows[0])
+        self.assertEqual(rows[0]["ppm"], "v.or:25")
+
+    def test_mapped_and_unmapped_models_are_both_searched(self) -> None:
+        rows = catalog_search_params(7, None, ["iphone 15", "samsung galaxy s26 ultra"], ["128"])
+        self.assertEqual(len(rows), 2)
+        self.assertTrue(any("phm" in row for row in rows))
+        self.assertTrue(any(row.get("query") == "samsung galaxy s26 ultra" for row in rows))
+
+    def test_full_catalog_uses_facet_and_new_model_fallbacks(self) -> None:
         from product_catalog import PHONE_MODELS
 
         rows = catalog_search_params(7, None, PHONE_MODELS, ["256"])
-        self.assertEqual(len(rows), 1)
-        self.assertNotIn("query", rows[0])
-        self.assertTrue(rows[0]["phm"].startswith("v.or:"))
-        self.assertIn("4500", rows[0]["phm"])
+        facet_rows = [row for row in rows if "phm" in row]
+        query_rows = [row for row in rows if "query" in row]
+        self.assertEqual(len(facet_rows), 1)
+        self.assertTrue(facet_rows[0]["phm"].startswith("v.or:"))
+        self.assertIn("4500", facet_rows[0]["phm"])
+        self.assertTrue(any(row["query"] == "xiaomi 18 pro" for row in query_rows))
+        self.assertTrue(any(row["query"] == "samsung galaxy s26 ultra" for row in query_rows))
 
     def test_laptops_apple_silicon_no_query_no_ppm(self) -> None:
         rows = catalog_search_params(

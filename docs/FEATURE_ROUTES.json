@@ -97,7 +97,10 @@
         "ux",
         "ui",
         "главная",
-        "навигация"
+        "навигация",
+        "приветствие",
+        "первый запуск",
+        "онбординг"
       ],
       "files": [
         "bot_ui.py",
@@ -109,18 +112,19 @@
         "home_text",
         "home_keyboard",
         "on_nav_callback",
-        "present_home"
+        "present_home",
+        "on_onboarding_begin"
       ]
     },
     {
       "id": "manual-load",
-      "title": "Ручная загрузка объявлений",
+      "title": "Ручная загрузка объявлений (VIP, полный свежий поиск)",
       "terms": [
-        "загрузить объявления",
-        "ручной поиск",
-        "обновить объявления",
-        "manual load",
-        "разовая загрузка"
+        "загрузить все объявления",
+        "полная ручная загрузка",
+        "VIP загрузка",
+        "обойти историю seen_ads",
+        "свежий поиск"
       ],
       "files": [
         "bot_ui.py",
@@ -130,15 +134,15 @@
         "marketplace/registry.py"
       ],
       "symbols": [
-        "home_keyboard",
-        "on_nav_callback",
         "load_user_ads_now",
-        "_dispatch_due",
-        "_fetch_catalog_groups"
+        "load_all_vip_ads_now",
+        "_fetch_catalog_groups",
+        "_send_ad",
+        "mark_seen"
       ],
       "tests": [
-        "tests/test_goods_handlers.py",
-        "tests/test_poller.py"
+        "tests/test_poller.py",
+        "tests/test_vip_limits.py"
       ]
     },
     {
@@ -176,7 +180,10 @@
         "бренд",
         "модель",
         "память",
-        "goods"
+        "goods",
+        "xiaomi",
+        "несколько моделей",
+        "выбор моделей"
       ],
       "files": [
         "product_catalog.py",
@@ -190,7 +197,15 @@
         "normalize_category",
         "model_label",
         "_goods_categories_keyboard",
-        "_goods_mobile_brands_keyboard"
+        "_goods_mobile_brands_keyboard",
+        "_xiaomi_keyboard",
+        "_toggle_catalog_keyword"
+      ],
+      "tests": [
+        "tests/test_goods_tree.py",
+        "tests/test_vip_limits.py",
+        "tests/test_xiaomi_catalog.py",
+        "tests/test_kufar_catalog.py"
       ]
     },
     {
@@ -247,6 +262,9 @@
         "fetch_search_ads_for_key",
         "fetch_for_key",
         "normalize_feed_ad"
+      ],
+      "tests": [
+        "tests/test_avito_environment_safety.py"
       ]
     },
     {
@@ -283,6 +301,7 @@
         "фильтр",
         "цена",
         "память",
+        "состояние",
         "совпадение",
         "сопоставление",
         "vip filter",
@@ -298,11 +317,13 @@
         "matches_filters",
         "ideal_passes",
         "match_ads_for_user",
-        "avito_thin_junk_reason"
+        "_condition_filter_matches",
+        "update_condition_filter"
       ],
       "tests": [
         "tests/test_filters.py",
         "tests/test_ideal_filters.py",
+        "tests/test_user_condition_filter.py",
         "tests/test_avito_track.py"
       ]
     },
@@ -406,7 +427,8 @@
         "валюта",
         "цена отображение",
         "formatter",
-        "currency"
+        "currency",
+        "фотографии"
       ],
       "files": [
         "formatter.py",
@@ -417,7 +439,12 @@
       "symbols": [
         "format_ad",
         "format_price_for_user",
-        "format_vip_plan_price"
+        "format_vip_plan_price",
+        "format_triple_price"
+      ],
+      "tests": [
+        "tests/test_formatter_ad.py",
+        "tests/test_currency_display.py"
       ]
     },
     {
@@ -472,7 +499,8 @@
       "symbols": [
         "DB_PATH",
         "TOKEN",
-        "AVITO_PROVIDER_CONFIGURED"
+        "AVITO_PROVIDER_CONFIGURED",
+        "APP_ENV"
       ]
     },
     {
@@ -497,6 +525,174 @@
       ],
       "tests": [
         "tests/test_project_router.py"
+      ]
+    },
+    {
+      "id": "onboarding",
+      "title": "Первый запуск и пошаговая настройка",
+      "terms": [
+        "приветствие",
+        "welcome",
+        "первый запуск",
+        "onboarding",
+        "онбординг",
+        "настройка новичка",
+        "start экран"
+      ],
+      "files": [
+        "handlers/start.py",
+        "handlers/nav.py",
+        "handlers/goods.py",
+        "handlers/goods_ui.py",
+        "bot_ui.py",
+        "assets/onboarding-placeholder.png",
+        "db.py"
+      ],
+      "symbols": [
+        "present_home",
+        "on_onboarding_begin",
+        "_continue_onboarding_callback",
+        "on_country",
+        "on_keywords_done"
+      ],
+      "tests": [
+        "tests/test_goods_handlers.py"
+      ]
+    },
+    {
+      "id": "favorites-price-alerts",
+      "title": "Избранное и уведомления об изменении цены",
+      "terms": [
+        "избранное",
+        "сохранить объявление",
+        "уведомление о снижении цены",
+        "повышение цены",
+        "favorite",
+        "price alert"
+      ],
+      "files": [
+        "db.py",
+        "poller.py",
+        "handlers/nav.py",
+        "formatter.py"
+      ],
+      "symbols": [
+        "save_ad_snapshot",
+        "add_favorite",
+        "remove_favorite",
+        "get_favorites",
+        "favorite_links",
+        "update_favorite_price",
+        "_favorite_keyboard",
+        "_favorites_screen",
+        "on_favorite_callback",
+        "_process_user"
+      ],
+      "tests": [
+        "tests/test_favorites.py",
+        "tests/test_poller.py"
+      ]
+    },
+    {
+      "id": "price-analytics",
+      "title": "Аналитика и рыночные цены",
+      "terms": [
+        "аналитика цен",
+        "средняя цена",
+        "медиана",
+        "минимальная цена",
+        "рыночная стоимость",
+        "price analytics"
+      ],
+      "files": [
+        "db.py",
+        "poller.py",
+        "handlers/nav.py",
+        "filters.py",
+        "currency_display.py"
+      ],
+      "symbols": [
+        "market_price_stats",
+        "save_market_prices",
+        "avg_market_price",
+        "ad_device_key"
+      ],
+      "tests": [
+        "tests/test_favorites.py",
+        "tests/test_price_retention.py",
+        "tests/test_currency_display.py"
+      ]
+    },
+    {
+      "id": "regional-markets",
+      "title": "Региональные рынки, источники данных и валюты",
+      "terms": [
+        "россия",
+        "казахстан",
+        "украина",
+        "avito",
+        "olx",
+        "рубли",
+        "тенге",
+        "гривны",
+        "USD",
+        "валюта",
+        "страны СНГ"
+      ],
+      "files": [
+        "marketplace/types.py",
+        "marketplace/registry.py",
+        "marketplace/avito.py",
+        "avito_fetch.py",
+        "currency_display.py",
+        "config.py",
+        "bot_ui.py",
+        "handlers/nav.py",
+        "docs/REGIONAL_MARKETS.md",
+        "docs/AVITO_DATA_CHANNEL.md"
+      ],
+      "symbols": [
+        "AVITO_PROVIDER_CONFIGURED",
+        "format_triple_price",
+        "format_price_for_country",
+        "user_primary_source",
+        "get_adapter"
+      ],
+      "tests": [
+        "tests/test_marketplace.py",
+        "tests/test_currency_display.py",
+        "tests/test_avito_track.py",
+        "tests/test_avito_environment_safety.py",
+        "tests/test_formatter_ad.py"
+      ]
+    },
+    {
+      "id": "condition-filters",
+      "title": "Расширенные фильтры смартфонов",
+      "terms": [
+        "состояние",
+        "новый",
+        "хорошее состояние",
+        "фильтры",
+        "память",
+        "лимит цены"
+      ],
+      "files": [
+        "db.py",
+        "bot_ui.py",
+        "handlers/nav.py",
+        "user_matching.py",
+        "config.py"
+      ],
+      "symbols": [
+        "update_condition_filter",
+        "_condition_filter_matches",
+        "price_presets_keyboard",
+        "memory_keyboard"
+      ],
+      "tests": [
+        "tests/test_user_condition_filter.py",
+        "tests/test_filters.py"
       ]
     }
   ]

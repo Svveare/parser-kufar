@@ -1,8 +1,9 @@
 """Каталог фасетов Kufar search-api: модели (phm), память (ppm), города (rgn).
 
-Параметры сняты с GET search-api/v2/search/rendered-paginated (не HTML).
-Мультивыбор: phm=v.or:6085,6087 и ppm=v.or:20,25.
-query= не используем: это полнотекст, а не фильтр модели.
+Параметры сняты с GET search-api/v2/search/rendered-paginated.
+Мультивыбор известных моделей: phm=v.or:6085,6087 и ppm=v.or:20,25.
+Для новых моделей без phm используется осторожный query fallback; совпадения
+всё равно перепроверяются строгим фильтром модели на стороне бота.
 """
 from __future__ import annotations
 
@@ -13,6 +14,7 @@ from product_catalog import (
     CAT_PHONES,
     CAT_TABLETS,
     CAT_WATCHES,
+    DEVICE_CATALOG_SET,
     is_phones_category,
     normalize_category,
 )
@@ -254,7 +256,7 @@ def catalog_search_params(
     *,
     category: str | None = None,
 ) -> list[dict[str, str]]:
-    """Facet-параметры для search-api. Без query: на Kufar это полнотекст, не фильтр модели."""
+    """Фасетные параметры для search-api и query-fallback для новых моделей без phm."""
     kind = normalize_category(category)
     rgn_str = str(int(rgn))
     if kind == CAT_PHONES:
@@ -282,19 +284,41 @@ def _phone_search_params(
 ) -> list[dict[str, str]]:
     ppm = or_facet(_memory_ppm_ids(memories))
     phm_ids, missing = _split_models(models)
+    rows: list[dict[str, str]] = []
+
+    # Основной быстрый путь: один facet-запрос сразу для всех известных моделей.
+    if phm_ids:
+        row: dict[str, str] = {
+            "cat": str(KUFAR_PHONE_CAT),
+            "ot": str(KUFAR_PRIVATE_OT),
+            "rgn": rgn,
+            "phm": or_facet(phm_ids),
+        }
+        if ppm:
+            row["ppm"] = ppm
+        rows.append(_apply_ar(row, ar))
+
+    # Для недавно вышедших моделей Kufar иногда ещё не публикует отдельный phm.
+    # Не теряем эти позиции из пользовательского каталога: ищем их через query,
+    # но только если модель действительно присутствует в нашем контролируемом
+    # каталоге. Произвольный/опечатанный текст в API не отправляем.
+    known_catalog = {_norm_token(item) for item in DEVICE_CATALOG_SET}
     for name in missing:
-        log.warning("kufar catalog: no phm for model %r, skip", name)
-    if not phm_ids:
-        return []
-    row: dict[str, str] = {
-        "cat": str(KUFAR_PHONE_CAT),
-        "ot": str(KUFAR_PRIVATE_OT),
-        "rgn": rgn,
-        "phm": or_facet(phm_ids),
-    }
-    if ppm:
-        row["ppm"] = ppm
-    return [_apply_ar(row, ar)]
+        if name not in known_catalog:
+            log.warning("kufar catalog: unknown model %r, skip", name)
+            continue
+        fallback: dict[str, str] = {
+            "cat": str(KUFAR_PHONE_CAT),
+            "ot": str(KUFAR_PRIVATE_OT),
+            "rgn": rgn,
+            "query": name,
+        }
+        if ppm:
+            fallback["ppm"] = ppm
+        rows.append(_apply_ar(fallback, ar))
+        log.info("kufar catalog: using text-query fallback for unmapped model=%r", name)
+
+    return rows
 
 
 def _laptop_search_params(

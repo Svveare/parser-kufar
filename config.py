@@ -48,7 +48,7 @@ FIRST_RUN_LIMIT = int(os.getenv("FIRST_RUN_LIMIT", "3"))
 VIP_SUBSCRIPTION_DAYS = int(os.getenv("VIP_SUBSCRIPTION_DAYS", "30"))
 VIP_PRICE_USD = int(os.getenv("VIP_PRICE_USD", "3"))
 REFERRAL_VIP_DAYS_PER_FRIEND = max(1, int(os.getenv("REFERRAL_VIP_DAYS_PER_FRIEND", "1")))
-REGULAR_MAX_KEYWORDS = max(1, int(os.getenv("REGULAR_MAX_KEYWORDS", "1")))
+REGULAR_MAX_KEYWORDS = max(1, int(os.getenv("REGULAR_MAX_KEYWORDS", "5")))
 
 # RollyPay VIP checkout
 _rolly_enabled = os.getenv("ROLLYPAY_ENABLED", "false").strip().lower()
@@ -218,10 +218,13 @@ def format_price_for_country(
         return "не указана"
     n = int(amount)
     text = f"{n:,}".replace(",", " ")
-    if str(primary_source or "").strip().lower() == "avito":
+    country_code = str(country or "").strip().lower()
+    if str(primary_source or "").strip().lower() == "avito" or country_code == "ru":
         return f"{text} ₽"
-    if str(country or "").strip().lower() == "ru":
-        return f"{text} ₽"
+    if country_code == "kz":
+        return f"{text} ₸"
+    if country_code == "ua":
+        return f"{text} ₴"
     return f"{text} {CURRENCY_SIGN}"
 
 
@@ -368,7 +371,7 @@ else:
         _default_refresh,
         int(_legacy_fetch_ttl) if _legacy_fetch_ttl else _default_refresh,
     )
-MAX_AD_PHOTOS = max(1, int(os.getenv("MAX_AD_PHOTOS", "3")))
+MAX_AD_PHOTOS = max(1, int(os.getenv("MAX_AD_PHOTOS", "5")))
 AD_DESCRIPTION_MAX_CHARS = max(50, int(os.getenv("AD_DESCRIPTION_MAX_CHARS", "350")))
 
 # Курсы для тройного отображения цен (настраиваются в .env).
@@ -376,19 +379,40 @@ BYN_TO_RUB = float(os.getenv("BYN_TO_RUB", "28.5"))
 BYN_TO_USD = float(os.getenv("BYN_TO_USD", "0.32"))
 RUB_TO_BYN = float(os.getenv("RUB_TO_BYN", "0.035"))
 RUB_TO_USD = float(os.getenv("RUB_TO_USD", "0.011"))
+# Справочные курсы для отображения локальной цены в USD (обновляются через .env).
+# Ориентировочные справочные значения; не гарантируют курс сделки и не обновляются автоматически.
+KZT_PER_USD = max(1.0, float(os.getenv("KZT_PER_USD", "455.58")))
+UAH_PER_USD = max(1.0, float(os.getenv("UAH_PER_USD", "45.1173")))
 
-# Avito track (Фаза 4): fetch только при AVITO_ENABLED и легальном фиде.
-_avito_enabled = os.getenv("AVITO_ENABLED", "true").strip().lower()
+# Avito track: по умолчанию выключен, пока не настроен разрешённый источник.
+APP_ENV = os.getenv("APP_ENV", "production").strip().lower() or "production"
+IS_DEVELOPMENT = APP_ENV in {"dev", "development", "test"}
+_avito_enabled = os.getenv("AVITO_ENABLED", "false").strip().lower()
 AVITO_ENABLED = _avito_enabled in ("1", "true", "yes", "on")
 AVITO_CHECK_INTERVAL = max(1, int(os.getenv("AVITO_CHECK_INTERVAL", "420")))
 AVITO_VIP_CHECK_INTERVAL = max(1, int(os.getenv("AVITO_VIP_CHECK_INTERVAL", "60")))
 _avito_dev_mock = os.getenv("AVITO_DEV_MOCK", "false").strip().lower()
-AVITO_DEV_MOCK = _avito_dev_mock in ("1", "true", "yes", "on")
+AVITO_DEV_MOCK = (
+    _avito_dev_mock in ("1", "true", "yes", "on") and IS_DEVELOPMENT
+)
 if AVITO_DEV_MOCK and not AVITO_ENABLED:
     AVITO_DEV_MOCK = False
 
 # Фаза 4.2: per-key search API collector (optional override).
 AVITO_SEARCH_URL = os.getenv("AVITO_SEARCH_URL", "").strip()
+
+def _is_real_provider_url(value: str) -> bool:
+    """Не считать демонстрационные example-домены реальным подключением источника."""
+    from urllib.parse import urlparse
+
+    parsed = urlparse(str(value or "").strip())
+    host = (parsed.hostname or "").lower().rstrip(".")
+    if parsed.scheme not in ("http", "https") or not host:
+        return False
+    return not (
+        host == "example.com"
+        or host.endswith((".example", ".example.com", ".example.net", ".example.org"))
+    )
 
 # Встроенный web-endpoint Avito не является стабильным публичным API.
 # Он выключен по умолчанию; включать его можно только при наличии разрешения.
@@ -403,9 +427,9 @@ AVITO_PROVIDER_CONFIGURED = bool(
     AVITO_ENABLED
     and (
         AVITO_DEV_MOCK
-        or AVITO_SEARCH_URL
-        or AVITO_FEED_URL
-        or AVITO_FEED_FILE
+        or _is_real_provider_url(AVITO_SEARCH_URL)
+        or _is_real_provider_url(AVITO_FEED_URL)
+        or (AVITO_FEED_FILE and IS_DEVELOPMENT)
         or AVITO_LIVE_ENABLED
     )
 )

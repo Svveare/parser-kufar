@@ -128,7 +128,7 @@ _USER_SELECT = (
     "poll_last_vip, poll_last_regular, city, product_category, "
     "city_rgn, city_ar, city_label, country, primary_source, "
     "avito_city_id, avito_region_id, avito_city_label, "
-    "poll_last_avito_vip, poll_last_avito_regular"
+    "poll_last_avito_vip, poll_last_avito_regular, condition_filter"
 )
 
 def _row_to_user(row: tuple) -> dict:
@@ -170,6 +170,7 @@ def _row_to_user(row: tuple) -> dict:
         "avito_city_label": (row[24] or "").strip() if len(row) > 24 else "",
         "poll_last_avito_vip": int(row[25] or 0) if len(row) > 25 else 0,
         "poll_last_avito_regular": int(row[26] or 0) if len(row) > 26 else 0,
+        "condition_filter": (row[27] or "any") if len(row) > 27 else "any",
     }
 
 
@@ -290,10 +291,28 @@ def _table_columns(name: str) -> set[str]:
 
 def init_db() -> None:
     log.debug("sqlite path=%s", SQLITE_PATH)
-    # Старая схема (с прошлых экспериментов) — сносим, чтобы создать заново
+    # Миграции только additive: существующие пользователи, VIP и платежи не удаляем.
     existing = _table_columns("users")
-    if existing and "active" not in existing:
-        _execute("DROP TABLE users")
+    if existing:
+        legacy_columns = {
+            "active": "INTEGER NOT NULL DEFAULT 1",
+            "role": "TEXT NOT NULL DEFAULT 'regular'",
+            "vip_until": "INTEGER NOT NULL DEFAULT 0",
+            "max_price": "INTEGER NOT NULL DEFAULT 0",
+            "keywords": "TEXT NOT NULL DEFAULT ''",
+            "sent_count": "INTEGER NOT NULL DEFAULT 0",
+            "created_at": "INTEGER NOT NULL DEFAULT 0",
+            "city": "TEXT NOT NULL DEFAULT 'minsk'",
+            "product_category": "TEXT NOT NULL DEFAULT 'phones'",
+            "condition_filter": "TEXT NOT NULL DEFAULT 'any'",
+        }
+        for column, definition in legacy_columns.items():
+            if column not in existing:
+                _execute(f"ALTER TABLE users ADD COLUMN {column} {definition}")
+        _execute(
+            "UPDATE users SET created_at = ? WHERE created_at IS NULL OR created_at = 0",
+            (int(time.time()),),
+        )
 
     _executescript(
         """
@@ -356,6 +375,51 @@ def init_db() -> None:
         CREATE INDEX IF NOT EXISTS idx_market_prices_sent_at ON market_prices(sent_at);
         CREATE INDEX IF NOT EXISTS idx_sent_prices_sent_at ON sent_prices(sent_at);
         CREATE INDEX IF NOT EXISTS idx_promo_activations_code ON promo_activations(code);
+
+        CREATE TABLE IF NOT EXISTS ad_snapshots (
+            snapshot_id TEXT PRIMARY KEY,
+            chat_id INTEGER NOT NULL,
+            source TEXT NOT NULL,
+            link TEXT NOT NULL,
+            title TEXT NOT NULL DEFAULT '',
+            price INTEGER,
+            currency TEXT NOT NULL DEFAULT '',
+            payload TEXT NOT NULL DEFAULT '{}',
+            created_at INTEGER NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_ad_snapshots_chat_time
+            ON ad_snapshots(chat_id, created_at);
+
+        CREATE TABLE IF NOT EXISTS favorites (
+            favorite_id TEXT PRIMARY KEY,
+            chat_id INTEGER NOT NULL,
+            source TEXT NOT NULL,
+            link TEXT NOT NULL,
+            title TEXT NOT NULL DEFAULT '',
+            price INTEGER,
+            currency TEXT NOT NULL DEFAULT '',
+            payload TEXT NOT NULL DEFAULT '{}',
+            added_at INTEGER NOT NULL,
+            updated_at INTEGER NOT NULL,
+            UNIQUE(chat_id, source, link)
+        );
+        CREATE INDEX IF NOT EXISTS idx_favorites_chat_added
+            ON favorites(chat_id, added_at DESC);
+        CREATE INDEX IF NOT EXISTS idx_favorites_lookup
+            ON favorites(chat_id, source, link);
+
+        CREATE TABLE IF NOT EXISTS favorite_price_events (
+            event_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            favorite_id TEXT NOT NULL,
+            chat_id INTEGER NOT NULL,
+            source TEXT NOT NULL,
+            link TEXT NOT NULL,
+            old_price INTEGER NOT NULL,
+            new_price INTEGER NOT NULL,
+            detected_at INTEGER NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_favorite_events_chat_time
+            ON favorite_price_events(chat_id, detected_at DESC);
         """
     )
     cols = _table_columns("users")
@@ -437,6 +501,8 @@ def init_db() -> None:
             f"ALTER TABLE sent_prices ADD COLUMN source TEXT NOT NULL DEFAULT '{SOURCE_KUFAR}'"
         )
     cols = _table_columns("users")
+    if "condition_filter" not in cols:
+        _execute("ALTER TABLE users ADD COLUMN condition_filter TEXT NOT NULL DEFAULT 'any'")
     if "avito_city_id" not in cols:
         _execute("ALTER TABLE users ADD COLUMN avito_city_id TEXT NOT NULL DEFAULT ''")
     if "avito_region_id" not in cols:
@@ -675,6 +741,12 @@ def get_active_users(*, expire_vip: bool = True) -> list[dict]:
         expire_all_vip()
     cur = _execute(f"SELECT {_USER_SELECT} FROM users WHERE active = 1")
     return [_row_to_user(r) for r in cur.fetchall()]
+
+
+def update_condition_filter(chat_id: int, value: str) -> str:
+    selected = value if value in ("any", "good", "new") else "any"
+    _execute("UPDATE users SET condition_filter = ? WHERE chat_id = ?", (selected, int(chat_id)))
+    return selected
 
 
 def update_max_price(chat_id: int, max_price: int) -> int:
@@ -972,6 +1044,184 @@ def increment_sent(chat_id: int) -> None:
     )
 
 
+def _favorite_key(chat_id: int, source: str, link: str) -> str:
+    import hashlib
+    raw = f"{int(chat_id)}|{normalize_primary_source(source)}|{link}".encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()[:16]
+
+
+def save_ad_snapshot(chat_id: int, ad: dict) -> str:
+    """Сохраняет компактный снимок объявления для callback-кнопки избранного."""
+    import json
+    link = str(ad.get("link") or "").strip()
+    if not link:
+        return ""
+    source = normalize_primary_source(ad.get("source"))
+    snapshot_id = _favorite_key(chat_id, source, link)
+    payload = json.dumps(ad, ensure_ascii=False, default=str)
+    _execute(
+        "INSERT INTO ad_snapshots(snapshot_id,chat_id,source,link,title,price,currency,payload,created_at) "
+        "VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(snapshot_id) DO UPDATE SET "
+        "title=excluded.title, price=excluded.price, currency=excluded.currency, "
+        "payload=excluded.payload, created_at=excluded.created_at",
+        (snapshot_id, int(chat_id), source, link, str(ad.get("title") or ""),
+         int(ad["price"]) if isinstance(ad.get("price"), (int, float)) else None,
+         str(ad.get("currency") or ""), payload, int(time.time())),
+    )
+    # Ограничиваем таблицу свежими карточками, чтобы она не росла бесконечно.
+    _execute("DELETE FROM ad_snapshots WHERE created_at < ?", (int(time.time()) - 14 * 86400,))
+    return snapshot_id
+
+
+def get_ad_snapshot(chat_id: int, snapshot_id: str) -> dict | None:
+    import json
+    cur = _execute(
+        "SELECT payload FROM ad_snapshots WHERE chat_id=? AND snapshot_id=?",
+        (int(chat_id), str(snapshot_id)),
+    )
+    row = cur.fetchone()
+    if not row:
+        return None
+    try:
+        data = json.loads(row[0] or "{}")
+    except (TypeError, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def is_favorite(chat_id: int, source: str, link: str) -> bool:
+    cur = _execute(
+        "SELECT 1 FROM favorites WHERE chat_id=? AND source=? AND link=? LIMIT 1",
+        (int(chat_id), normalize_primary_source(source), str(link)),
+    )
+    return cur.fetchone() is not None
+
+
+def add_favorite(chat_id: int, ad: dict) -> bool:
+    """Добавляет объявление в избранное. True, если запись создана впервые."""
+    import json
+    link = str(ad.get("link") or "").strip()
+    if not link:
+        return False
+    source = normalize_primary_source(ad.get("source"))
+    favorite_id = _favorite_key(chat_id, source, link)
+    payload = json.dumps(ad, ensure_ascii=False, default=str)
+    now = int(time.time())
+    cur = _execute(
+        "INSERT OR IGNORE INTO favorites(favorite_id,chat_id,source,link,title,price,currency,payload,added_at,updated_at) "
+        "VALUES(?,?,?,?,?,?,?,?,?,?)",
+        (favorite_id, int(chat_id), source, link, str(ad.get("title") or ""),
+         int(ad["price"]) if isinstance(ad.get("price"), (int, float)) else None,
+         str(ad.get("currency") or ""), payload, now, now),
+    )
+    return cur.rowcount > 0
+
+
+def remove_favorite(chat_id: int, favorite_id: str) -> bool:
+    cur = _execute(
+        "DELETE FROM favorites WHERE chat_id=? AND favorite_id=?",
+        (int(chat_id), str(favorite_id)),
+    )
+    return cur.rowcount > 0
+
+
+def get_favorites(chat_id: int, *, limit: int = 50, offset: int = 0) -> list[dict]:
+    cur = _execute(
+        "SELECT favorite_id,source,link,title,price,currency,payload,added_at,updated_at "
+        "FROM favorites WHERE chat_id=? ORDER BY added_at DESC LIMIT ? OFFSET ?",
+        (int(chat_id), max(1, min(int(limit), 100)), max(0, int(offset))),
+    )
+    import json
+    result: list[dict] = []
+    for row in cur.fetchall():
+        try:
+            payload = json.loads(row[6] or "{}")
+        except (TypeError, ValueError):
+            payload = {}
+        result.append({
+            "favorite_id": row[0], "source": row[1], "link": row[2],
+            "title": row[3], "price": row[4], "currency": row[5],
+            "payload": payload if isinstance(payload, dict) else {},
+            "added_at": row[7], "updated_at": row[8],
+        })
+    return result
+
+
+def count_favorites(chat_id: int) -> int:
+    cur = _execute("SELECT COUNT(*) FROM favorites WHERE chat_id=?", (int(chat_id),))
+    return int(cur.fetchone()[0])
+
+
+def favorite_links(chat_id: int, source: str) -> set[str]:
+    cur = _execute(
+        "SELECT link FROM favorites WHERE chat_id=? AND source=?",
+        (int(chat_id), normalize_primary_source(source)),
+    )
+    return {str(row[0]) for row in cur.fetchall()}
+
+
+def update_favorite_price(chat_id: int, source: str, ad: dict) -> dict | None:
+    """Обновляет цену избранного и создаёт одно событие на каждое изменение."""
+    import json
+    link = str(ad.get("link") or "").strip()
+    new_price = ad.get("price")
+    if not link or not isinstance(new_price, (int, float)) or int(new_price) <= 0:
+        return None
+    src = normalize_primary_source(source)
+    cur = _execute(
+        "SELECT favorite_id,price,title FROM favorites WHERE chat_id=? AND source=? AND link=?",
+        (int(chat_id), src, link),
+    )
+    row = cur.fetchone()
+    if not row:
+        return None
+    favorite_id, old_price, old_title = row[0], row[1], row[2]
+    price_i = int(new_price)
+    payload = json.dumps(ad, ensure_ascii=False, default=str)
+    _execute(
+        "UPDATE favorites SET title=?,price=?,currency=?,payload=?,updated_at=? WHERE favorite_id=?",
+        (str(ad.get("title") or old_title or ""), price_i, str(ad.get("currency") or ""),
+         payload, int(time.time()), favorite_id),
+    )
+    if old_price is None or int(old_price) <= 0 or int(old_price) == price_i:
+        return None
+    _execute(
+        "INSERT INTO favorite_price_events(favorite_id,chat_id,source,link,old_price,new_price,detected_at) "
+        "VALUES(?,?,?,?,?,?,?)",
+        (favorite_id, int(chat_id), src, link, int(old_price), price_i, int(time.time())),
+    )
+    cur = _execute(
+        "SELECT changes()"
+    )
+    inserted = int(cur.fetchone()[0] or 0) > 0
+    if not inserted:
+        return None
+    return {
+        "favorite_id": favorite_id, "title": str(ad.get("title") or old_title or ""),
+        "old_price": int(old_price), "new_price": price_i, "link": link,
+        "source": src, "currency": str(ad.get("currency") or ""),
+    }
+
+
+def market_price_stats(device_key: str, *, source: str = SOURCE_KUFAR) -> dict[str, int]:
+    """Статистика за период хранения: выборка, минимум, медиана, среднее, максимум."""
+    import statistics
+    cutoff = _price_retention_cutoff()
+    src = normalize_primary_source(source)
+    cur = _execute(
+        "SELECT price FROM market_prices WHERE device_key=? AND source=? AND sent_at>=? AND price>0 ORDER BY price",
+        (str(device_key), src, cutoff),
+    )
+    values = [int(row[0]) for row in cur.fetchall()]
+    if not values:
+        return {"count": 0, "min": 0, "median": 0, "avg": 0, "max": 0}
+    return {
+        "count": len(values), "min": values[0],
+        "median": int(statistics.median(values)),
+        "avg": int(round(statistics.fmean(values))), "max": values[-1],
+    }
+
+
 def save_market_prices(rows: list[tuple[str, str, int] | tuple[str, str, int, str]]) -> None:
     if not rows:
         return
@@ -993,8 +1243,10 @@ def save_market_prices(rows: list[tuple[str, str, int] | tuple[str, str, int, st
             )
         )
     _executemany(
-        "INSERT OR IGNORE INTO market_prices (link, device_key, price, source, sent_at) "
-        "VALUES (?, ?, ?, ?, ?)",
+        "INSERT INTO market_prices (link, device_key, price, source, sent_at) "
+        "VALUES (?, ?, ?, ?, ?) "
+        "ON CONFLICT(link) DO UPDATE SET device_key=excluded.device_key, "
+        "price=excluded.price, source=excluded.source, sent_at=excluded.sent_at",
         normalized,
     )
 

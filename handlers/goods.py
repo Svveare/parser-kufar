@@ -4,6 +4,7 @@ from collections.abc import Callable
 
 from aiogram import Router
 from aiogram.types import CallbackQuery, InlineKeyboardMarkup
+from aiogram.fsm.context import FSMContext
 
 from goods_tree import (
     APPLE_LINES,
@@ -18,6 +19,8 @@ from goods_tree import (
     TABLET_LINES,
     WATCH_LINE_LABELS,
     WATCH_LINES,
+    XIAOMI_LINE_LABELS,
+    XIAOMI_LINES,
 )
 from db import update_keywords, update_product_category
 from bot_ui import home_keyboard, home_text
@@ -47,6 +50,9 @@ from handlers.goods_ui import (
     _samsung_series_keyboard,
     _samsung_series_models,
     _samsung_series_text,
+    _xiaomi_keyboard,
+    _xiaomi_models,
+    _xiaomi_text,
     _tablet_line_keyboard,
     _tablet_line_pick_text,
     _tablet_lines_keyboard,
@@ -81,7 +87,7 @@ async def show_category_screen(cb: CallbackQuery, user: dict, slug: str) -> None
     if kind == CAT_PHONES:
         await flush_screen(
             cb,
-            _goods_mobile_brands_text(),
+            _goods_mobile_brands_text(user),
             reply_markup=_goods_mobile_brands_keyboard(user),
         )
         return
@@ -126,7 +132,7 @@ async def _toggle_catalog_keyword(
         if len(selected) >= max_kw:
             await safe_cb_answer(
                 cb,
-                f"Лимит: {max_kw} модель для обычного аккаунта. VIP — без ограничений.",
+                f"Лимит обычного аккаунта: {max_kw} моделей. VIP — без ограничений.",
                 show_alert=True,
             )
             return None
@@ -219,13 +225,13 @@ async def on_bulk_select_callback(cb: CallbackQuery) -> None:
         return
 
     models: list[str] | tuple[str, ...] = []
-    text = _goods_mobile_brands_text()
+    text = _goods_mobile_brands_text(user)
     markup: InlineKeyboardMarkup | None = _goods_mobile_brands_keyboard(user)
 
     try:
         if data == "bulk:all":
             models = PHONE_MODELS
-            text = _goods_mobile_brands_text()
+            text = _goods_mobile_brands_text(user)
             markup = _goods_mobile_brands_keyboard(user)
         elif data == "bulk:apple":
             models = _apple_models()
@@ -235,6 +241,10 @@ async def on_bulk_select_callback(cb: CallbackQuery) -> None:
             models = _samsung_models()
             text = _goods_samsung_text()
             markup = _goods_samsung_keyboard(user)
+        elif data == "bulk:xiaomi":
+            models = _xiaomi_models()
+            text = _xiaomi_text(user)
+            markup = _xiaomi_keyboard(user, 0)
         elif len(parts) == 3 and parts[1] == "ap" and parts[2] in LINE_LABELS:
             line_slug = parts[2]
             models = APPLE_LINES.get(line_slug, ())
@@ -293,6 +303,8 @@ async def on_bulk_select_callback(cb: CallbackQuery) -> None:
             markup = _goods_apple_lines_keyboard(user)
         elif data == "bulk:samsung":
             markup = _goods_samsung_keyboard(user)
+        elif data == "bulk:xiaomi":
+            markup = _xiaomi_keyboard(user, 0)
         elif len(parts) == 3 and parts[1] == "ap" and parts[2] in LINE_LABELS:
             markup = _goods_line_keyboard(user, parts[2], 0)
         elif len(parts) == 3 and parts[1] == "ss" and parts[2] in SAMSUNG_SERIES_LABELS:
@@ -350,7 +362,7 @@ async def on_goods_callback(cb: CallbackQuery) -> None:
         if data == "goods:m":
             await flush_screen(
                 cb,
-                _goods_mobile_brands_text(),
+                _goods_mobile_brands_text(user),
                 reply_markup=_goods_mobile_brands_keyboard(user),
             )
             return
@@ -361,6 +373,10 @@ async def on_goods_callback(cb: CallbackQuery) -> None:
                 _goods_samsung_text(),
                 reply_markup=_goods_samsung_keyboard(user),
             )
+            return
+
+        if data == "goods:x":
+            await flush_screen(cb, _xiaomi_text(user), reply_markup=_xiaomi_keyboard(user, 0))
             return
 
         if data == "goods:a":
@@ -399,9 +415,17 @@ async def on_samsung_series_callback(cb: CallbackQuery) -> None:
     )
 
 
-@router.callback_query(lambda c: (c.data or "").startswith(("gt:", "st:")))
+@router.callback_query(lambda c: (c.data or "").startswith(("gt:", "st:", "xt:")))
 async def on_line_toggle_callback(cb: CallbackQuery) -> None:
     data = (cb.data or "").strip()
+    if data.startswith("xt:"):
+        await _on_line_toggle_callback(
+            cb, prefix="xt", line_labels=XIAOMI_LINE_LABELS,
+            lines_map=XIAOMI_LINES, pick_text=lambda _slug, u: _xiaomi_text(u),
+            line_keyboard=lambda u, _slug, page: _xiaomi_keyboard(u, page),
+            log_tag="xiaomi",
+        )
+        return
     if data.startswith("st:"):
         await _on_line_toggle_callback(
             cb,
@@ -505,12 +529,21 @@ async def on_goods_category_confirm(cb: CallbackQuery) -> None:
 
 
 @router.callback_query(lambda c: (c.data or "") == "kw:done")
-async def on_keywords_done(cb: CallbackQuery) -> None:
+async def on_keywords_done(cb: CallbackQuery, state: FSMContext) -> None:
     if cb.message is None:
         await cb.answer()
         return
     user = await require_user_cb(cb)
     if user is None:
+        return
+    if not (user.get("keywords") or []):
+        await cb.answer("Выбери хотя бы одну модель", show_alert=True)
+        return
+    fsm_data = await state.get_data()
+    if fsm_data.get("onboarding"):
+        from bot_ui import price_screen_text
+        from handlers.nav import price_presets_keyboard
+        await flush_screen(cb, "<b>Шаг 4 из 4 · Максимальная цена</b>\n" + price_screen_text(user), reply_markup=price_presets_keyboard(user), notice="Модели сохранены")
         return
     uid = cb.from_user.id if cb.from_user else 0
     await flush_screen(

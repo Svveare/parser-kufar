@@ -34,13 +34,13 @@
 ### Главное меню, кнопки и UX Telegram
 
 Файлы: `bot_ui.py`, `handlers/nav.py`, `handlers/start.py`, `handlers/__init__.py`.
-Символы: `home_text`, `home_keyboard`, `on_nav_callback`, `present_home`.
+Символы: `home_text`, `home_keyboard`, `on_nav_callback`, `present_home`, `on_onboarding_begin`.
 
-### Ручная загрузка объявлений
+### Ручная загрузка объявлений (VIP, полный свежий поиск)
 
 Файлы: `bot_ui.py`, `handlers/nav.py`, `poller.py`, `marketplace/keys.py`, `marketplace/registry.py`.
-Символы: `home_keyboard`, `on_nav_callback`, `load_user_ads_now`, `_dispatch_due`, `_fetch_catalog_groups`.
-Проверки: `tests/test_goods_handlers.py`, `tests/test_poller.py`.
+Символы: `load_user_ads_now`, `load_all_vip_ads_now`, `_fetch_catalog_groups`, `_send_ad`, `mark_seen`.
+Проверки: `tests/test_poller.py`, `tests/test_vip_limits.py`.
 
 ### Регистрация, профиль и пользователи
 
@@ -50,7 +50,8 @@
 ### Категории товаров, бренды и модели
 
 Файлы: `product_catalog.py`, `kufar_catalog.py`, `avito_catalog.py`, `handlers/goods.py`, `handlers/goods_ui.py`, `db.py`.
-Символы: `normalize_category`, `model_label`, `_goods_categories_keyboard`, `_goods_mobile_brands_keyboard`.
+Символы: `normalize_category`, `model_label`, `_goods_categories_keyboard`, `_goods_mobile_brands_keyboard`, `_xiaomi_keyboard`, `_toggle_catalog_keyword`.
+Проверки: `tests/test_goods_tree.py`, `tests/test_vip_limits.py`, `tests/test_xiaomi_catalog.py`, `tests/test_kufar_catalog.py`.
 
 ### Парсер и география Kufar
 
@@ -61,6 +62,7 @@
 
 Файлы: `avito_fetch.py`, `avito_live.py`, `avito_catalog.py`, `avito_geo.py`, `filters_avito.py`, `marketplace/avito.py`, `geo/avito_geo.json`, `docs/AVITO_DATA_CHANNEL.md`.
 Символы: `fetch_live_ads_for_key`, `fetch_feed_ads_for_key`, `fetch_search_ads_for_key`, `fetch_for_key`, `normalize_feed_ad`.
+Проверки: `tests/test_avito_environment_safety.py`.
 
 ### Маршрутизация маркетплейсов и нормализация объявлений
 
@@ -70,8 +72,8 @@
 ### Фильтры и сопоставление объявлений
 
 Файлы: `filters.py`, `filters_avito.py`, `user_matching.py`, `product_catalog.py`.
-Символы: `matches_filters`, `ideal_passes`, `match_ads_for_user`, `avito_thin_junk_reason`.
-Проверки: `tests/test_filters.py`, `tests/test_ideal_filters.py`, `tests/test_avito_track.py`.
+Символы: `matches_filters`, `ideal_passes`, `match_ads_for_user`, `_condition_filter_matches`, `update_condition_filter`.
+Проверки: `tests/test_filters.py`, `tests/test_ideal_filters.py`, `tests/test_user_condition_filter.py`, `tests/test_avito_track.py`.
 
 ### Планировщик, кэш, рассылка и отправка объявлений
 
@@ -93,7 +95,8 @@
 ### Форматирование карточек, цен и валют
 
 Файлы: `formatter.py`, `currency_display.py`, `config.py`, `bot_ui.py`.
-Символы: `format_ad`, `format_price_for_user`, `format_vip_plan_price`.
+Символы: `format_ad`, `format_price_for_user`, `format_vip_plan_price`, `format_triple_price`.
+Проверки: `tests/test_formatter_ad.py`, `tests/test_currency_display.py`.
 
 ### География и выбор города
 
@@ -103,13 +106,43 @@
 ### Конфигурация, зависимости и деплой BotHost
 
 Файлы: `config.py`, `.env.example`, `requirements.txt`, `README.md`, `main.py`.
-Символы: `DB_PATH`, `TOKEN`, `AVITO_PROVIDER_CONFIGURED`.
+Символы: `DB_PATH`, `TOKEN`, `AVITO_PROVIDER_CONFIGURED`, `APP_ENV`.
 
 ### Тесты и проверка качества
 
 Файлы: `tests/`, `requirements.txt`, `tests/test_project_router.py`.
 Символы: `TestCase`, `IsolatedAsyncioTestCase`.
 Проверки: `tests/test_project_router.py`.
+
+### Первый запуск и пошаговая настройка
+
+Файлы: `handlers/start.py`, `handlers/nav.py`, `handlers/goods.py`, `handlers/goods_ui.py`, `bot_ui.py`, `assets/onboarding-placeholder.png`, `db.py`.
+Символы: `present_home`, `on_onboarding_begin`, `_continue_onboarding_callback`, `on_country`, `on_keywords_done`.
+Проверки: `tests/test_goods_handlers.py`.
+
+### Избранное и уведомления об изменении цены
+
+Файлы: `db.py`, `poller.py`, `handlers/nav.py`, `formatter.py`.
+Символы: `save_ad_snapshot`, `add_favorite`, `remove_favorite`, `get_favorites`, `favorite_links`, `update_favorite_price`, `_favorite_keyboard`, `_favorites_screen`, `on_favorite_callback`, `_process_user`.
+Проверки: `tests/test_favorites.py`, `tests/test_poller.py`.
+
+### Аналитика и рыночные цены
+
+Файлы: `db.py`, `poller.py`, `handlers/nav.py`, `filters.py`, `currency_display.py`.
+Символы: `market_price_stats`, `save_market_prices`, `avg_market_price`, `ad_device_key`.
+Проверки: `tests/test_favorites.py`, `tests/test_price_retention.py`, `tests/test_currency_display.py`.
+
+### Региональные рынки, источники данных и валюты
+
+Файлы: `marketplace/types.py`, `marketplace/registry.py`, `marketplace/avito.py`, `avito_fetch.py`, `currency_display.py`, `config.py`, `bot_ui.py`, `handlers/nav.py`, `docs/REGIONAL_MARKETS.md`, `docs/AVITO_DATA_CHANNEL.md`.
+Символы: `AVITO_PROVIDER_CONFIGURED`, `format_triple_price`, `format_price_for_country`, `user_primary_source`, `get_adapter`.
+Проверки: `tests/test_marketplace.py`, `tests/test_currency_display.py`, `tests/test_avito_track.py`, `tests/test_avito_environment_safety.py`, `tests/test_formatter_ad.py`.
+
+### Расширенные фильтры смартфонов
+
+Файлы: `db.py`, `bot_ui.py`, `handlers/nav.py`, `user_matching.py`, `config.py`.
+Символы: `update_condition_filter`, `_condition_filter_matches`, `price_presets_keyboard`, `memory_keyboard`.
+Проверки: `tests/test_user_condition_filter.py`, `tests/test_filters.py`.
 
 ## Каталог модулей
 
@@ -121,7 +154,7 @@
 | `avito_live.py` | Экспериментальный fetch через внутренний web-endpoint Avito; не публичный API. | `_absolute_url, _extract_price, _extract_photos, parse_live_item, _parse_live_payload, _fetch_live_http, fetch_live_ads_for_key` |
 | `bot_ui.py` | Тексты и клавиатуры бота — отдельно от обработчиков. | `help_text, _kw_count, _memory_display, _vip_status_lines, referral_link_for_user, back_row, back_keyboard, help_keyboard` |
 | `config.py` | см. функциональные маршруты выше | `format_local_datetime, get_vip_plan, format_memory_volume, format_price, _nearest_preset, map_max_price_on_country_switch, format_price_for_country, format_price_for_user` |
-| `currency_display.py` | Тройное отображение цен по стране: BY — Br · $ · ₽, RU — ₽ · Br · $. | `_fmt_int, _fmt_byn, _fmt_usd, _fmt_rub, _ceil_money, _triple_from_byn, _triple_from_rub, _triple_from_usd` |
+| `currency_display.py` | Тройное отображение цен по стране: BY — Br · $ · ₽, RU — ₽ · Br · $. | `_fmt_int, _fmt_byn, _fmt_usd, _fmt_rub, _fmt_kzt, _fmt_uah, _ceil_money, _triple_from_byn` |
 | `db.py` | см. функциональные маршруты выше | `_norm_username, _norm_promo_code, _norm_memory_volumes, _memory_csv, _keywords_csv, _trim_keywords_for_regular, _regular_search_limits_sql, _parse_memory_csv` |
 | `filters.py` | Правила отбора объявлений под подписку пользователя. | `normalize, normalize_for_exchange_match, ad_full_text, ad_headline, ad_matching_text, _contains_stem, is_whole_phone_listing, _contains_phrase` |
 | `filters_avito.py` | Анти-мусор для объявлений Avito (RU). | `avito_thin_junk_reason` |
@@ -130,12 +163,12 @@
 | `handlers/__init__.py` | Сборка всех Telegram-роутеров. | `—` |
 | `handlers/admin.py` | Админ-панель: статистика, пользователи, VIP, промокоды. | `admin_home_text, admin_main_keyboard, _admin_stats_text, _admin_stats_keyboard, _admin_users_page_text, _admin_users_keyboard, _admin_user_keyboard, _admin_delete_confirm_keyboard` |
 | `handlers/goods.py` | Callback-кнопки выбора моделей (goods, bulk, gt, st). | `show_category_screen, _toggle_catalog_keyword, _on_line_toggle_callback, on_bulk_select_callback, on_goods_callback, on_samsung_series_callback, on_line_toggle_callback, on_laptop_line_toggle` |
-| `handlers/goods_ui.py` | Клавиатуры и тексты раздела «Товары» (без Telegram-роутера). | `_max_keyword_slots, _flatten_groups, _apple_models, _samsung_models, _samsung_series_models, _samsung_series_for_line, _samsung_line_back_button, _select_models` |
+| `handlers/goods_ui.py` | Клавиатуры и тексты раздела «Товары» (без Telegram-роутера). | `_max_keyword_slots, _flatten_groups, _apple_models, _samsung_models, _xiaomi_models, _samsung_series_models, _samsung_series_for_line, _samsung_line_back_button` |
 | `handlers/helpers.py` | Общие хелперы Telegram-хендлеров. | `is_vip_user, is_admin, actor_user_id, _norm_tg_username, sync_username_from_message, sync_username_from_callback, load_user_from_message, enrich_username_from_get_chat` |
 | `handlers/nav.py` | Меню: главная, цена, память, VIP, пауза, промокод. | `on_vip_buy, on_vip_check, _price_presets_for_user, price_presets_keyboard, on_memory_toggle, on_city_region, on_city_pick, on_city_select` |
-| `handlers/start.py` | Старт, рефералка. | `extract_referral_code, present_home, on_start, on_any_text` |
+| `handlers/start.py` | Старт, рефералка. | `extract_referral_code, present_home, on_onboarding_begin, on_start, on_any_text` |
 | `handlers/states.py` | см. функциональные маршруты выше | `PromoCodeState, CustomPriceState, CityInputState, AdminPromoState, AdminUserSearchState, AdminVipGrantState` |
-| `kufar_catalog.py` | Каталог фасетов Kufar search-api: модели (phm), память (ppm), города (rgn).  Параметры сняты с GET search-api/v2/search/rendered-paginated (не HTML). Мультивыбор: phm=v.or:6085,6087 и ppm=v.or:20,25. query= не используем: это полнотекст, а не фильтр модели. | `_norm_token, or_facet, normalize_city, city_label, user_city_label, user_rgn, user_ar, city_rgn` |
+| `kufar_catalog.py` | Каталог фасетов Kufar search-api: модели (phm), память (ppm), города (rgn).  Параметры сняты с GET search-api/v2/search/rendered-paginated. Мультивыбор известных моделей: phm=v.or:6085,6087 и ppm=v.or:20,25. Для новых моделей без phm используется осторожный query fallback; совпадения всё равно перепроверяются строгим фильтром модели на стороне бота. | `_norm_token, or_facet, normalize_city, city_label, user_city_label, user_rgn, user_ar, city_rgn` |
 | `kufar_fetch.py` | Загрузка и нормализация объявлений с API Kufar. | `_retry_delay, _plain_description, _cache_description, _param, _param_label, _build_location, _build_summary, _price_from_cents` |
 | `kufar_geo.py` | Kufar BY settlements: static map + text search for city picker. | `GeoPlace, _norm, resolve_geo_path, _load_places, _shortcut_place, search_places` |
 | `logging_setup.py` | Единая настройка логов для процесса бота. | `configure_logging, log_exception` |
@@ -152,13 +185,15 @@
 | `payments/rollypay.py` | Async RollyPay API client + webhook HMAC verification. | `RollyPayError, format_amount_rub, verify_webhook_signature, _request, create_payment, get_payment, get_rub_usdt_rate` |
 | `payments/webhook_server.py` | HTTP webhook server for RollyPay (alongside Telegram polling). | `_is_paid_event, _extract_ids, handle_health, handle_rollypay_webhook, create_webhook_app, start_webhook_server, vip_payment_poll_loop` |
 | `poller.py` | Фоновая рассылка: парсинг Kufar и отправка подходящих объявлений подписчикам. | `_evict_stale_fetch_cache, _first_run_digest_msg, _description_candidates, _ingest_market_prices_from_ads, _is_vip_user, _poll_source, _user_interval, _user_last_run` |
-| `product_catalog.py` | Категории товаров бота: одна активная на пользователя.  Смартфоны — Apple и Samsung (как раньше). Ноутбуки / планшеты / часы — только Apple, примерно с 2020. | `normalize_category, category_label, is_phones_category, _token_label, model_label` |
+| `product_catalog.py` | Категории товаров бота: одна активная на пользователя.  Смартфоны — Apple, Samsung и актуальные флагманы Xiaomi. Ноутбуки / планшеты / часы — только Apple, примерно с 2020. | `normalize_category, category_label, is_phones_category, _token_label, model_label` |
 | `scripts/build_kufar_geo.py` | One-off: build data/kufar_geo.json from Kufar import documentation. | `fetch_doc, parse_places, main` |
 | `scripts/project_router.py` | Find relevant Kufi Bot files using the generated feature and module maps. | `tokens, score, main` |
 | `scripts/update_project_map.py` | Build a searchable code/navigation map for the Kufi Bot repository. | `module_name, discover_python_files, local_import_name, collect_file, load_features, validate_feature_routes, generate_module_index, generate_project_map` |
-| `tests/test_avito_track.py` | Avito adapter, mock/feed fetch, and poll eligibility. | `AvitoAdapterTests, AvitoMockFetchTests, AvitoFeedFetchTests, AvitoCatalogTests, AvitoLiveFetchTests, AvitoSearchFetchTests, AvitoRegistryTests` |
+| `tests/test_avito_environment_safety.py` | Проверяет, что mock Avito и локальный JSON-файл не активируются в production. | `AvitoEnvironmentSafetyTests` |
+| `tests/test_avito_track.py` | Avito adapter, mock/feed fetch, and poll eligibility. | `AvitoAdapterTests, AvitoMockFetchTests, AvitoFeedFetchTests, AvitoCatalogTests, AvitoLiveFetchTests, AvitoSearchFetchTests, AvitoRegistryTests, AvitoProviderUrlValidationTests` |
 | `tests/test_currency_display.py` | Тройное отображение цен. | `CurrencyDisplayTests` |
 | `tests/test_db_geo.py` | DB geo columns and update_geo. | `GeoDbTests` |
+| `tests/test_favorites.py` | Избранное, снимки объявлений и отслеживание изменения цены. | `FavoriteTests` |
 | `tests/test_filters.py` | Тесты правил отбора объявлений. | `_ad, ExchangeAdTests, SmartFilterTests, JunkListingTests, MemoryFilterTests, SamsungFilterTests` |
 | `tests/test_formatter_ad.py` | Формат карточки объявления. | `FormatAdTests` |
 | `tests/test_formatter_time.py` | см. функциональные маршруты выше | `FormatterTimeTests` |
@@ -167,6 +202,7 @@
 | `tests/test_goods_tree.py` | Тесты разбиения каталога по линейкам товаров. | `GoodsTreeTests` |
 | `tests/test_ideal_filters.py` | Тесты VIP-потока «Идеальные (бета)». | `_ad, IdealBatteryParserTests, IdealPreTests, IdealStrictTests, IdealBaseFilterTests` |
 | `tests/test_kufar_catalog.py` | Каталожные запросы Kufar: фасеты, ключ fetch, группировка пользователей. | `CatalogParamsTests, FetchKeyTests, CatalogFilterTests, CatalogMatchSafetyTests, NormalizeListingTests` |
+| `tests/test_legacy_migration.py` | Проверка, что новые поля не уничтожают старые аккаунты и платежи. | `LegacyMigrationTests` |
 | `tests/test_marketplace.py` | Marketplace layer: types, registry, Kufar adapter. | `MarketplaceNormalizeTests, MarketplaceRegistryTests` |
 | `tests/test_poller.py` | Интервалы poller: VIP часто, обычные реже, без полной паузы после цикла. | `PollerIntervalTests, PollerFetchCacheTests, DescriptionCandidateTests, AvitoDeliveryTests, DescriptionCacheTests` |
 | `tests/test_price_format.py` | UI price formatting by country. | `PriceFormatTests` |
@@ -174,9 +210,11 @@
 | `tests/test_project_router.py` | Smoke tests for the repository navigation router. | `ProjectRouterTests` |
 | `tests/test_referrals.py` | Тесты реферальной системы (in-memory SQLite). | `_reload_db, ReferralTests` |
 | `tests/test_sprint2.py` | Тесты спринта 2: пагинация Kufar, prune seen_ads, poll timestamps. | `_reload_db, Sprint2Tests` |
+| `tests/test_user_condition_filter.py` | Проверки дополнительных фильтров по состоянию устройства. | `ConditionFilterTests` |
 | `tests/test_vip_limits.py` | Regular keyword/memory limits and VIP demotion trim. | `VipDemotionLimitsTests` |
 | `tests/test_vip_payments.py` | RollyPay webhook signature and VIP payment DB flow. | `RollyPaySignatureTests, VipPlanTests, VipPaymentDbTests` |
-| `user_matching.py` | Сопоставление объявлений Kufar с фильтрами пользователя (ядро рассылки). | `_is_avito_user, _memory_filter_for, _avito_junk_reject, geo_location_matches, _passes_base, _log_reject, _market_cache_key, _market_avg` |
+| `tests/test_xiaomi_catalog.py` | Проверка компактного каталога актуальных флагманов Xiaomi. | `XiaomiCatalogTests, SamsungCatalogTests` |
+| `user_matching.py` | Сопоставление объявлений Kufar с фильтрами пользователя (ядро рассылки). | `_is_avito_user, _memory_filter_for, _avito_junk_reject, geo_location_matches, _condition_filter_matches, _passes_base, _log_reject, _market_cache_key` |
 
 ## Машиночитаемые индексы
 

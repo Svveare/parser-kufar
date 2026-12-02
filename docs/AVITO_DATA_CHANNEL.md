@@ -10,7 +10,7 @@ Optional overrides:
 
 | Env | Role |
 |-----|------|
-| `AVITO_DEV_MOCK=true` | Local smoke with `geo/avito_mock_ads.json` |
+| `APP_ENV=development` + `AVITO_DEV_MOCK=true` | Local smoke with `geo/avito_mock_ads.json`; ignored in production |
 | `AVITO_SEARCH_URL` | External per-key collector (overrides live) |
 | `AVITO_FEED_URL` | Snapshot JSON fallback |
 | `AVITO_LIVE_ENABLED=false` | Disable built-in live |
@@ -64,10 +64,12 @@ Set `AVITO_ENABLED=false` to turn off Avito polling. With `AVITO_ENABLED=true` a
 | **Built-in live** (experimental; off by default) | `AVITO_ENABLED=true` and `AVITO_LIVE_ENABLED=true`, only where permitted |
 | External search API | `AVITO_SEARCH_URL` |
 | Партнёрский JSON feed | `AVITO_FEED_URL` |
-| Локальный тест | `AVITO_DEV_MOCK=true` |
+| Локальный тест | `AVITO_DEV_MOCK=true` (только локально; не включать в production) |
 
 ```env
+APP_ENV=production
 AVITO_ENABLED=true
+AVITO_DEV_MOCK=false
 AVITO_LIVE_ENABLED=false   # внутренний web-endpoint выключен по умолчанию
 # AVITO_SEARCH_URL=...
 # AVITO_FEED_URL=...
@@ -76,15 +78,16 @@ FEED_REFRESH_SECONDS=30
 
 Формат ответа feed — массив `[{...}]` или объект `{"ads": [...]}`. Пример записи: [`geo/avito_feed_sample.json`](geo/avito_feed_sample.json).
 
-Если нужен smoke-тест без сетевых запросов — установите `AVITO_ENABLED=true` + `AVITO_DEV_MOCK=true`.
+Если нужен smoke-тест без сетевых запросов — локально установите `APP_ENV=development`, `AVITO_ENABLED=true` и `AVITO_DEV_MOCK=true`. В production mock отключён кодом.
 
 ## Local dev mock (end-to-end без фида)
 
-Для smoke-теста UI + poller + карточки «Открыть на Avito» без HTTP к avito.ru:
+Для smoke-теста UI + poller + карточки «Открыть на Avito» без HTTP к avito.ru (не работает в production):
 
 ```env
+APP_ENV=development
 AVITO_ENABLED=true
-AVITO_DEV_MOCK=true
+AVITO_DEV_MOCK=true  # local only; never on BotHost production
 ```
 
 Данные: [`geo/avito_mock_ads.json`](geo/avito_mock_ads.json) — фильтрация по `FetchKey` (город, категория, модель, память), как catalog path на Kufar.
@@ -102,7 +105,7 @@ AVITO_DEV_MOCK=true
 
 Per-key запрос, аналог Kufar `catalog_search_params` → search-api.
 
-**Endpoint:** `AVITO_SEARCH_URL` (полный URL handler, например `https://collector.example/avito/search`).
+**Endpoint:** `AVITO_SEARCH_URL` (полный URL handler, например `https://your-authorized-provider.example/avito/search`).
 
 **Method:** `GET`
 
@@ -131,7 +134,7 @@ Collector отвечает **уже отфильтрованным** списк�
 ```env
 AVITO_ENABLED=true
 AVITO_DEV_MOCK=false
-AVITO_SEARCH_URL=https://collector.example/avito/search
+AVITO_SEARCH_URL=https://your-authorized-provider.example/avito/search
 # AVITO_FEED_AUTH=Bearer <token>
 FEED_REFRESH_SECONDS=30
 ```
@@ -158,7 +161,7 @@ FEED_REFRESH_SECONDS=30
 AVITO_ENABLED=true
 AVITO_DEV_MOCK=false
 # AVITO_SEARCH_URL=   # пуст — используется feed
-AVITO_FEED_URL=https://partner.example/avito-feed.json
+AVITO_FEED_URL=https://your-authorized-provider.example/avito-feed.json
 # AVITO_FEED_AUTH=Bearer <token>
 FEED_REFRESH_SECONDS=30
 ```

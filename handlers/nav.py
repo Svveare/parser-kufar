@@ -8,10 +8,12 @@ from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
 
 from avito_catalog import AVITO_QUICK_CITIES
+from currency_display import format_triple_price
 from config import (
     AVITO_ENABLED,
     AVITO_PROVIDER_CONFIGURED,
     DEFAULT_MEMORY_VOLUMES,
+    PRICE_DATA_RETENTION_DAYS,
     ROLLYPAY_ENABLED,
     format_price_for_country,
     format_price_for_user,
@@ -23,10 +25,17 @@ from config import (
 from kufar_catalog import QUICK_RGN_BUTTONS
 from kufar_geo import search_places as kufar_search_places
 from avito_geo import place_to_option, search_places as avito_search_places
-from product_catalog import is_phones_category
+from product_catalog import is_phones_category, model_label
+from filters import ad_device_key
 from db import (
     get_user,
     get_vip_payment_by_order,
+    get_ad_snapshot,
+    add_favorite,
+    remove_favorite,
+    get_favorites,
+    count_favorites,
+    market_price_stats,
     redeem_promo_code,
     set_active,
     set_vip,
@@ -37,6 +46,7 @@ from db import (
     update_max_price,
     update_memory_volumes,
     update_vip_feed_mode,
+    update_condition_filter,
 )
 from marketplace.types import COUNTRY_BY, COUNTRY_RU, FLAG_BY, FLAG_RU, normalize_country
 from bot_ui import (
@@ -68,10 +78,13 @@ from bot_ui import (
     vip_plans_keyboard,
     vip_plans_text,
     vip_text,
+    user_source_label,
 )
 from handlers.goods_ui import (
     _goods_categories_keyboard,
     _goods_categories_text,
+    _goods_mobile_brands_text,
+    _goods_mobile_brands_keyboard,
 )
 from handlers.admin import admin_home_text, admin_main_keyboard
 from poller import load_user_ads_now
@@ -200,6 +213,9 @@ def price_presets_keyboard(user: dict | None) -> InlineKeyboardMarkup:
         rows.append(row)
     if is_vip_user(user):
         rows.append([InlineKeyboardButton(text="🎯 Своя цена", callback_data="nav:price:custom")])
+    condition = str((user or {}).get("condition_filter") or "any")
+    labels = (("any", "Любое"), ("good", "Хорошее+"), ("new", "Только новое"))
+    rows.append([InlineKeyboardButton(text=(f"Состояние: {label}" + (" ✓" if condition == value else "")), callback_data=f"nav:condition:{value}") for value, label in labels])
     rows.append(back_row())
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
@@ -259,15 +275,17 @@ async def on_city_region(cb: CallbackQuery, state: FSMContext) -> None:
     if not label:
         await cb.answer("Неизвестный регион", show_alert=True)
         return
+    fsm_data = await state.get_data()
+    onboarding = bool(fsm_data.get("onboarding"))
     await state.clear()
+    if onboarding:
+        await state.update_data(onboarding=True)
     geo = update_geo(chat_id, rgn, None, label)
     user.update(geo)
-    await flush_screen(
-        cb,
-        city_screen_text(user),
-        reply_markup=city_keyboard(user),
-        notice="📍 Сохранено",
-    )
+    if onboarding:
+        await _continue_onboarding_callback(cb, "<b>Шаг 3 из 4 · Модели</b>\nВыбери несколько моделей. Список компактный: видны только счётчик и выбранные первые позиции.", _goods_mobile_brands_keyboard(user), _goods_mobile_brands_text(user))
+    else:
+        await flush_screen(cb, city_screen_text(user), reply_markup=city_keyboard(user), notice="📍 Сохранено")
 
 
 @router.callback_query(lambda c: (c.data or "").startswith("city:pick:"))
@@ -297,16 +315,19 @@ async def on_city_pick(cb: CallbackQuery, state: FSMContext) -> None:
         str(opt.get("label") or ""),
     )
     user.update(geo)
+    fsm_data = await state.get_data()
+    onboarding = bool(fsm_data.get("onboarding"))
     await state.clear()
-    await flush_screen(
-        cb,
-        home_text(user, is_new=False),
-        reply_markup=home_keyboard(
-            is_admin=is_admin(cb.from_user.id if cb.from_user else 0),
-            user=user,
-        ),
-        notice=f"📍 {geo['city_label']}",
-    )
+    if onboarding:
+        await state.update_data(onboarding=True)
+        await _continue_onboarding_callback(cb, "<b>Шаг 3 из 4 · Модели</b>\nВыбери несколько моделей.", _goods_mobile_brands_keyboard(user), _goods_mobile_brands_text(user))
+    else:
+        await flush_screen(
+            cb,
+            home_text(user, is_new=False),
+            reply_markup=home_keyboard(is_admin=is_admin(cb.from_user.id if cb.from_user else 0), user=user),
+            notice=f"📍 {geo['city_label']}",
+        )
 
 
 @router.callback_query(lambda c: (c.data or "").startswith("city:t:"))
@@ -334,6 +355,27 @@ async def on_city_select(cb: CallbackQuery) -> None:
     )
 
 
+async def _continue_onboarding_callback(
+    cb: CallbackQuery,
+    text: str,
+    markup: InlineKeyboardMarkup,
+    fallback_text: str | None = None,
+) -> None:
+    """Переходит со стартовой фотокарточки на обычные экраны настройки."""
+    message = cb.message
+    if message is None:
+        return
+    body = text + (f"\n\n{fallback_text}" if fallback_text else "")
+    try:
+        await message.edit_text(body, reply_markup=markup, parse_mode=ParseMode.HTML)
+    except Exception:
+        try:
+            await message.delete()
+        except Exception:
+            pass
+        await message.answer(body, reply_markup=markup, parse_mode=ParseMode.HTML)
+
+
 @router.callback_query(lambda c: (c.data or "").startswith("country:"))
 async def on_country(cb: CallbackQuery, state: FSMContext) -> None:
     if cb.message is None:
@@ -345,27 +387,43 @@ async def on_country(cb: CallbackQuery, state: FSMContext) -> None:
     chat_id = cb.message.chat.id
     data = cb.data or ""
 
+    if data in ("country:coming:kz", "country:coming:ua"):
+        country_name = "Казахстан" if data.endswith(":kz") else "Украина"
+        await cb.answer(f"{country_name}: подключение источника ещё не готово", show_alert=True)
+        return
+
     if data == "country:by":
+        fsm_data = await state.get_data()
+        onboarding = bool(fsm_data.get("onboarding"))
         await state.clear()
+        if onboarding:
+            await state.update_data(onboarding=True)
         geo = update_country(chat_id, COUNTRY_BY)
         user["country"] = geo["country"]
         user["primary_source"] = geo["primary_source"]
         if geo.get("max_price") is not None:
             user["max_price"] = geo["max_price"]
         uid = cb.from_user.id if cb.from_user else 0
-        await flush_screen(
-            cb,
-            home_text(user, is_new=False),
-            reply_markup=home_keyboard(is_admin=is_admin(uid), user=user),
-            notice=f"{FLAG_BY} Беларусь · Kufar",
-        )
+        if onboarding:
+            await _continue_onboarding_callback(cb, "<b>Шаг 2 из 4 · Город</b>\nВыбери область или введи город.", city_keyboard(user))
+        else:
+            await flush_screen(
+                cb,
+                home_text(user, is_new=False),
+                reply_markup=home_keyboard(is_admin=is_admin(uid), user=user),
+                notice=f"{FLAG_BY} Беларусь · Kufar",
+            )
         return
 
     if data == "country:ru":
-        if not AVITO_ENABLED:
-            await cb.answer("Avito пока отключён", show_alert=True)
+        if not AVITO_ENABLED or not AVITO_PROVIDER_CONFIGURED:
+            await cb.answer("Россия пока недоступна: сначала подключите разрешённый источник объявлений Avito.", show_alert=True)
             return
+        fsm_data = await state.get_data()
+        onboarding = bool(fsm_data.get("onboarding"))
         await state.clear()
+        if onboarding:
+            await state.update_data(onboarding=True)
         geo = update_country(chat_id, COUNTRY_RU)
         user["country"] = geo["country"]
         user["primary_source"] = geo["primary_source"]
@@ -404,6 +462,8 @@ async def on_avito_city(cb: CallbackQuery, state: FSMContext) -> None:
         return
     chat_id = cb.message.chat.id
     data = cb.data or ""
+    fsm_data = await state.get_data()
+    onboarding = bool(fsm_data.get("onboarding"))
 
     if data == "avito:city:typed":
         await state.set_state(CityInputState.waiting_text)
@@ -424,12 +484,15 @@ async def on_avito_city(cb: CallbackQuery, state: FSMContext) -> None:
         geo = update_avito_geo(chat_id, region_id, city_id, label)
         user.update(geo)
         await state.clear()
-        await flush_screen(
-            cb,
-            home_text(user, is_new=False),
-            reply_markup=home_keyboard(is_admin=is_admin(actor_user_id(cb)), user=user),
-            notice=f"📍 {label}",
-        )
+        if onboarding:
+            await _continue_onboarding_callback(cb, "<b>Шаг 3 из 4 · Модели</b>\nВыбери модели для поиска.", _goods_mobile_brands_keyboard(user), _goods_mobile_brands_text(user))
+        else:
+            await flush_screen(
+                cb,
+                home_text(user, is_new=False),
+                reply_markup=home_keyboard(is_admin=is_admin(actor_user_id(cb)), user=user),
+                notice=f"📍 {label}",
+            )
         return
 
     if data.startswith("avito:pick:"):
@@ -451,19 +514,191 @@ async def on_avito_city(cb: CallbackQuery, state: FSMContext) -> None:
             str(opt.get("label") or ""),
         )
         user.update(geo)
+        onboarding = bool(fsm_data.get("onboarding"))
         await state.clear()
-        await flush_screen(
-            cb,
-            home_text(user, is_new=False),
-            reply_markup=home_keyboard(
-                is_admin=is_admin(cb.from_user.id if cb.from_user else 0),
-                user=user,
-            ),
-            notice=f"📍 {geo['avito_city_label']}",
-        )
+        if onboarding:
+            await state.update_data(onboarding=True)
+            await _continue_onboarding_callback(cb, "<b>Шаг 3 из 4 · Модели</b>\nВыбери модели для поиска.", _goods_mobile_brands_keyboard(user), _goods_mobile_brands_text(user))
+        else:
+            await flush_screen(
+                cb,
+                home_text(user, is_new=False),
+                reply_markup=home_keyboard(is_admin=is_admin(cb.from_user.id if cb.from_user else 0), user=user),
+                notice=f"📍 {geo['avito_city_label']}",
+            )
         return
 
     await cb.answer()
+
+
+ANALYTICS_PAGE_SIZE = 4
+
+
+def _analytics_screen(user: dict, page: int = 0) -> tuple[str, InlineKeyboardMarkup]:
+    """Компактная постраничная аналитика: медиана, диапазон и понятность выборки."""
+    keywords = list(user.get("keywords") or [])
+    source = user.get("primary_source") or "kufar"
+    if not keywords:
+        return (
+            "📊 <b>Аналитика цен</b>\n\nСначала выберите модели в разделе «Мои модели».",
+            back_keyboard(),
+        )
+
+    total_pages = max(1, (len(keywords) + ANALYTICS_PAGE_SIZE - 1) // ANALYTICS_PAGE_SIZE)
+    page = max(0, min(int(page), total_pages - 1))
+    start = page * ANALYTICS_PAGE_SIZE
+    current = keywords[start : start + ANALYTICS_PAGE_SIZE]
+    country = str(user.get("country") or "by").strip().lower()
+    max_price = int(user.get("max_price") or 0)
+
+    lines = [
+        "📊 <b>Аналитика цен</b>",
+        f"{user_source_label(user)} · последние {PRICE_DATA_RETENTION_DAYS} дней",
+        "Цены рассчитаны по объявлениям, которые Kufi обработал в выбранном источнике.",
+        f"Модели {start + 1}–{start + len(current)} из {len(keywords)}",
+        "━━━━━━━━━━━━━━━━━━",
+        "",
+    ]
+
+    for keyword in current:
+        device = ad_device_key({"title": keyword})
+        if not device:
+            continue
+        stats = market_price_stats(device, source=source)
+        lines.append(f"📱 <b>{model_label(keyword)}</b>")
+        count = int(stats.get("count") or 0)
+        if count < 3:
+            lines.append(
+                f"⏳ Недостаточно данных: {count} объявл.\n"
+                "Для оценки нужно минимум 3 разных объявления."
+            )
+            lines.extend(["", "──────────────────", ""])
+            continue
+
+        minimum = int(stats["min"])
+        median = int(stats["median"])
+        maximum = int(stats["max"])
+        average = int(stats["avg"])
+        fmt = lambda value: format_triple_price(value, country=country)
+        span = max(0, maximum - minimum)
+        marker = 4 if span == 0 else max(0, min(8, round((median - minimum) / span * 8)))
+        bar = "━" * marker + "●" + "━" * (8 - marker)
+        confidence = (
+            "хорошая выборка" if count >= 15
+            else "уверенная оценка" if count >= 7
+            else "предварительная оценка"
+        )
+        lines.extend([
+            f"<b>Типичная цена</b>\n💰 <b>{fmt(median)}</b>",
+            f"<code>{bar}</code>",
+            f"От {fmt(minimum)} до {fmt(maximum)}",
+            f"Средняя: {fmt(average)}",
+            f"📦 {count} объявл. · {confidence}",
+        ])
+        if max_price > 0:
+            delta = round((max_price - median) / median * 100) if median else 0
+            if delta < 0:
+                lines.append(f"🎯 Твой лимит на {abs(delta)}% ниже типичной цены")
+            else:
+                lines.append(f"✅ Твой лимит выше медианы на {delta}%")
+        lines.extend(["", "──────────────────", ""])
+
+    if page + 1 < total_pages:
+        lines.append("Листай дальше, чтобы посмотреть остальные выбранные модели.")
+    keyboard: list[list[InlineKeyboardButton]] = []
+    page_row: list[InlineKeyboardButton] = []
+    if page > 0:
+        page_row.append(InlineKeyboardButton(text="⬅️", callback_data=f"nav:analytics:page:{page - 1}"))
+    if total_pages > 1:
+        page_row.append(InlineKeyboardButton(text=f"{page + 1}/{total_pages}", callback_data="nav:analytics:page:0"))
+    if page + 1 < total_pages:
+        page_row.append(InlineKeyboardButton(text="➡️", callback_data=f"nav:analytics:page:{page + 1}"))
+    if page_row:
+        keyboard.append(page_row)
+    keyboard.append([InlineKeyboardButton(text="⬅️ Назад", callback_data="nav:home")])
+    return "\n".join(lines).strip(), InlineKeyboardMarkup(inline_keyboard=keyboard)
+
+
+def _favorites_screen(chat_id: int, page: int = 0) -> tuple[str, InlineKeyboardMarkup]:
+    page_size = 8
+    total = count_favorites(chat_id)
+    rows = get_favorites(chat_id, limit=page_size, offset=max(0, page) * page_size)
+    if not rows:
+        return (
+            "⭐ <b>Избранное</b>\n\nЗдесь будут объявления, которые ты сохранишь кнопкой «В избранное» под карточкой.",
+            InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="⬅️ Назад", callback_data="nav:home")]]),
+        )
+    lines = ["⭐ <b>Избранное</b>", f"Сохранено объявлений: <b>{total}</b>", ""]
+    keyboard: list[list[InlineKeyboardButton]] = []
+    for item in rows:
+        payload = item.get("payload") or {}
+        title = str(item.get("title") or payload.get("title") or "Объявление")[:52]
+        price = item.get("price")
+        price_text = format_price_for_country(price, payload.get("country"), primary_source=item.get("source")) if price else "цена не указана"
+        lines.append(f"• <b>{title}</b> — {price_text}")
+        link = str(item.get("link") or "")
+        if link.startswith(("https://", "http://")):
+            keyboard.append([InlineKeyboardButton(text=f"Открыть · {title[:34]}", url=link), InlineKeyboardButton(text="Убрать", callback_data=f"fav:r:{item['favorite_id']}")])
+    nav_row: list[InlineKeyboardButton] = []
+    if page > 0:
+        nav_row.append(InlineKeyboardButton(text="⬅️", callback_data=f"fav:page:{page-1}"))
+    if (page + 1) * page_size < total:
+        nav_row.append(InlineKeyboardButton(text="➡️", callback_data=f"fav:page:{page+1}"))
+    if nav_row:
+        keyboard.append(nav_row)
+    keyboard.append([InlineKeyboardButton(text="⬅️ Назад", callback_data="nav:home")])
+    return "\n".join(lines), InlineKeyboardMarkup(inline_keyboard=keyboard)
+
+
+@router.callback_query(lambda c: (c.data or "").startswith("fav:"))
+async def on_favorite_callback(cb: CallbackQuery) -> None:
+    if cb.message is None:
+        await cb.answer()
+        return
+    user = await require_user_cb(cb)
+    if user is None:
+        return
+    chat_id = cb.message.chat.id
+    parts = (cb.data or "").split(":", 2)
+    if len(parts) != 3:
+        await cb.answer("Неизвестное действие", show_alert=True)
+        return
+    action, item_id = parts[1], parts[2]
+    try:
+        if action == "a":
+            ad = get_ad_snapshot(chat_id, item_id)
+            if not ad:
+                await cb.answer("Карточка устарела. Повторите поиск.", show_alert=True)
+                return
+            created = add_favorite(chat_id, ad)
+            await cb.answer("Добавлено в избранное ⭐" if created else "Уже в избранном")
+            try:
+                await cb.message.edit_reply_markup(reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="⭐ В избранном · убрать", callback_data=f"fav:r:{item_id}")]]))
+            except Exception:
+                pass
+            return
+        if action == "r":
+            removed = remove_favorite(chat_id, item_id)
+            await cb.answer("Удалено из избранного" if removed else "Уже удалено")
+            try:
+                if "Избранное" in (cb.message.text or cb.message.caption or ""):
+                    text, markup = _favorites_screen(chat_id, 0)
+                    await cb.message.edit_text(text, reply_markup=markup, parse_mode=ParseMode.HTML)
+                else:
+                    await cb.message.edit_reply_markup(reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="☆ В избранное", callback_data=f"fav:a:{item_id}")]]))
+            except Exception:
+                pass
+            return
+        if action == "page" and item_id.isdigit():
+            text, markup = _favorites_screen(chat_id, int(item_id))
+            await safe_edit_message(cb, text, reply_markup=markup)
+            await cb.answer()
+            return
+    except Exception:
+        log_exception(log, "favorite callback failed chat_id=%s", chat_id)
+        await cb.answer("Не удалось обновить избранное", show_alert=True)
+        return
+    await cb.answer("Неизвестное действие", show_alert=True)
 
 
 @router.callback_query(lambda c: (c.data or "").startswith("nav:"))
@@ -504,6 +739,9 @@ async def on_nav_callback(cb: CallbackQuery, state: FSMContext) -> None:
             return
 
         if data == "nav:load_ads":
+            if not is_vip_user(user):
+                await cb.answer("Полная загрузка всех объявлений доступна только VIP ⭐", show_alert=True)
+                return
             if not (user.get("keywords") or []):
                 await cb.answer(
                     "Сначала выберите хотя бы одну модель в разделе «Товары».",
@@ -535,13 +773,13 @@ async def on_nav_callback(cb: CallbackQuery, state: FSMContext) -> None:
                 sent_count = await load_user_ads_now(cb.bot, user)
                 if sent_count:
                     result_text = (
-                        "✅ Проверка завершена. Отправлено новых объявлений: "
+                        "✅ Проверка завершена. Отправлено объявлений: "
                         f"<b>{sent_count}</b>."
                     )
                 else:
                     result_text = (
-                        "✅ Проверка завершена. Новых подходящих объявлений сейчас нет. "
-                        "Автоматический поиск продолжит работать по расписанию."
+                        "✅ Полная проверка завершена. По текущим фильтрам активных подходящих объявлений не найдено. "
+                        "Автоматические уведомления продолжают работать отдельно."
                     )
                 await status_message.edit_text(result_text, parse_mode=ParseMode.HTML)
             except ValueError as exc:
@@ -622,6 +860,23 @@ async def on_nav_callback(cb: CallbackQuery, state: FSMContext) -> None:
             )
             return
 
+        if data == "nav:favorites":
+            text, markup = _favorites_screen(chat_id, 0)
+            await flush_screen(cb, text, reply_markup=markup)
+            return
+
+        if data == "nav:analytics" or data.startswith("nav:analytics:page:"):
+            page = 0
+            if data.startswith("nav:analytics:page:"):
+                raw_page = data.rsplit(":", 1)[-1]
+                if not raw_page.isdigit():
+                    await cb.answer("Страница недоступна", show_alert=True)
+                    return
+                page = int(raw_page)
+            text, markup = _analytics_screen(user, page)
+            await flush_screen(cb, text, reply_markup=markup)
+            return
+
         if data == "nav:goods":
             await flush_screen(
                 cb,
@@ -637,6 +892,15 @@ async def on_nav_callback(cb: CallbackQuery, state: FSMContext) -> None:
                 price_screen_text(user),
                 reply_markup=price_presets_keyboard(user),
             )
+            return
+
+        if data.startswith("nav:condition:"):
+            value = data.rsplit(":", 1)[-1]
+            if value not in ("any", "good", "new"):
+                await cb.answer("Неизвестный фильтр", show_alert=True)
+                return
+            user["condition_filter"] = update_condition_filter(chat_id, value)
+            await flush_screen(cb, price_screen_text(user), reply_markup=price_presets_keyboard(user), notice="Фильтр состояния сохранён")
             return
 
         if data == "nav:memory":
@@ -711,12 +975,24 @@ async def on_nav_callback(cb: CallbackQuery, state: FSMContext) -> None:
             price = int(parts[2])
             if 1 <= price <= 10_000_000:
                 user["max_price"] = update_max_price(chat_id, price)
-            await flush_screen(
-                cb,
-                price_screen_text(user),
-                reply_markup=price_presets_keyboard(user),
-                notice="💰 Лимит сохранён",
-            )
+            fsm_data = await state.get_data()
+            if fsm_data.get("onboarding"):
+                await state.clear()
+                set_active(chat_id, True)
+                user["active"] = True
+                await flush_screen(
+                    cb,
+                    "✅ <b>Поиск настроен</b>\n\nKufi начнёт автоматически отслеживать новые объявления. Избранное и историю цены можно открыть с главного экрана.",
+                    reply_markup=home_keyboard(is_admin=user_is_admin, user=user),
+                    notice="Настройка завершена · уведомления включены",
+                )
+            else:
+                await flush_screen(
+                    cb,
+                    price_screen_text(user),
+                    reply_markup=price_presets_keyboard(user),
+                    notice="💰 Лимит сохранён",
+                )
             return
 
         if data == "nav:promo":
@@ -844,7 +1120,16 @@ async def on_city_text(msg: Message, state: FSMContext) -> None:
                     place.label,
                 )
                 user.update(geo)
+                onboarding = bool(fsm_data.get("onboarding"))
                 await state.clear()
+                if onboarding:
+                    await state.update_data(onboarding=True)
+                    from handlers.goods_ui import _goods_mobile_brands_text, _goods_mobile_brands_keyboard
+                    await msg.answer(
+                        "<b>Шаг 3 из 4 · Модели</b>\nВыбери модели, которые Kufi будет искать.",
+                        reply_markup=_goods_mobile_brands_keyboard(user), parse_mode=ParseMode.HTML,
+                    )
+                    return
                 uid = actor_user_id(msg)
                 await msg.answer(
                     f"📍 Город: <b>{place.label}</b>\n\n{home_text(user, is_new=False)}",
@@ -874,7 +1159,16 @@ async def on_city_text(msg: Message, state: FSMContext) -> None:
             place = matches[0]
             geo = update_geo(chat_id, place.rgn, place.ar, place.label)
             user.update(geo)
+            onboarding = bool(fsm_data.get("onboarding"))
             await state.clear()
+            if onboarding:
+                await state.update_data(onboarding=True)
+                from handlers.goods_ui import _goods_mobile_brands_text, _goods_mobile_brands_keyboard
+                await msg.answer(
+                    "<b>Шаг 3 из 4 · Модели</b>\nВыбери модели, которые Kufi будет искать.",
+                    reply_markup=_goods_mobile_brands_keyboard(user), parse_mode=ParseMode.HTML,
+                )
+                return
             uid = actor_user_id(msg)
             await msg.answer(
                 f"📍 Город: <b>{place.label}</b>\n\n{home_text(user, is_new=False)}",

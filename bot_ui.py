@@ -47,22 +47,26 @@ SUPPORT_URL = "https://t.me/kufiBY"
 
 HELP_TEXT_BY = (
     "💡 <b>Помощь</b>\n\n"
-    "Kufi ищет технику на <b>Kufar.by</b> и присылает совпадения. "
+    "Kufi отслеживает новые предложения на <b>Kufar.by</b> и помогает находить выгодные варианты. "
     "Цены — в <b>Br</b>.\n\n"
     "1. 📱 <b>Товары</b> — модель\n"
     "2. 💰 <b>Цена</b> и 📍 <b>Город</b>\n"
     "3. 🔔 <b>Включить</b> уведомления\n\n"
+    "⭐ Сохраняй объявления в избранное — Kufi сообщит, если их цена изменится.\n"
+    "Полная ручная загрузка и фотографии — в VIP.\n\n"
     "Новости и документы — кнопки ниже."
 )
 
 HELP_TEXT_RU = (
     "💡 <b>Помощь</b>\n\n"
-    "Kufi ищет технику на <b>Avito</b> и присылает совпадения. "
+    "Kufi отслеживает новые предложения на <b>Avito</b> и помогает находить выгодные варианты. "
     "Цены — в <b>₽</b>.\n\n"
     "1. 📍 <b>Город</b>\n"
     "2. 📱 <b>Товары</b> — модель\n"
     "3. 💰 <b>Цена</b>\n"
     "4. 🔔 <b>Включить</b> уведомления\n\n"
+    "⭐ Сохраняй объявления в избранное — Kufi сообщит, если их цена изменится.\n"
+    "Полная ручная загрузка и фотографии — в VIP.\n\n"
     "Новости и документы — кнопки ниже."
 )
 
@@ -224,8 +228,15 @@ def home_keyboard(*, is_admin: bool, user: dict | None = None) -> InlineKeyboard
         rows.append(
             [InlineKeyboardButton(text="🔔 Включить", callback_data="nav:resume")]
         )
+    if user and user.get("role") == "vip":
+        rows.append(
+            [InlineKeyboardButton(text="⬇️ Загрузить все объявления · VIP", callback_data="nav:load_ads")]
+        )
     rows.append(
-        [InlineKeyboardButton(text="⬇️ Загрузить объявления", callback_data="nav:load_ads")]
+        [
+            InlineKeyboardButton(text="⭐ Избранное", callback_data="nav:favorites"),
+            InlineKeyboardButton(text="📊 Аналитика", callback_data="nav:analytics"),
+        ]
     )
     rows.append(
         [
@@ -234,8 +245,8 @@ def home_keyboard(*, is_admin: bool, user: dict | None = None) -> InlineKeyboard
         ]
     )
     goods_row = [
-        InlineKeyboardButton(text="📱 Товары", callback_data="nav:goods"),
-        InlineKeyboardButton(text="💰 Цена", callback_data="nav:price"),
+        InlineKeyboardButton(text="📱 Мои модели", callback_data="nav:goods"),
+        InlineKeyboardButton(text="💰 Цена и фильтры", callback_data="nav:price"),
     ]
     if is_phones_category((user or {}).get("product_category")):
         goods_row.append(
@@ -274,9 +285,11 @@ def vip_text(user: dict | None) -> str:
     else:
         lines += [
             "",
-            "📱 без лимита моделей",
-            "🖼 фото и описание в рассылке",
-            "⚡ потоки: ниже рынка, обмен, идеальные",
+            "📱 до 5 моделей на обычном тарифе",
+            "⬇️ полная ручная загрузка всех найденных объявлений",
+            "🖼 до 5 фотографий на объявление",
+            "♾ VIP: безлимитный выбор моделей",
+            "⚡ дополнительные режимы: ниже рынка, обмен, идеальные",
         ]
         if not ROLLYPAY_ENABLED:
             lines += [
@@ -473,7 +486,8 @@ def country_screen_text(user: dict | None) -> str:
         "🌍 <b>Страна</b>\n"
         f"Сейчас: {flag} <b>{current}</b>\n"
         f"{FLAG_BY} Беларусь — Kufar · {FLAG_RU} Россия — {ru_note}\n"
-        "Лимит цены подстроится под валюту."
+        "Казахстан и Украина появятся после подключения разрешённых источников данных.\n"
+        "В каждой стране цена будет показываться в местной валюте и приблизительно в USD."
     )
 
 
@@ -496,6 +510,8 @@ def country_keyboard(user: dict | None) -> InlineKeyboardMarkup:
                     callback_data="country:ru",
                 )
             ],
+            [InlineKeyboardButton(text="🇰🇿 Казахстан · скоро", callback_data="country:coming:kz")],
+            [InlineKeyboardButton(text="🇺🇦 Украина · скоро", callback_data="country:coming:ua")],
             back_row(),
         ]
     )
