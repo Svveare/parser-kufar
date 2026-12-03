@@ -25,3 +25,11 @@ class AdminUserSearchState(StatesGroup):
 
 class AdminVipGrantState(StatesGroup):
     waiting_days = State()
+
+
+class UserSupportState(StatesGroup):
+    waiting_message = State()
+
+
+class AdminSupportReplyState(StatesGroup):
+    waiting_reply = State()

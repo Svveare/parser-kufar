@@ -117,7 +117,7 @@
 
 ### Первый запуск и пошаговая настройка
 
-Файлы: `handlers/start.py`, `handlers/nav.py`, `handlers/goods.py`, `handlers/goods_ui.py`, `bot_ui.py`, `assets/onboarding-placeholder.png`, `db.py`.
+Файлы: `handlers/start.py`, `handlers/nav.py`, `handlers/goods.py`, `handlers/goods_ui.py`, `bot_ui.py`, `assets/onboarding-placeholder.png`, `db.py`, `assets/kufi-logo.png`, `assets/kufi-mark.png`, `assets/kufi-brand-banner.png`, `docs/BRAND_ASSETS.md`.
 Символы: `present_home`, `on_onboarding_begin`, `_continue_onboarding_callback`, `on_country`, `on_keywords_done`.
 Проверки: `tests/test_goods_handlers.py`.
 
@@ -145,6 +145,24 @@
 Символы: `update_condition_filter`, `_condition_filter_matches`, `price_presets_keyboard`, `memory_keyboard`.
 Проверки: `tests/test_user_condition_filter.py`, `tests/test_filters.py`.
 
+### Пробный VIP, напоминания и персональная скидка
+
+Файлы: `db.py`, `config.py`, `poller.py`, `bot_ui.py`, `handlers/nav.py`, `payments/fulfillment.py`.
+Символы: `claim_vip_trial`, `get_vip_expiring_users`, `claim_vip_lifecycle_event`, `_send_vip_lifecycle`, `get_expired_vip_offer_candidates`, `claim_vip_discount_offer`, `complete_vip_discount_offer`, `vip_plans_text`, `vip_plans_keyboard`.
+Проверки: `tests/test_subscription_lifecycle.py`, `tests/test_vip_payments.py`.
+
+### Обращения пользователей в поддержку и ответы администраторов
+
+Файлы: `handlers/support.py`, `handlers/states.py`, `handlers/__init__.py`, `bot_ui.py`, `db.py`, `config.py`.
+Символы: `open_support`, `receive_support_message`, `start_admin_reply`, `send_admin_reply`, `consume_support_cooldown`, `release_support_cooldown`.
+Проверки: `tests/test_subscription_lifecycle.py`.
+
+### Автоматическая очистка недоступных объявлений из избранного
+
+Файлы: `poller.py`, `kufar_fetch.py`, `db.py`, `config.py`.
+Символы: `check_listing_availability`, `get_favorites_to_verify`, `record_favorite_availability`, `_verify_saved_favorites`.
+Проверки: `tests/test_favorite_availability.py`, `tests/test_favorites.py`.
+
 ## Каталог модулей
 
 | Путь | Назначение | Основные символы |
@@ -166,9 +184,10 @@
 | `handlers/goods.py` | Callback-кнопки выбора моделей (goods, bulk, gt, st). | `show_category_screen, _toggle_catalog_keyword, _on_line_toggle_callback, on_bulk_select_callback, on_goods_callback, on_samsung_series_callback, on_line_toggle_callback, on_laptop_line_toggle` |
 | `handlers/goods_ui.py` | Клавиатуры и тексты раздела «Товары» (без Telegram-роутера). | `_max_keyword_slots, _flatten_groups, _apple_models, _samsung_models, _xiaomi_models, _samsung_series_models, _samsung_series_for_line, _samsung_line_back_button` |
 | `handlers/helpers.py` | Общие хелперы Telegram-хендлеров. | `is_vip_user, is_admin, actor_user_id, _norm_tg_username, sync_username_from_message, sync_username_from_callback, load_user_from_message, enrich_username_from_get_chat` |
-| `handlers/nav.py` | Меню: главная, цена, память, VIP, пауза, промокод. | `on_vip_buy, on_vip_check, _price_presets_for_user, price_presets_keyboard, on_memory_toggle, on_city_region, on_city_pick, on_city_select` |
+| `handlers/nav.py` | Меню: главная, цена, память, VIP, пауза, промокод. | `on_vip_trial, on_vip_buy, on_vip_discount50, on_vip_check, _price_presets_for_user, price_presets_keyboard, on_memory_toggle, on_city_region` |
 | `handlers/start.py` | Старт, рефералка. | `extract_referral_code, present_home, on_onboarding_begin, on_start, on_any_text` |
-| `handlers/states.py` | см. функциональные маршруты выше | `PromoCodeState, CustomPriceState, CityInputState, AdminPromoState, AdminUserSearchState, AdminVipGrantState` |
+| `handlers/states.py` | см. функциональные маршруты выше | `PromoCodeState, CustomPriceState, CityInputState, AdminPromoState, AdminUserSearchState, AdminVipGrantState, UserSupportState, AdminSupportReplyState` |
+| `handlers/support.py` | User support inbox with a simple per-user anti-spam cooldown. | `_cancel_keyboard, open_support, cancel_support, receive_support_message, reject_non_text_support, start_admin_reply, send_admin_reply` |
 | `kufar_catalog.py` | Каталог фасетов Kufar search-api: модели (phm), память (ppm), города (rgn).  Параметры сняты с GET search-api/v2/search/rendered-paginated. Мультивыбор известных моделей: phm=v.or:6085,6087 и ppm=v.or:20,25. Для новых моделей без phm используется осторожный query fallback; совпадения всё равно перепроверяются строгим фильтром модели на стороне бота. | `_norm_token, or_facet, normalize_city, city_label, user_city_label, user_rgn, user_ar, city_rgn` |
 | `kufar_fetch.py` | Загрузка и нормализация объявлений с API Kufar. | `_retry_delay, _plain_description, _cache_description, _param, _param_label, _build_location, _build_summary, _price_from_cents` |
 | `kufar_geo.py` | Kufar BY settlements: static map + text search for city picker. | `GeoPlace, _norm, resolve_geo_path, _load_places, _shortcut_place, search_places` |
@@ -194,6 +213,7 @@
 | `tests/test_avito_track.py` | Avito adapter, mock/feed fetch, and poll eligibility. | `AvitoAdapterTests, AvitoMockFetchTests, AvitoFeedFetchTests, AvitoCatalogTests, AvitoLiveFetchTests, AvitoSearchFetchTests, AvitoRegistryTests, AvitoProviderUrlValidationTests` |
 | `tests/test_currency_display.py` | Тройное отображение цен. | `CurrencyDisplayTests` |
 | `tests/test_db_geo.py` | DB geo columns and update_geo. | `GeoDbTests` |
+| `tests/test_favorite_availability.py` | Conservative Kufar sold/unavailable checks for saved listings. | `FakeResponse, FakeSession, next_data, FavoriteAvailabilityTests` |
 | `tests/test_favorites.py` | Избранное, снимки объявлений и отслеживание изменения цены. | `FavoriteTests` |
 | `tests/test_filters.py` | Тесты правил отбора объявлений. | `_ad, ExchangeAdTests, SmartFilterTests, JunkListingTests, MemoryFilterTests, SamsungFilterTests` |
 | `tests/test_formatter_ad.py` | Формат карточки объявления. | `FormatAdTests` |
@@ -202,20 +222,24 @@
 | `tests/test_goods_handlers.py` | Проверка, что ветка «Товары» не падает с NameError. | `GoodsUiImportTests, HomeUiTests, ModelLabelTests, MessageFormattingTests` |
 | `tests/test_goods_tree.py` | Тесты разбиения каталога по линейкам товаров. | `GoodsTreeTests` |
 | `tests/test_ideal_filters.py` | Тесты VIP-потока «Идеальные (бета)». | `_ad, IdealBatteryParserTests, IdealPreTests, IdealStrictTests, IdealBaseFilterTests` |
+| `tests/test_iphone_catalog.py` | New flagship iPhone models remain available to search. | `IPhoneCatalogTests` |
 | `tests/test_kufar_catalog.py` | Каталожные запросы Kufar: фасеты, ключ fetch, группировка пользователей. | `CatalogParamsTests, FetchKeyTests, CatalogFilterTests, CatalogMatchSafetyTests, NormalizeListingTests` |
 | `tests/test_legacy_migration.py` | Проверка, что новые поля не уничтожают старые аккаунты и платежи. | `LegacyMigrationTests` |
 | `tests/test_marketplace.py` | Marketplace layer: types, registry, Kufar adapter. | `MarketplaceNormalizeTests, MarketplaceRegistryTests` |
+| `tests/test_negotiable_mode.py` | VIP-режим договорной цены и защита метки «ниже рынка». | `_user, _ad, NegotiableDetectionTests` |
 | `tests/test_poller.py` | Интервалы poller: VIP часто, обычные реже, без полной паузы после цикла. | `PollerIntervalTests, PollerFetchCacheTests, DescriptionCandidateTests, AvitoDeliveryTests, DescriptionCacheTests` |
+| `tests/test_polling_card_delivery.py` | Inline favorite controls stay attached to the listing's first photo/card. | `ListingDeliveryTests, MarketBadgeDeliveryTests` |
 | `tests/test_price_format.py` | UI price formatting by country. | `PriceFormatTests` |
 | `tests/test_price_retention.py` | Тесты retention таблиц цен (market_prices, sent_prices). | `_reload_db, PriceRetentionTests` |
 | `tests/test_project_router.py` | Smoke tests for the repository navigation router. | `ProjectRouterTests` |
 | `tests/test_referrals.py` | Тесты реферальной системы (in-memory SQLite). | `_reload_db, ReferralTests` |
 | `tests/test_sprint2.py` | Тесты спринта 2: пагинация Kufar, prune seen_ads, poll timestamps. | `_reload_db, Sprint2Tests` |
+| `tests/test_subscription_lifecycle.py` | One-time VIP trial, lifecycle dedupe, and support rate-limit tests. | `SubscriptionLifecycleTests` |
 | `tests/test_user_condition_filter.py` | Проверки дополнительных фильтров по состоянию устройства. | `ConditionFilterTests` |
 | `tests/test_vip_limits.py` | Regular keyword/memory limits and VIP demotion trim. | `VipDemotionLimitsTests` |
 | `tests/test_vip_payments.py` | RollyPay webhook signature and VIP payment DB flow. | `RollyPaySignatureTests, VipPlanTests, VipPaymentDbTests` |
 | `tests/test_xiaomi_catalog.py` | Проверка компактного каталога актуальных флагманов Xiaomi. | `XiaomiCatalogTests, SamsungCatalogTests` |
-| `user_matching.py` | Сопоставление объявлений Kufar с фильтрами пользователя (ядро рассылки). | `_is_avito_user, _memory_filter_for, _avito_junk_reject, geo_location_matches, _condition_filter_matches, _passes_base, _log_reject, _market_cache_key` |
+| `user_matching.py` | Сопоставление объявлений Kufar с фильтрами пользователя (ядро рассылки). | `_is_avito_user, _memory_filter_for, _avito_junk_reject, geo_location_matches, _condition_filter_matches, _is_negotiable_ad, _passes_base, _log_reject` |
 
 ## Машиночитаемые индексы
 

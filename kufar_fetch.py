@@ -288,6 +288,81 @@ async def _fetch_search_params(
     return all_raw
 
 
+async def check_listing_availability(session: aiohttp.ClientSession, link: str) -> bool | None:
+    """Return False only for a definitive removed listing, True for a live ad, None if uncertain."""
+    from urllib.parse import urlparse
+
+    parsed = urlparse(str(link or ""))
+    if parsed.scheme not in ("http", "https") or parsed.hostname not in ("kufar.by", "www.kufar.by"):
+        return None
+    try:
+        async with session.get(link, timeout=aiohttp.ClientTimeout(total=15)) as response:
+            if response.status in (404, 410):
+                return False
+            if response.status in (403, 429) or response.status >= 500 or response.status != 200:
+                return None
+            html = await response.text()
+    except (aiohttp.ClientError, asyncio.TimeoutError):
+        return None
+    except Exception:
+        log.debug("favorite availability request failed: %s", link, exc_info=True)
+        return None
+
+    lowered = html.casefold()
+    removed_markers = (
+        "объявление снято с публикации",
+        "объявление больше недоступно",
+        "объявление не найдено",
+        "объявление удалено",
+        "объявление продано",
+        "товар продан",
+        "снято с продажи",
+        "страница не найдена",
+        "listing is no longer available",
+        "listing has been sold",
+        "ad is not available",
+    )
+    if any(marker in lowered for marker in removed_markers):
+        return False
+
+    match = NEXT_DATA_RE.search(html)
+    if not match:
+        # Captcha, redesign or an intermediary error page is not proof of removal.
+        return None
+    try:
+        data = json.loads(match.group(1))
+    except (json.JSONDecodeError, TypeError):
+        return None
+
+    initial = data.get("props", {}).get("initialState", {})
+    if not isinstance(initial, dict) or "adView" not in initial:
+        return None
+    ad_view = initial.get("adView")
+    if not isinstance(ad_view, dict):
+        return None
+    ad_data = ad_view.get("data")
+    if isinstance(ad_data, dict):
+        status_values = [
+            str(ad_data.get(key) or "").casefold()
+            for key in ("status", "state", "moderation_status", "publication_status")
+        ]
+        unavailable_statuses = {
+            "sold", "deleted", "removed", "closed", "archived", "unavailable",
+            "продан", "продано", "удален", "удалено", "снят", "снято",
+        }
+        if any(value in unavailable_statuses for value in status_values):
+            return False
+        if any(ad_data.get(key) is True for key in ("is_sold", "isSold", "is_deleted", "isDeleted", "is_removed", "isRemoved")):
+            return False
+        if any(ad_data.get(key) for key in ("id", "ad_id", "title", "body", "price")):
+            return True
+        if not ad_data:
+            return False
+    if ad_data in ({}, None, False):
+        return False
+    return None
+
+
 async def _fetch_description(session: aiohttp.ClientSession, link: str) -> str:
     try:
         async with session.get(link, timeout=aiohttp.ClientTimeout(total=15)) as r:

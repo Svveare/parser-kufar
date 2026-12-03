@@ -64,11 +64,12 @@ class GeoDbTests(unittest.TestCase):
         self.assertEqual(other, set())
 
     def test_save_market_prices_with_source(self) -> None:
-        db.save_market_prices(
-            [("https://www.kufar.by/item/p", "iphone|15", 400, SOURCE_KUFAR)]
-        )
-        avg = db.avg_market_price("iphone|15", source=SOURCE_KUFAR)
-        self.assertEqual(avg, 400)
+        db.save_market_prices([
+            (f"https://www.kufar.by/item/p{index}", "iphone|15", price, SOURCE_KUFAR)
+            for index, price in enumerate((380, 390, 400, 410, 420))
+        ])
+        typical = db.avg_market_price("iphone|15", source=SOURCE_KUFAR)
+        self.assertEqual(typical, 400)
         self.assertIsNone(db.avg_market_price("iphone|15", source=SOURCE_AVITO))
 
     def test_hot_lookup_queries_use_composite_indexes(self) -> None:

@@ -45,15 +45,16 @@ class PriceRetentionTests(unittest.TestCase):
             "VALUES (?, ?, ?, ?)",
             ("https://kufar.by/old", "iphone|15", 100, old_ts),
         )
-        db._execute(
-            "INSERT INTO market_prices (link, device_key, price, sent_at) "
-            "VALUES (?, ?, ?, ?)",
-            ("https://kufar.by/new", "iphone|15", 200, fresh_ts),
-        )
+        for suffix, price in (("new-1", 180), ("new-2", 190), ("new-3", 200), ("new-4", 210), ("new-5", 220)):
+            db._execute(
+                "INSERT INTO market_prices (link, device_key, price, sent_at) "
+                "VALUES (?, ?, ?, ?)",
+                (f"https://kufar.by/{suffix}", "iphone|15", price, fresh_ts),
+            )
         deleted = db.prune_price_tables(14)
         self.assertEqual(deleted[0], 1)
-        avg = db.avg_market_price("iphone|15")
-        self.assertEqual(avg, 200)
+        typical = db.avg_market_price("iphone|15")
+        self.assertEqual(typical, 200)
 
     def test_avg_ignores_stale_without_prune(self) -> None:
         old_ts = int(time.time()) - 20 * 86400
@@ -63,13 +64,14 @@ class PriceRetentionTests(unittest.TestCase):
             "VALUES (?, ?, ?, ?)",
             ("https://kufar.by/a", "samsung|s24", 300, old_ts),
         )
-        db._execute(
-            "INSERT INTO market_prices (link, device_key, price, sent_at) "
-            "VALUES (?, ?, ?, ?)",
-            ("https://kufar.by/b", "samsung|s24", 500, fresh_ts),
-        )
-        avg = db.avg_market_price("samsung|s24")
-        self.assertEqual(avg, 500)
+        for suffix, price in (("b1", 480), ("b2", 490), ("b3", 500), ("b4", 510), ("b5", 520)):
+            db._execute(
+                "INSERT INTO market_prices (link, device_key, price, sent_at) "
+                "VALUES (?, ?, ?, ?)",
+                (f"https://kufar.by/{suffix}", "samsung|s24", price, fresh_ts),
+            )
+        typical = db.avg_market_price("samsung|s24")
+        self.assertEqual(typical, 500)
 
     def test_prune_sent_prices(self) -> None:
         old_ts = int(time.time()) - 30 * 86400

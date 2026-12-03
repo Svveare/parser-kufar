@@ -48,7 +48,7 @@
 
 ## `handlers/__init__.py`
 
-Зависит от: `handlers.admin`, `handlers.goods`, `handlers.nav`, `handlers.start`.
+Зависит от: `handlers.admin`, `handlers.goods`, `handlers.nav`, `handlers.start`, `handlers.support`.
 
 ## `handlers/admin.py`
 
@@ -88,24 +88,37 @@
 
 Зависит от: `avito_catalog`, `avito_geo`, `bot_ui`, `config`, `currency_display`, `db`, `filters`, `handlers.admin`, `handlers.goods_ui`, `handlers.helpers`, `handlers.states`, `kufar_catalog`, `kufar_geo`, `logging_setup`, `marketplace.types`, `payments.fulfillment`, `payments.rollypay`, `poller`, `product_catalog`.
 Обработчики Telegram:
-- `on_vip_buy` (строка 118): `router.callback_query(lambda c: (c.data or '').startswith('vip:buy:'))`
-- `on_vip_check` (строка 152): `router.callback_query(lambda c: (c.data or '').startswith('vip:check:'))`
-- `on_memory_toggle` (строка 230): `router.callback_query(lambda c: (c.data or '').startswith('mem:t:'))`
-- `on_city_region` (строка 267): `router.callback_query(lambda c: (c.data or '').startswith('city:rgn:'))`
-- `on_city_pick` (строка 303): `router.callback_query(lambda c: (c.data or '').startswith('city:pick:'))`
-- `on_city_select` (строка 345): `router.callback_query(lambda c: (c.data or '').startswith('city:t:'))`
-- `on_country` (строка 391): `router.callback_query(lambda c: (c.data or '').startswith('country:'))`
-- `on_avito_city` (строка 467): `router.callback_query(lambda c: (c.data or '').startswith('avito:'))`
-- `on_nav_callback` (строка 728): `router.callback_query(lambda c: (c.data or '').startswith('nav:'))`
-- `on_nav_fsm_text` (строка 1128): `router.message(StateFilter(CityInputState.waiting_text, CustomPriceState.waiting_price, PromoCodeState.waiting_code), F.text, ~F.text.startswith('/'))`
+- `on_vip_trial` (строка 124): `router.callback_query(F.data == 'vip:trial')`
+- `on_vip_buy` (строка 148): `router.callback_query(lambda c: (c.data or '').startswith('vip:buy:'))`
+- `on_vip_discount50` (строка 185): `router.callback_query(F.data == 'vip:discount50')`
+- `on_vip_check` (строка 224): `router.callback_query(lambda c: (c.data or '').startswith('vip:check:'))`
+- `on_memory_toggle` (строка 302): `router.callback_query(lambda c: (c.data or '').startswith('mem:t:'))`
+- `on_city_region` (строка 339): `router.callback_query(lambda c: (c.data or '').startswith('city:rgn:'))`
+- `on_city_pick` (строка 375): `router.callback_query(lambda c: (c.data or '').startswith('city:pick:'))`
+- `on_city_select` (строка 417): `router.callback_query(lambda c: (c.data or '').startswith('city:t:'))`
+- `on_country` (строка 463): `router.callback_query(lambda c: (c.data or '').startswith('country:'))`
+- `on_avito_city` (строка 539): `router.callback_query(lambda c: (c.data or '').startswith('avito:'))`
+- `on_nav_callback` (строка 820): `router.callback_query(lambda c: (c.data or '').startswith('nav:'))`
+- `on_nav_fsm_text` (строка 1231): `router.message(StateFilter(CityInputState.waiting_text, CustomPriceState.waiting_price, PromoCodeState.waiting_code), F.text, ~F.text.startswith('/'))`
 
 ## `handlers/start.py`
 
 Зависит от: `bot_ui`, `config`, `db`, `handlers.helpers`.
 Обработчики Telegram:
-- `on_onboarding_begin` (строка 85): `router.callback_query(F.data == 'onboarding:begin')`
-- `on_start` (строка 104): `router.message(CommandStart())`
-- `on_any_text` (строка 110): `router.message(F.text, ~F.text.startswith('/'), StateFilter(None))`
+- `on_onboarding_begin` (строка 88): `router.callback_query(F.data == 'onboarding:begin')`
+- `on_start` (строка 107): `router.message(CommandStart())`
+- `on_any_text` (строка 113): `router.message(F.text, ~F.text.startswith('/'), StateFilter(None))`
+
+## `handlers/support.py`
+
+Зависит от: `config`, `db`, `handlers.helpers`, `handlers.states`.
+Обработчики Telegram:
+- `open_support` (строка 26): `router.callback_query(F.data == 'support:open')`
+- `cancel_support` (строка 47): `router.callback_query(F.data == 'support:cancel')`
+- `receive_support_message` (строка 59): `router.message(UserSupportState.waiting_message, F.text)`
+- `reject_non_text_support` (строка 112): `router.message(UserSupportState.waiting_message)`
+- `start_admin_reply` (строка 117): `router.callback_query(F.data.startswith('support:reply:'))`
+- `send_admin_reply` (строка 139): `router.message(AdminSupportReplyState.waiting_reply, F.text)`
 
 ## `kufar_catalog.py`
 
@@ -161,7 +174,7 @@
 
 ## `poller.py`
 
-Зависит от: `config`, `db`, `filters`, `formatter`, `kufar_fetch`, `logging_setup`, `marketplace.keys`, `marketplace.registry`, `marketplace.types`, `product_catalog`, `user_matching`.
+Зависит от: `config`, `currency_display`, `db`, `filters`, `formatter`, `kufar_fetch`, `logging_setup`, `marketplace.keys`, `marketplace.registry`, `marketplace.types`, `product_catalog`, `user_matching`.
 
 ## `tests/test_avito_track.py`
 
@@ -174,6 +187,10 @@
 ## `tests/test_db_geo.py`
 
 Зависит от: `db`, `marketplace.types`.
+
+## `tests/test_favorite_availability.py`
+
+Зависит от: `kufar_fetch`.
 
 ## `tests/test_favorites.py`
 
@@ -207,6 +224,10 @@
 
 Зависит от: `filters`.
 
+## `tests/test_iphone_catalog.py`
+
+Зависит от: `filters`, `product_catalog`.
+
 ## `tests/test_kufar_catalog.py`
 
 Зависит от: `filters`, `kufar_catalog`, `kufar_fetch`, `marketplace.keys`.
@@ -219,9 +240,17 @@
 
 Зависит от: `marketplace.kufar`, `marketplace.registry`, `marketplace.types`.
 
+## `tests/test_negotiable_mode.py`
+
+Зависит от: `db`, `user_matching`.
+
 ## `tests/test_poller.py`
 
 Зависит от: `config`, `kufar_fetch`, `marketplace.keys`, `marketplace.types`, `poller`.
+
+## `tests/test_polling_card_delivery.py`
+
+Зависит от: `poller`.
 
 ## `tests/test_price_format.py`
 
@@ -238,6 +267,10 @@
 ## `tests/test_sprint2.py`
 
 Зависит от: `config`, `db`, `kufar_fetch`.
+
+## `tests/test_subscription_lifecycle.py`
+
+Зависит от: `config`, `db`.
 
 ## `tests/test_user_condition_filter.py`
 

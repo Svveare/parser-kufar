@@ -94,8 +94,10 @@ Kufar активен для пользователей Беларуси. Avito �
 | `below_market` | + цена ниже средней |
 | `exchange` | + `is_exchange_ad` |
 | `ideal` | pre: `ideal_passes(stage=pre)` в `user_matching`; strict: enrich описаний → `ideal_passes(stage=strict)` в `poller`; отклонённые strict помечаются `seen` |
+| `negotiable` | только объявления без числовой цены; временная подмена цены применяется только при базовой фильтрации, оригинальная карточка остаётся без цены |
 
 Правила «Идеальные» — `filters.py` (`IDEAL_*`, `parse_battery_percents`); состояние из `condition_label` в `kufar_fetch.normalize_listing`.
+Метка «Ниже рынка» вычисляется только при наличии числовой цены и средней цены для модели; договорные объявления не сравниваются с рынком.
 
 ### VIP оплата (RollyPay)
 

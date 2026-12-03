@@ -1,5 +1,7 @@
 """Меню: главная, цена, память, VIP, пауза, промокод."""
+import asyncio
 import logging
+import time
 from html import escape
 
 from aiogram import F, Router
@@ -16,6 +18,7 @@ from config import (
     DEFAULT_MEMORY_VOLUMES,
     PRICE_DATA_RETENTION_DAYS,
     ROLLYPAY_ENABLED,
+    VIP_TRIAL_DAYS,
     format_price_for_country,
     format_price_for_user,
     get_vip_plan,
@@ -30,6 +33,9 @@ from product_catalog import is_phones_category, model_label
 from filters import ad_device_key
 from db import (
     get_user,
+    claim_vip_trial,
+    get_vip_discount_offer_sent_at,
+    get_pending_discount_payment,
     get_vip_payment_by_order,
     get_ad_snapshot,
     add_favorite,
@@ -114,6 +120,30 @@ log = logging.getLogger(__name__)
 router = Router()
 
 
+@router.callback_query(F.data == "vip:trial")
+async def on_vip_trial(cb: CallbackQuery) -> None:
+    if cb.message is None:
+        await cb.answer()
+        return
+    user = await require_user_cb(cb)
+    if user is None:
+        return
+    chat_id = cb.message.chat.id
+    granted_until = await asyncio.to_thread(claim_vip_trial, chat_id, days=VIP_TRIAL_DAYS)
+    if granted_until is None:
+        await cb.answer("Пробный VIP уже использован или подписка активна", show_alert=True)
+        fresh = get_user(chat_id) or user
+        await flush_screen(cb, vip_text(fresh), reply_markup=vip_keyboard(fresh))
+        return
+    fresh = get_user(chat_id) or user
+    await flush_screen(
+        cb,
+        vip_text(fresh),
+        reply_markup=vip_keyboard(fresh),
+        notice="🎁 VIP активирован на 24 часа",
+    )
+
+
 @router.callback_query(lambda c: (c.data or "").startswith("vip:buy:"))
 async def on_vip_buy(cb: CallbackQuery) -> None:
     if cb.message is None:
@@ -130,6 +160,9 @@ async def on_vip_buy(cb: CallbackQuery) -> None:
         await cb.answer("Неизвестный тариф", show_alert=True)
         return
     chat_id = cb.message.chat.id
+    if plan_id == "month_discount50" and get_vip_discount_offer_sent_at(chat_id) <= 0:
+        await cb.answer("Персональная скидка недоступна", show_alert=True)
+        return
     try:
         row = await start_vip_checkout(chat_id, plan_id)
     except RollyPayError as exc:
@@ -145,6 +178,45 @@ async def on_vip_buy(cb: CallbackQuery) -> None:
         vip_pay_text(row, user),
         reply_markup=vip_pay_keyboard(row),
         notice="Счёт создан",
+    )
+
+
+@router.callback_query(F.data == "vip:discount50")
+async def on_vip_discount50(cb: CallbackQuery) -> None:
+    if cb.message is None:
+        await cb.answer()
+        return
+    user = await require_user_cb(cb)
+    if user is None:
+        return
+    chat_id = cb.message.chat.id
+    user = get_user(chat_id) or user
+    if user.get("role") == "vip" and int(user.get("vip_until") or 0) > int(time.time()):
+        await cb.answer("VIP уже активен", show_alert=True)
+        return
+    if get_vip_discount_offer_sent_at(chat_id) <= 0:
+        await cb.answer("Это предложение уже недоступно", show_alert=True)
+        return
+    if not ROLLYPAY_ENABLED:
+        await flush_screen(cb, vip_text(user), reply_markup=vip_keyboard(user))
+        return
+    pending = get_pending_discount_payment(chat_id)
+    if pending is None:
+        try:
+            pending = await start_vip_checkout(chat_id, "month_discount50")
+        except RollyPayError as exc:
+            log.warning("discount checkout failed chat_id=%s: %s", chat_id, exc)
+            await cb.answer("Не удалось создать оплату. Попробуйте позже.", show_alert=True)
+            return
+        except Exception:
+            log_exception(log, "discount checkout error chat_id=%s", chat_id)
+            await cb.answer("Ошибка оплаты. Попробуйте позже.", show_alert=True)
+            return
+    await flush_screen(
+        cb,
+        vip_pay_text(pending, user),
+        reply_markup=vip_pay_keyboard(pending),
+        notice="Персональная скидка 50% применена",
     )
 
 
@@ -570,7 +642,7 @@ def _analytics_screen(user: dict, page: int = 0) -> tuple[str, InlineKeyboardMar
         "┈┈┈┈┈┈┈┈┈┈",
         f"Модели <b>{start + 1}–{start + len(current)}</b> из <b>{len(keywords)}</b>",
         "",
-        "<i>Статистика основана на объявлениях, которые Kufi обработал в выбранном источнике. Это ориентир, а не полный срез всего рынка.</i>",
+        "<i>Ориентир — медиана цен объявлений за выбранный период. Крайне низкие и завышенные значения отсекаются; это не гарантия фактической цены продажи.</i>",
         "",
     ]
 
@@ -580,11 +652,12 @@ def _analytics_screen(user: dict, page: int = 0) -> tuple[str, InlineKeyboardMar
             continue
         stats = market_price_stats(device, source=source)
         lines.append(f"📱 <b>{escape(model_label(keyword))}</b>")
-        count = int(stats.get("count") or 0)
-        if count < 3:
+        raw_count = int(stats.get("count") or 0)
+        count = int(stats.get("usable_count") or 0)
+        if count < 5:
             lines.extend([
-                f"⏳ Пока мало данных: <b>{count}</b> объявл.",
-                "Для расчёта нужно минимум 3 объявления.",
+                f"⏳ Пока мало надёжных данных: <b>{raw_count}</b> объявл.",
+                "Для надёжного ценового ориентира нужно минимум 5 объявлений после очистки выбросов.",
                 "",
             ])
             continue
@@ -592,7 +665,7 @@ def _analytics_screen(user: dict, page: int = 0) -> tuple[str, InlineKeyboardMar
         minimum = int(stats["min"])
         median = int(stats["median"])
         maximum = int(stats["max"])
-        average = int(stats["avg"])
+        outliers = int(stats.get("outlier_count") or 0)
         fmt = lambda value: format_triple_price(value, country=country)
         span = max(0, maximum - minimum)
         marker = 4 if span == 0 else max(0, min(8, round((median - minimum) / span * 8)))
@@ -605,10 +678,11 @@ def _analytics_screen(user: dict, page: int = 0) -> tuple[str, InlineKeyboardMar
         lines.extend([
             f"💰 Типичная цена: <b>{fmt(median)}</b>",
             f"<code>{bar}</code>",
-            f"Диапазон: {fmt(minimum)} — {fmt(maximum)}",
-            f"Средняя: {fmt(average)}",
+            f"Обычный диапазон: {fmt(minimum)} — {fmt(maximum)}",
             f"📦 <b>{count}</b> объявл. · {confidence}",
         ])
+        if outliers:
+            lines.append(f"🧹 Исключено аномальных цен: {outliers}")
         if max_price > 0 and median > 0:
             delta = round((max_price - median) / median * 100)
             if delta < 0:
@@ -674,6 +748,16 @@ def _favorites_screen(chat_id: int, page: int = 0) -> tuple[str, InlineKeyboardM
     keyboard.append([InlineKeyboardButton(text="🏠 Главное меню", callback_data="nav:home")])
     return "\n".join(lines).strip(), InlineKeyboardMarkup(inline_keyboard=keyboard)
 
+def _ad_favorite_keyboard(item_id: str, *, saved: bool, is_vip: bool) -> InlineKeyboardMarkup:
+    action = "r" if saved else "a"
+    label = "⭐ В избранном · убрать" if saved else "☆ В избранное"
+    rows = [[InlineKeyboardButton(text=label, callback_data=f"fav:{action}:{item_id}")]]
+    if not is_vip:
+        upgrade = "nav:vip:plans" if ROLLYPAY_ENABLED else "nav:vip"
+        rows.append([InlineKeyboardButton(text="💎 Подробнее с VIP", callback_data=upgrade)])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
 async def on_favorite_callback(cb: CallbackQuery) -> None:
     if cb.message is None:
         await cb.answer()
@@ -696,7 +780,11 @@ async def on_favorite_callback(cb: CallbackQuery) -> None:
             created = add_favorite(chat_id, ad)
             await cb.answer("Добавлено в избранное ⭐" if created else "Уже в избранном")
             try:
-                await cb.message.edit_reply_markup(reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="⭐ В избранном · убрать", callback_data=f"fav:r:{item_id}")]]))
+                await cb.message.edit_reply_markup(
+                    reply_markup=_ad_favorite_keyboard(
+                        item_id, saved=True, is_vip=user.get("role") == "vip"
+                    )
+                )
             except Exception:
                 pass
             return
@@ -708,7 +796,11 @@ async def on_favorite_callback(cb: CallbackQuery) -> None:
                     text, markup = _favorites_screen(chat_id, 0)
                     await cb.message.edit_text(text, reply_markup=markup, parse_mode=ParseMode.HTML)
                 else:
-                    await cb.message.edit_reply_markup(reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="☆ В избранное", callback_data=f"fav:a:{item_id}")]]))
+                    await cb.message.edit_reply_markup(
+                        reply_markup=_ad_favorite_keyboard(
+                            item_id, saved=False, is_vip=user.get("role") == "vip"
+                        )
+                    )
             except Exception:
                 pass
             return
@@ -878,7 +970,12 @@ async def on_nav_callback(cb: CallbackQuery, state: FSMContext) -> None:
             )
             return
 
-        if data in ("nav:vipf:bm", "nav:vipf:ex", "nav:vipf:ideal"):
+        if data in (
+            "nav:vipf:bm",
+            "nav:vipf:ex",
+            "nav:vipf:ideal",
+            "nav:vipf:negotiable",
+        ):
             if user.get("role") != "vip":
                 await cb.answer("Только для VIP", show_alert=True)
                 return
@@ -887,8 +984,10 @@ async def on_nav_callback(cb: CallbackQuery, state: FSMContext) -> None:
                 new_mode = "normal" if cur == "below_market" else "below_market"
             elif data == "nav:vipf:ex":
                 new_mode = "normal" if cur == "exchange" else "exchange"
-            else:
+            elif data == "nav:vipf:ideal":
                 new_mode = "normal" if cur == "ideal" else "ideal"
+            else:
+                new_mode = "normal" if cur == "negotiable" else "negotiable"
             update_vip_feed_mode(chat_id, new_mode)
             user["vip_feed_mode"] = new_mode
             hint = (
@@ -900,7 +999,11 @@ async def on_nav_callback(cb: CallbackQuery, state: FSMContext) -> None:
                     else (
                         "✨ Поток «идеальные»"
                         if new_mode == "ideal"
-                        else "📬 Обычная рассылка"
+                        else (
+                            "🤝 Поток «договорная цена»"
+                            if new_mode == "negotiable"
+                            else "📬 Обычная рассылка"
+                        )
                     )
                 )
             )

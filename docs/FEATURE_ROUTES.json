@@ -560,7 +560,11 @@
         "handlers/goods_ui.py",
         "bot_ui.py",
         "assets/onboarding-placeholder.png",
-        "db.py"
+        "db.py",
+        "assets/kufi-logo.png",
+        "assets/kufi-mark.png",
+        "assets/kufi-brand-banner.png",
+        "docs/BRAND_ASSETS.md"
       ],
       "symbols": [
         "present_home",
@@ -707,6 +711,99 @@
       "tests": [
         "tests/test_user_condition_filter.py",
         "tests/test_filters.py"
+      ]
+    },
+    {
+      "id": "vip-trial-lifecycle",
+      "title": "Пробный VIP, напоминания и персональная скидка",
+      "terms": [
+        "пробный vip",
+        "бесплатный vip",
+        "24 часа",
+        "напоминание о vip",
+        "скидка 50",
+        "vip закончился",
+        "продление подписки"
+      ],
+      "files": [
+        "db.py",
+        "config.py",
+        "poller.py",
+        "bot_ui.py",
+        "handlers/nav.py",
+        "payments/fulfillment.py"
+      ],
+      "symbols": [
+        "claim_vip_trial",
+        "get_vip_expiring_users",
+        "claim_vip_lifecycle_event",
+        "_send_vip_lifecycle",
+        "get_expired_vip_offer_candidates",
+        "claim_vip_discount_offer",
+        "complete_vip_discount_offer",
+        "vip_plans_text",
+        "vip_plans_keyboard"
+      ],
+      "tests": [
+        "tests/test_subscription_lifecycle.py",
+        "tests/test_vip_payments.py"
+      ]
+    },
+    {
+      "id": "support-inbox",
+      "title": "Обращения пользователей в поддержку и ответы администраторов",
+      "terms": [
+        "поддержка",
+        "обратная связь",
+        "предложение",
+        "сообщение админу",
+        "ответ пользователю",
+        "лимит обращений"
+      ],
+      "files": [
+        "handlers/support.py",
+        "handlers/states.py",
+        "handlers/__init__.py",
+        "bot_ui.py",
+        "db.py",
+        "config.py"
+      ],
+      "symbols": [
+        "open_support",
+        "receive_support_message",
+        "start_admin_reply",
+        "send_admin_reply",
+        "consume_support_cooldown",
+        "release_support_cooldown"
+      ],
+      "tests": [
+        "tests/test_subscription_lifecycle.py"
+      ]
+    },
+    {
+      "id": "favorite-availability",
+      "title": "Автоматическая очистка недоступных объявлений из избранного",
+      "terms": [
+        "продано",
+        "объявление исчезло",
+        "удалить из избранного автоматически",
+        "проверка доступности объявления"
+      ],
+      "files": [
+        "poller.py",
+        "kufar_fetch.py",
+        "db.py",
+        "config.py"
+      ],
+      "symbols": [
+        "check_listing_availability",
+        "get_favorites_to_verify",
+        "record_favorite_availability",
+        "_verify_saved_favorites"
+      ],
+      "tests": [
+        "tests/test_favorite_availability.py",
+        "tests/test_favorites.py"
       ]
     }
   ]

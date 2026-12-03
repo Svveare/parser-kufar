@@ -50,9 +50,13 @@ async def resolve_plan_amount_rub(
     plan = get_vip_plan(plan_id)
     if plan is None:
         raise ValueError(f"unknown plan: {plan_id}")
-    override = VIP_PLAN_RUB_OVERRIDE.get(plan_id)
+    override_key = "month" if plan_id == "month_discount50" else plan_id
+    override = VIP_PLAN_RUB_OVERRIDE.get(override_key)
     if override:
-        return plan, Decimal(override).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        amount = Decimal(override)
+        if plan_id == "month_discount50":
+            amount *= Decimal("0.50")
+        return plan, amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     rate = await get_rub_usdt_rate(session=session)
     return plan, usd_to_rub_amount(plan["usd"], rate)
 

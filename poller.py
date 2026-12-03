@@ -18,6 +18,7 @@ from aiogram.exceptions import (
 )
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, InputMediaPhoto
 
+from currency_display import format_vip_plan_price
 from config import (
     AVITO_CHECK_INTERVAL,
     AVITO_VIP_CHECK_INTERVAL,
@@ -28,6 +29,12 @@ from config import (
     MAX_AD_PHOTOS,
     REGULAR_CHECK_INTERVAL,
     VIP_CHECK_INTERVAL,
+    ROLLYPAY_ENABLED,
+    VIP_REMINDER_HOURS,
+    VIP_REMINDER_WINDOW_SECONDS,
+    FAVORITE_VERIFY_INTERVAL_SECONDS,
+    FAVORITE_VERIFY_BATCH_SIZE,
+    get_vip_plan,
 )
 from db import (
     add_favorite,
@@ -39,6 +46,14 @@ from db import (
     update_favorite_price,
     expire_all_vip,
     get_active_users,
+    get_vip_expiring_users,
+    claim_vip_lifecycle_event,
+    complete_vip_lifecycle_event,
+    get_expired_vip_offer_candidates,
+    claim_vip_discount_offer,
+    complete_vip_discount_offer,
+    get_favorites_to_verify,
+    record_favorite_availability,
     has_seen_any,
     increment_sent,
     mark_seen,
@@ -67,6 +82,7 @@ from marketplace.types import SOURCE_AVITO, SOURCE_KUFAR, normalize_primary_sour
 from kufar_fetch import (
     DEFAULT_HEADERS,
     enrich_ads_descriptions,
+    check_listing_availability,
 )
 from product_catalog import is_phones_category
 from user_matching import VIP_SPECIAL_MAX_PRICE, match_ads_for_user
@@ -300,16 +316,18 @@ def _is_unreachable_chat(exc: TelegramBadRequest) -> bool:
     )
 
 
-def _favorite_keyboard(snapshot_id: str, saved: bool) -> InlineKeyboardMarkup:
+def _favorite_keyboard(snapshot_id: str, saved: bool, *, is_vip: bool = False) -> InlineKeyboardMarkup:
     if saved:
         text = "⭐ В избранном · убрать"
         action = "r"
     else:
         text = "☆ В избранное"
         action = "a"
-    return InlineKeyboardMarkup(inline_keyboard=[[
-        InlineKeyboardButton(text=text, callback_data=f"fav:{action}:{snapshot_id}")
-    ]])
+    rows = [[InlineKeyboardButton(text=text, callback_data=f"fav:{action}:{snapshot_id}")]]
+    if not is_vip:
+        upgrade_callback = "nav:vip:plans" if ROLLYPAY_ENABLED else "nav:vip"
+        rows.append([InlineKeyboardButton(text="💎 Подробнее с VIP", callback_data=upgrade_callback)])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
 async def _send_ad(
@@ -320,9 +338,12 @@ async def _send_ad(
     market_avg_price: int | None = None,
     below_market: bool = False,
     ideal_feed: bool = False,
+    negotiable_feed: bool = False,
+    show_market_average: bool = True,
     include_photos: bool = False,
     compact: bool = False,
     country: str | None = None,
+    is_vip: bool = False,
 ) -> tuple[bool, bool]:
     """(доставлено, пользователь отключён — блокировка бота)."""
     text = truncate_ad_caption(
@@ -331,6 +352,8 @@ async def _send_ad(
             market_avg_price=market_avg_price,
             below_market=below_market,
             ideal_feed=ideal_feed,
+            negotiable_feed=negotiable_feed,
+            show_market_average=show_market_average,
             compact=compact,
             country=country,
         )
@@ -343,7 +366,7 @@ async def _send_ad(
 
     snapshot_id = await asyncio.to_thread(save_ad_snapshot, chat_id, ad)
     saved = await asyncio.to_thread(is_favorite, chat_id, ad.get("source") or SOURCE_KUFAR, ad.get("link") or "")
-    controls = _favorite_keyboard(snapshot_id, saved) if snapshot_id else None
+    controls = _favorite_keyboard(snapshot_id, saved, is_vip=is_vip) if snapshot_id else None
 
     async def _deliver_text() -> None:
         await bot.send_message(
@@ -351,31 +374,32 @@ async def _send_ad(
         )
 
     async def _deliver_media() -> None:
-        if len(photos) == 1:
-            await bot.send_photo(
-                chat_id=chat_id, photo=photos[0], caption=text,
-                parse_mode=ParseMode.HTML, reply_markup=controls,
-            )
+        # Telegram не позволяет прикрепить inline-клавиатуру к media group.
+        # Поэтому первое фото становится карточкой объявления с подписью и
+        # кнопкой избранного в том же сообщении, а остальные фото идут альбомом.
+        await bot.send_photo(
+            chat_id=chat_id,
+            photo=photos[0],
+            caption=text,
+            parse_mode=ParseMode.HTML,
+            reply_markup=controls,
+        )
+        rest = photos[1:]
+        if not rest:
             return
-        media = [
-            InputMediaPhoto(
-                media=photo,
-                caption=text if i == 0 else None,
-                parse_mode=ParseMode.HTML if i == 0 else None,
-            )
-            for i, photo in enumerate(photos)
-        ]
-        await bot.send_media_group(chat_id=chat_id, media=media)
-        if controls:
-            # Не отправляем album и controls одним плотным burst: Telegram ограничивает
-            # частоту исходящих сообщений в личный чат.
-            await asyncio.sleep(1.05)
-            await bot.send_message(
-                chat_id,
-                "⭐ <b>Действия с объявлением</b>\n<i>Сохрани его в избранное или убери из списка.</i>",
-                parse_mode=ParseMode.HTML,
-                reply_markup=controls,
-            )
+        try:
+            await asyncio.sleep(0.25)
+            if len(rest) == 1:
+                await bot.send_photo(chat_id=chat_id, photo=rest[0])
+            else:
+                await bot.send_media_group(
+                    chat_id=chat_id,
+                    media=[InputMediaPhoto(media=photo) for photo in rest],
+                )
+        except Exception as exc:
+            # The main listing + favorite action are already delivered; an
+            # unavailable extra image must not make poller resend the listing.
+            log.warning("extra ad photos failed chat_id=%s: %s", chat_id, exc)
 
     async def _deliver() -> None:
         if include_photos and photos:
@@ -514,32 +538,38 @@ async def _process_user(
         device_key = ad_device_key(ad)
         price = ad.get("price")
         cache_key = f"{source}:{device_key}" if device_key else ""
-        market_avg = market_cache.get(cache_key) if device_key else None
-        if is_vip and device_key and market_avg is None:
-            market_avg = avg_market_price(device_key, source=source)
-            market_cache[cache_key] = market_avg
+        market_avg = None
+        if device_key:
+            if cache_key not in market_cache:
+                market_cache[cache_key] = await asyncio.to_thread(
+                    avg_market_price, device_key, source=source
+                )
+            market_avg = market_cache[cache_key]
 
-        below_market = feed_mode == "below_market"
-        if (
-            is_vip
-            and not below_market
-            and feed_mode != "ideal"
-            and market_avg
-            and isinstance(price, int)
-            and price < int(market_avg * MARKET_DISCOUNT_THRESHOLD)
-        ):
-            below_market = True
+        # Labels belong to the actual numeric price comparison, not to the
+        # selected VIP mode. A negotiable listing has no comparable price and
+        # must never be shown as "below market".
+        below_market = bool(
+            market_avg
+            and isinstance(price, (int, float))
+            and not isinstance(price, bool)
+            and price > 0
+            and price < market_avg * MARKET_DISCOUNT_THRESHOLD
+        )
 
         ok, deactivated = await _send_ad(
             bot,
             chat_id,
             ad,
-            market_avg_price=market_avg if is_vip else None,
+            market_avg_price=market_avg,
             below_market=below_market,
             ideal_feed=ideal_mode,
+            negotiable_feed=is_vip and feed_mode == "negotiable",
+            show_market_average=is_vip,
             include_photos=is_vip,
             compact=not is_vip,
             country=str(user.get("country") or "by").strip().lower(),
+            is_vip=is_vip,
         )
         if ok:
             delivered_count += 1
@@ -862,6 +892,7 @@ async def load_all_vip_ads_now(bot: Bot, user: dict) -> int:
                         bot, chat_id, ad, market_avg_price=market_avg,
                         include_photos=True, compact=False,
                         country=str(user.get("country") or "by").strip().lower(),
+                        is_vip=True,
                     )
                     if ok:
                         delivered += 1
@@ -871,18 +902,135 @@ async def load_all_vip_ads_now(bot: Bot, user: dict) -> int:
                         increment_sent(chat_id)
                     elif deactivated:
                         break
-                    # Одна карточка может породить несколько Telegram-сообщений
-                    # (альбом + кнопка избранного), поэтому держим безопасную паузу.
+                    # Карточка может сопровождаться дополнительным альбомом фото.
                     await asyncio.sleep(1.05)
                 return delivered
+
+
+async def _send_vip_lifecycle(bot: Bot) -> None:
+    """Send 8/4/2/1h reminders once per subscription and one lifetime 50% offer."""
+    now = int(time.time())
+    active = await asyncio.to_thread(get_vip_expiring_users, now=now, within_seconds=8 * 3600)
+    for user in active:
+        chat_id = int(user["chat_id"])
+        vip_until = int(user["vip_until"])
+        remaining = vip_until - now
+        for hours in VIP_REMINDER_HOURS:
+            boundary = int(hours) * 3600
+            if boundary - VIP_REMINDER_WINDOW_SECONDS <= remaining <= boundary:
+                event_key = f"reminder_{int(hours)}h"
+                claimed = await asyncio.to_thread(claim_vip_lifecycle_event, chat_id, vip_until, event_key)
+                if not claimed:
+                    continue
+                text = (
+                    "💎 <b>Твой Kufi VIP ещё активен</b>\n\n"
+                    f"До окончания осталось около <b>{hours} ч.</b>\n"
+                    "Продли доступ заранее, чтобы сохранить расширенные модели, фотографии и режимы поиска."
+                )
+                markup = InlineKeyboardMarkup(inline_keyboard=[[
+                    InlineKeyboardButton(text="Посмотреть тарифы", callback_data="nav:vip:plans")
+                ]]) if ROLLYPAY_ENABLED else None
+                sent = False
+                try:
+                    await bot.send_message(chat_id, text, parse_mode=ParseMode.HTML, reply_markup=markup)
+                    sent = True
+                except TelegramForbiddenError:
+                    await asyncio.to_thread(set_active, chat_id, False)
+                    sent = True  # blocked account: do not retry an undeliverable reminder
+                except Exception as exc:
+                    log_exception(log, "vip reminder failed chat_id=%s hours=%s: %s", chat_id, hours, exc)
+                finally:
+                    await asyncio.to_thread(complete_vip_lifecycle_event, chat_id, vip_until, event_key, sent=sent)
+
+    if not ROLLYPAY_ENABLED:
+        return
+    candidates = await asyncio.to_thread(get_expired_vip_offer_candidates, limit=100)
+    for user in candidates:
+        chat_id = int(user["chat_id"])
+        expired_at = int(user["vip_until"])
+        claimed = await asyncio.to_thread(claim_vip_discount_offer, chat_id, expired_at)
+        if not claimed:
+            continue
+        discounted_plan = get_vip_plan("month_discount50") or {"usd": 1.5}
+        local_price = format_vip_plan_price(
+            discounted_plan["usd"], country=str(user.get("country") or "by")
+        )
+        text = (
+            "🎁 <b>Спасибо, что был с Kufi VIP!</b>\n\n"
+            "Твой VIP-доступ завершился. Для возвращения доступна персональная скидка <b>50% на 30 дней</b>.\n"
+            f"Стоимость по предложению: <b>{local_price}</b>.\n\n"
+            "Это одноразовое предложение для аккаунта. Обычный поиск продолжит работать и без VIP."
+        )
+        markup = InlineKeyboardMarkup(inline_keyboard=[[
+            InlineKeyboardButton(text="Вернуть VIP со скидкой 50%", callback_data="vip:discount50")
+        ]])
+        sent = False
+        try:
+            await bot.send_message(chat_id, text, parse_mode=ParseMode.HTML, reply_markup=markup)
+            sent = True
+        except TelegramForbiddenError:
+            await asyncio.to_thread(set_active, chat_id, False)
+            sent = True  # blocked account: do not retry an undeliverable offer
+        except Exception as exc:
+            log_exception(log, "vip discount offer failed chat_id=%s: %s", chat_id, exc)
+        finally:
+            await asyncio.to_thread(complete_vip_discount_offer, chat_id, sent=sent)
+
+
+async def _verify_saved_favorites(bot: Bot) -> None:
+    """Remove a Kufar favorite only after two explicit unavailable responses."""
+    now = int(time.time())
+    rows = await asyncio.to_thread(
+        get_favorites_to_verify,
+        older_than=now - FAVORITE_VERIFY_INTERVAL_SECONDS,
+        limit=FAVORITE_VERIFY_BATCH_SIZE,
+    )
+    targets = [row for row in rows if row.get("source") == SOURCE_KUFAR]
+    if not targets:
+        return
+    timeout = aiohttp.ClientTimeout(total=15, connect=8)
+    async with aiohttp.ClientSession(headers=DEFAULT_HEADERS, timeout=timeout) as session:
+        semaphore = asyncio.Semaphore(3)
+
+        async def verify(row: dict) -> tuple[dict, bool | None]:
+            async with semaphore:
+                result = await check_listing_availability(session, row["link"])
+                return row, result
+
+        results = await asyncio.gather(*(verify(row) for row in targets), return_exceptions=True)
+    for item in results:
+        if isinstance(item, Exception):
+            log.warning("favorite verification failed: %s", item)
+            continue
+        row, availability = item
+        removed = await asyncio.to_thread(
+            record_favorite_availability,
+            row["source"], row["link"], available=availability,
+        )
+        for entry in removed:
+            chat_id = int(entry["chat_id"])
+            title = escape(str(entry.get("title") or "Объявление")[:120])
+            try:
+                await bot.send_message(
+                    chat_id,
+                    f"🧹 <b>Избранное обновлено</b>\n\nОбъявление «{title}» больше недоступно на Kufar и удалено из избранного. Это не обязательно означает, что оно продано.",
+                    parse_mode=ParseMode.HTML,
+                )
+            except TelegramForbiddenError:
+                await asyncio.to_thread(set_active, chat_id, False)
+            except Exception as exc:
+                log_exception(log, "favorite removal notice failed chat_id=%s: %s", chat_id, exc)
 
 async def poller(bot: Bot) -> None:
     # Тяжёлые операции (expire/prune) не обязательно делать каждый цикл.
     # Это снижает нагрузку на SQLite при большом количестве пользователей.
     last_expire_at = 0.0
+    last_lifecycle_at = 0.0
     last_prune_at = 0.0
-    expire_every_s = max(60.0, CHECK_INTERVAL)  # не чаще раза в минуту
-    prune_every_s = max(600.0, CHECK_INTERVAL * 10)  # примерно раз в 10 минут
+    last_favorite_verify_at = 0.0
+    lifecycle_every_s = max(60.0, CHECK_INTERVAL)
+    expire_every_s = max(60.0, CHECK_INTERVAL)
+    prune_every_s = max(600.0, CHECK_INTERVAL * 10)
 
     while True:
         users: list[dict] = []
@@ -891,8 +1039,23 @@ async def poller(bot: Bot) -> None:
             if now - last_expire_at >= expire_every_s:
                 expired = await asyncio.to_thread(expire_all_vip)
                 last_expire_at = now
-                if expired:
+                if expired and not ROLLYPAY_ENABLED:
                     await _notify_vip_expired(bot, expired)
+
+            if now - last_lifecycle_at >= lifecycle_every_s:
+                try:
+                    await _send_vip_lifecycle(bot)
+                except Exception:
+                    log_exception(log, "VIP lifecycle processing failed")
+                finally:
+                    last_lifecycle_at = now
+
+            if now - last_favorite_verify_at >= FAVORITE_VERIFY_INTERVAL_SECONDS:
+                try:
+                    await _verify_saved_favorites(bot)
+                except Exception:
+                    log_exception(log, "favorite verification pass failed")
+                last_favorite_verify_at = now
 
             if now - last_prune_at >= prune_every_s:
                 pruned = await asyncio.to_thread(prune_price_tables)

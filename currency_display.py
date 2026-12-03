@@ -106,71 +106,72 @@ def format_triple_price(
     return f"{_fmt_byn(byn)} · {_fmt_usd(usd)} · {_fmt_rub(rub)}"
 
 
+def _fmt_usd_decimal(value: int | float | Decimal) -> str:
+    amount = Decimal(str(value)).quantize(Decimal("0.01"))
+    if amount == amount.to_integral():
+        return f"${int(amount)}"
+    return f"${amount:.2f}"
+
+
 def format_vip_plan_price(
-    usd: int | float,
+    usd: int | float | Decimal,
     *,
     country: str | None = None,
     short: bool = False,
 ) -> str:
-    """Цена VIP-тарифа из USD: порядок валют по стране (BY → Br первым)."""
-    usd_i = max(0, int(usd))
-    if usd_i <= 0:
-        return "договорная"
-    byn, _, rub = _triple_from_usd(usd_i)
-    usd_s = f"${usd_i}"
-    byn_s = _fmt_byn(byn, approx=True)
-    rub_s = _fmt_rub(rub, approx=True)
+    """Approximate local display price + USD source price. Payment itself stays with provider."""
+    amount = max(Decimal("0"), Decimal(str(usd)))
+    if amount <= 0:
+        return "—"
+    usd_s = _fmt_usd_decimal(amount)
     raw_country = str(country or "").strip().lower()
     if raw_country == "kz":
-        local = _fmt_kzt(_ceil_money(usd_i * KZT_PER_USD), approx=True)
-        return f"{local} · {usd_s}" if short else f"{local} · {usd_s}"
+        local = _fmt_kzt(_ceil_money(float(amount) * KZT_PER_USD), approx=True)
+        return f"{local} · {usd_s}"
     if raw_country == "ua":
-        local = _fmt_uah(_ceil_money(usd_i * UAH_PER_USD), approx=True)
-        return f"{local} · {usd_s}" if short else f"{local} · {usd_s}"
+        local = _fmt_uah(_ceil_money(float(amount) * UAH_PER_USD), approx=True)
+        return f"{local} · {usd_s}"
     c = normalize_country(country)
+    byn = _ceil_money(float(amount) / BYN_TO_USD) if BYN_TO_USD > 0 else 0
+    rub = _ceil_money(float(amount) / RUB_TO_USD) if RUB_TO_USD > 0 else 0
+    byn_s = _fmt_byn(byn, approx=True)
+    rub_s = _fmt_rub(rub, approx=True)
+    # VIP catalog is intentionally simple: show only the user's local
+    # currency and USD. RollyPay's exact RUB charge is displayed at checkout.
     if c == COUNTRY_RU:
-        if short:
-            return f"{usd_s} · {rub_s}"
-        return f"{rub_s} · {usd_s} · {byn_s}"
-    if short:
-        return f"{byn_s} · {usd_s}"
-    return f"{byn_s} · {usd_s} · {rub_s}"
-
+        return f"{rub_s} · {usd_s}"
+    return f"{byn_s} · {usd_s}"
 
 def format_vip_checkout_price(
-    usd: int | float | None,
+    usd: int | float | Decimal | None,
     amount_rub: str | Decimal | float | None,
     *,
     country: str | None = None,
 ) -> str:
-    """Сумма на экране оплаты: точные ₽ списания + примерные Br/$ по стране."""
+    """Displays provider's exact RUB charge and approximate local/USD equivalent."""
     try:
         rub_f = float(amount_rub) if amount_rub is not None and str(amount_rub) != "" else 0.0
     except (TypeError, ValueError):
         rub_f = 0.0
     rub_txt = f"{rub_f:g} ₽" if rub_f > 0 else ""
-    usd_i = int(usd) if usd is not None else 0
-    byn, _, rub_approx = _triple_from_usd(usd_i) if usd_i > 0 else (0, 0, 0)
-    usd_s = f"${usd_i}" if usd_i > 0 else ""
+    amount = Decimal(str(usd)) if usd is not None else Decimal("0")
+    amount = max(Decimal("0"), amount)
+    usd_s = _fmt_usd_decimal(amount) if amount > 0 else ""
+    byn = _ceil_money(float(amount) / BYN_TO_USD) if amount > 0 and BYN_TO_USD > 0 else 0
+    rub_approx = _ceil_money(float(amount) / RUB_TO_USD) if amount > 0 and RUB_TO_USD > 0 else 0
     byn_s = _fmt_byn(byn, approx=True) if byn > 0 else ""
     raw_country = str(country or "").strip().lower()
     if raw_country == "kz":
-        parts = []
-        if rub_txt:
-            # Сумма списания у платёжного провайдера остаётся в RUB, рядом даём местный эквивалент и USD.
-            parts.append(rub_txt)
-        if usd_i > 0:
-            parts.append(f"{_fmt_kzt(_ceil_money(usd_i * KZT_PER_USD), approx=True)} · ${usd_i}")
+        parts = [rub_txt] if rub_txt else []
+        if amount > 0:
+            parts.append(f"{_fmt_kzt(_ceil_money(float(amount) * KZT_PER_USD), approx=True)} · {usd_s}")
         return " · ".join(parts) if parts else "—"
     if raw_country == "ua":
-        parts = []
-        if rub_txt:
-            parts.append(rub_txt)
-        if usd_i > 0:
-            parts.append(f"{_fmt_uah(_ceil_money(usd_i * UAH_PER_USD), approx=True)} · ${usd_i}")
+        parts = [rub_txt] if rub_txt else []
+        if amount > 0:
+            parts.append(f"{_fmt_uah(_ceil_money(float(amount) * UAH_PER_USD), approx=True)} · {usd_s}")
         return " · ".join(parts) if parts else "—"
     c = normalize_country(country)
-
     parts: list[str] = []
     if c == COUNTRY_RU:
         if rub_txt:
@@ -191,3 +192,4 @@ def format_vip_checkout_price(
         elif rub_approx > 0:
             parts.append(_fmt_rub(rub_approx, approx=True))
     return " · ".join(parts) if parts else "—"
+

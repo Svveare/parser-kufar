@@ -5,7 +5,7 @@ from unittest.mock import patch
 from bot_ui import (
     avito_city_screen_text, city_keyboard, country_keyboard, home_keyboard, home_text,
     location_keyboard, location_screen_text, price_screen_text, settings_keyboard,
-    settings_screen_text,
+    settings_screen_text, vip_keyboard, vip_text,
 )
 from handlers.goods_ui import (
     _goods_categories_keyboard,
@@ -95,6 +95,20 @@ class HomeUiTests(unittest.TestCase):
         self.assertEqual(country_keyboard(user, onboarding=True).inline_keyboard[-1][0].callback_data, "nav:home")
         self.assertEqual(city_keyboard(user, onboarding=True).inline_keyboard[-1][0].callback_data, "nav:home")
         self.assertEqual(city_keyboard(user).inline_keyboard[-1][0].callback_data, "nav:location")
+
+    def test_vip_negotiable_mode_is_visible_and_selectable(self):
+        user = {
+            "role": "vip",
+            "vip_feed_mode": "negotiable",
+            "country": "by",
+            "keywords": ["iphone 15"],
+        }
+        keyboard = vip_keyboard(user)
+        buttons = [button for row in keyboard.inline_keyboard for button in row]
+        selected = next(button for button in buttons if button.callback_data == "nav:vipf:negotiable")
+        self.assertIn("Договорная", selected.text)
+        self.assertIn("✓", selected.text)
+        self.assertIn("Договорная цена", vip_text(user))
 
 
 class ModelLabelTests(unittest.TestCase):

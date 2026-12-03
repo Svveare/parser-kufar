@@ -174,19 +174,21 @@ class AvitoDeliveryTests(unittest.IsolatedAsyncioTestCase):
             "photo_urls": [],
         }
         bot = AsyncMock()
-        with patch("poller.has_seen_any", return_value=False):
-            with patch("poller.seen_links_for", return_value=set()):
-                with patch("poller._send_ad", new_callable=AsyncMock) as send:
-                    with patch("poller.mark_seen") as mark_seen:
-                        with patch("poller.increment_sent") as increment_sent:
-                            send.return_value = (True, False)
-                            delivered = await _process_user(
-                                bot,
-                                user,
-                                [ad],
-                                {},
-                                matched=[ad],
-                            )
+        with patch("poller.favorite_links", return_value=set()):
+            with patch("poller.has_seen_any", return_value=False):
+                with patch("poller.seen_links_for", return_value=set()):
+                    with patch("poller.avg_market_price", return_value=None):
+                        with patch("poller._send_ad", new_callable=AsyncMock) as send:
+                            with patch("poller.mark_seen") as mark_seen:
+                                with patch("poller.increment_sent") as increment_sent:
+                                    send.return_value = (True, False)
+                                    delivered = await _process_user(
+                                        bot,
+                                        user,
+                                        [ad],
+                                        {},
+                                        matched=[ad],
+                                    )
 
         self.assertEqual(delivered, 1)
         send.assert_awaited_once()

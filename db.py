@@ -128,7 +128,8 @@ _USER_SELECT = (
     "poll_last_vip, poll_last_regular, city, product_category, "
     "city_rgn, city_ar, city_label, country, primary_source, "
     "avito_city_id, avito_region_id, avito_city_label, "
-    "poll_last_avito_vip, poll_last_avito_regular, condition_filter"
+    "poll_last_avito_vip, poll_last_avito_regular, condition_filter, "
+    "vip_trial_claimed_at, vip_discount_offer_sent_at, vip_last_expired_at, support_last_message_at"
 )
 
 def _row_to_user(row: tuple) -> dict:
@@ -171,6 +172,10 @@ def _row_to_user(row: tuple) -> dict:
         "poll_last_avito_vip": int(row[25] or 0) if len(row) > 25 else 0,
         "poll_last_avito_regular": int(row[26] or 0) if len(row) > 26 else 0,
         "condition_filter": (row[27] or "any") if len(row) > 27 else "any",
+        "vip_trial_claimed_at": int(row[28] or 0) if len(row) > 28 else 0,
+        "vip_discount_offer_sent_at": int(row[29] or 0) if len(row) > 29 else 0,
+        "vip_last_expired_at": int(row[30] or 0) if len(row) > 30 else 0,
+        "support_last_message_at": int(row[31] or 0) if len(row) > 31 else 0,
     }
 
 
@@ -518,11 +523,25 @@ def init_db() -> None:
         _execute(
             "ALTER TABLE users ADD COLUMN poll_last_avito_regular INTEGER NOT NULL DEFAULT 0"
         )
+    cols = _table_columns("users")
+    for column in ("vip_trial_claimed_at", "vip_discount_offer_sent_at", "vip_last_expired_at", "support_last_message_at"):
+        if column not in cols:
+            _execute(f"ALTER TABLE users ADD COLUMN {column} INTEGER NOT NULL DEFAULT 0")
+    favorite_cols = _table_columns("favorites")
+    if "unavailable_checks" not in favorite_cols:
+        _execute("ALTER TABLE favorites ADD COLUMN unavailable_checks INTEGER NOT NULL DEFAULT 0")
+    if "last_checked_at" not in favorite_cols:
+        _execute("ALTER TABLE favorites ADD COLUMN last_checked_at INTEGER NOT NULL DEFAULT 0")
     _executescript(
         """
         CREATE INDEX IF NOT EXISTS idx_market_prices_lookup
             ON market_prices(device_key, source, sent_at);
-
+        CREATE INDEX IF NOT EXISTS idx_favorites_verify
+            ON favorites(source, last_checked_at, link);
+        CREATE INDEX IF NOT EXISTS idx_users_vip_expiry
+            ON users(role, vip_until);
+        CREATE INDEX IF NOT EXISTS idx_users_vip_offer
+            ON users(role, vip_discount_offer_sent_at, vip_last_expired_at);
         CREATE TABLE IF NOT EXISTS referrals (
             referred_chat_id  INTEGER PRIMARY KEY,
             referrer_chat_id  INTEGER NOT NULL,
@@ -547,6 +566,19 @@ def init_db() -> None:
             ON vip_payments(payment_id) WHERE payment_id IS NOT NULL AND payment_id != '';
         CREATE INDEX IF NOT EXISTS idx_vip_payments_status ON vip_payments(status);
         CREATE INDEX IF NOT EXISTS idx_vip_payments_chat ON vip_payments(chat_id);
+        CREATE INDEX IF NOT EXISTS idx_vip_payments_sales ON vip_payments(status, plan);
+
+        CREATE TABLE IF NOT EXISTS vip_lifecycle_events (
+            chat_id INTEGER NOT NULL,
+            vip_until INTEGER NOT NULL,
+            event_key TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'pending',
+            updated_at INTEGER NOT NULL DEFAULT 0,
+            sent_at INTEGER,
+            PRIMARY KEY(chat_id, vip_until, event_key)
+        );
+        CREATE INDEX IF NOT EXISTS idx_vip_lifecycle_pending
+            ON vip_lifecycle_events(status, updated_at);
         """
     )
     _backfill_referral_codes()
@@ -669,7 +701,7 @@ def get_user(chat_id: int) -> Optional[dict]:
     if user.get("role") == "vip" and 0 < int(user.get("vip_until") or 0) < now:
         kw_csv, memory = _regular_search_limits_sql(user.get("keywords"))
         _execute(
-            "UPDATE users SET role = 'regular', vip_until = 0, vip_feed_mode = 'normal', "
+            "UPDATE users SET role = 'regular', vip_last_expired_at = vip_until, vip_until = 0, vip_feed_mode = 'normal', "
             "keywords = ?, memory_volumes = ? WHERE chat_id = ?",
             (kw_csv, memory, chat_id),
         )
@@ -1203,22 +1235,93 @@ def update_favorite_price(chat_id: int, source: str, ad: dict) -> dict | None:
     }
 
 
-def market_price_stats(device_key: str, *, source: str = SOURCE_KUFAR) -> dict[str, int]:
-    """Статистика за период хранения: выборка, минимум, медиана, среднее, максимум."""
+def _robust_price_sample(values: list[int]) -> list[int]:
+    """Return a stable sample, trimming extreme asks before calculating the median.
+
+    Median is the public market reference. IQR fences handle asymmetric tails;
+    a broad median-relative guard catches a pair of coordinated joke prices that
+    can inflate Q3. The guard is deliberately wide to avoid deleting ordinary
+    variation between phone conditions.
+    """
     import statistics
+
+    cleaned = sorted(
+        int(v) for v in values
+        if isinstance(v, (int, float)) and not isinstance(v, bool) and int(v) > 0
+    )
+    if len(cleaned) < 5:
+        return cleaned
+
+    def percentile(items: list[int], fraction: float) -> float:
+        pos = (len(items) - 1) * fraction
+        low = int(pos)
+        high = min(len(items) - 1, low + 1)
+        part = pos - low
+        return items[low] * (1 - part) + items[high] * part
+
+    center = float(statistics.median(cleaned))
+    # Broad guard only removes values far outside a plausible range around the
+    # median. It is not a discount filter and never changes displayed prices.
+    ratio_low = center * 0.40
+    ratio_high = center * 2.50
+    guarded = [v for v in cleaned if ratio_low <= v <= ratio_high]
+    if len(guarded) >= 3:
+        cleaned = guarded
+
+    if len(cleaned) >= 5:
+        q1 = percentile(cleaned, 0.25)
+        q3 = percentile(cleaned, 0.75)
+        iqr = max(0.0, q3 - q1)
+        if iqr > 0:
+            low = max(1.0, q1 - 1.5 * iqr)
+            high = q3 + 1.5 * iqr
+            trimmed = [v for v in cleaned if low <= v <= high]
+            if len(trimmed) >= 3:
+                cleaned = trimmed
+
+    # MAD provides a second independent check for a narrow cluster with a
+    # stray high/low observation. If MAD is zero, IQR/ratio checks above suffice.
+    if len(cleaned) >= 7:
+        median = float(statistics.median(cleaned))
+        deviations = [abs(v - median) for v in cleaned]
+        mad = float(statistics.median(deviations))
+        if mad > 0:
+            robust_limit = 3.5 * 1.4826 * mad
+            mad_trimmed = [v for v in cleaned if abs(v - median) <= robust_limit]
+            if len(mad_trimmed) >= 3:
+                cleaned = mad_trimmed
+
+    return cleaned if len(cleaned) >= 3 else sorted(
+        int(v) for v in values
+        if isinstance(v, (int, float)) and not isinstance(v, bool) and int(v) > 0
+    )
+
+
+def market_price_stats(device_key: str, *, source: str = SOURCE_KUFAR) -> dict[str, int]:
+    """Robust price statistics. Typical price is a median after outlier removal."""
+    import statistics
+
     cutoff = _price_retention_cutoff()
     src = normalize_primary_source(source)
     cur = _execute(
         "SELECT price FROM market_prices WHERE device_key=? AND source=? AND sent_at>=? AND price>0 ORDER BY price",
         (str(device_key), src, cutoff),
     )
-    values = [int(row[0]) for row in cur.fetchall()]
+    raw_values = [int(row[0]) for row in cur.fetchall()]
+    values = _robust_price_sample(raw_values)
     if not values:
-        return {"count": 0, "min": 0, "median": 0, "avg": 0, "max": 0}
+        return {"count": 0, "usable_count": 0, "outlier_count": 0, "min": 0, "median": 0, "avg": 0, "max": 0}
+    median = int(round(statistics.median(values)))
+    # The field name stays avg for backward compatibility; it is now a trimmed mean.
+    trimmed_mean = int(round(statistics.fmean(values)))
     return {
-        "count": len(values), "min": values[0],
-        "median": int(statistics.median(values)),
-        "avg": int(round(statistics.fmean(values))), "max": values[-1],
+        "count": len(raw_values),
+        "usable_count": len(values),
+        "outlier_count": max(0, len(raw_values) - len(values)),
+        "min": min(values),
+        "median": median,
+        "avg": trimmed_mean,
+        "max": max(values),
     }
 
 
@@ -1279,21 +1382,17 @@ def prune_unknown_market_prices() -> int:
 
 
 def avg_market_price(device_key: str, *, source: str = SOURCE_KUFAR) -> int | None:
-    cutoff = _price_retention_cutoff()
-    src = normalize_primary_source(source)
-    cur = _execute(
-        "SELECT AVG(price) FROM market_prices WHERE device_key = ? AND source = ? AND sent_at >= ?",
-        (device_key, src, cutoff),
-    )
-    row = cur.fetchone()
-    avg_value = row[0] if row else None
-    if avg_value is None:
+    """Backward-compatible name; returns robust typical price (median), not raw mean."""
+    stats = market_price_stats(device_key, source=source)
+    # Below-market labels are a purchasing signal: require at least five
+    # comparable observations after trimming, not merely three noisy asks.
+    if int(stats.get("usable_count") or 0) < 5:
         return None
-    return int(avg_value)
+    return int(stats.get("median") or 0) or None
 
 
 def update_vip_feed_mode(chat_id: int, mode: str) -> None:
-    if mode not in ("normal", "below_market", "exchange", "ideal"):
+    if mode not in ("normal", "below_market", "exchange", "ideal", "negotiable"):
         return
     _execute(
         "UPDATE users SET vip_feed_mode = ? WHERE chat_id = ? AND role = 'vip'",
@@ -1338,7 +1437,7 @@ def set_vip(chat_id: int, *, days: int = VIP_SUBSCRIPTION_DAYS) -> None:
     else:
         vip_until = now + add_seconds
     _execute(
-        "UPDATE users SET role = 'vip', vip_until = ? WHERE chat_id = ?",
+        "UPDATE users SET role = 'vip', vip_until = ?, vip_last_expired_at = 0 WHERE chat_id = ?",
         (vip_until, chat_id),
     )
 
@@ -1578,7 +1677,7 @@ def revoke_vip(chat_id: int) -> None:
     max_price, _default_kw, _memory = _regular_defaults_sql_values()
     kw_csv, memory = _regular_search_limits_sql((user or {}).get("keywords"))
     _execute(
-        "UPDATE users SET role = 'regular', vip_until = 0, vip_feed_mode = 'normal', "
+        "UPDATE users SET role = 'regular', vip_until = 0, vip_last_expired_at = 0, vip_feed_mode = 'normal', "
         "max_price = ?, keywords = ?, memory_volumes = ? "
         "WHERE chat_id = ?",
         (max_price, kw_csv, memory, chat_id),
@@ -1607,12 +1706,191 @@ def expire_all_vip() -> list[int]:
         keywords = [k.strip() for k in raw_kw.split(",") if k.strip()]
         kw_csv, memory = _regular_search_limits_sql(keywords)
         _execute(
-            "UPDATE users SET role = 'regular', vip_until = 0, vip_feed_mode = 'normal', "
+            "UPDATE users SET role = 'regular', vip_last_expired_at = vip_until, vip_until = 0, vip_feed_mode = 'normal', "
             "keywords = ?, memory_volumes = ? WHERE chat_id = ?",
             (kw_csv, memory, chat_id),
         )
         expired.append(chat_id)
     return expired
+
+
+def claim_vip_trial(chat_id: int, *, days: int = 1) -> int | None:
+    """Atomically grant the one-time trial; None means already used or VIP is active."""
+    now = int(time.time())
+    vip_until = now + max(1, int(days)) * 86400
+    with _db_lock:
+        conn.execute("BEGIN IMMEDIATE")
+        try:
+            cur = conn.execute(
+                "UPDATE users SET role='vip', vip_until=?, vip_feed_mode='normal', vip_trial_claimed_at=? "
+                "WHERE chat_id=? AND COALESCE(vip_trial_claimed_at,0)=0 "
+                "AND NOT (role='vip' AND vip_until>?)",
+                (vip_until, now, int(chat_id), now),
+            )
+            conn.execute("COMMIT")
+            return vip_until if cur.rowcount > 0 else None
+        except Exception:
+            conn.execute("ROLLBACK")
+            raise
+
+
+def get_vip_expiring_users(*, now: int | None = None, within_seconds: int = 8 * 3600) -> list[dict]:
+    current = int(now or time.time())
+    cur = _execute(
+        "SELECT chat_id, vip_until, country FROM users WHERE role='vip' AND vip_until>? AND vip_until<=?",
+        (current, current + max(1, int(within_seconds))),
+    )
+    return [{"chat_id": int(r[0]), "vip_until": int(r[1]), "country": r[2] or COUNTRY_BY} for r in cur.fetchall()]
+
+
+def claim_vip_lifecycle_event(chat_id: int, vip_until: int, event_key: str) -> bool:
+    """Claim a reminder event once; stale in-flight claims can be retried after 10 minutes."""
+    now = int(time.time())
+    with _db_lock:
+        conn.execute("BEGIN IMMEDIATE")
+        try:
+            conn.execute(
+                "INSERT OR IGNORE INTO vip_lifecycle_events(chat_id,vip_until,event_key,status,updated_at) VALUES(?,?,?,'pending',?)",
+                (int(chat_id), int(vip_until), str(event_key), now),
+            )
+            cur = conn.execute(
+                "UPDATE vip_lifecycle_events SET status='sending', updated_at=? "
+                "WHERE chat_id=? AND vip_until=? AND event_key=? "
+                "AND (status='pending' OR (status='sending' AND updated_at<?))",
+                (now, int(chat_id), int(vip_until), str(event_key), now - 600),
+            )
+            conn.execute("COMMIT")
+            return cur.rowcount > 0
+        except Exception:
+            conn.execute("ROLLBACK")
+            raise
+
+
+def complete_vip_lifecycle_event(chat_id: int, vip_until: int, event_key: str, *, sent: bool) -> None:
+    now = int(time.time())
+    _execute(
+        "UPDATE vip_lifecycle_events SET status=?, updated_at=?, sent_at=? WHERE chat_id=? AND vip_until=? AND event_key=?",
+        ("sent" if sent else "pending", now if sent else 0, now if sent else None, int(chat_id), int(vip_until), str(event_key)),
+    )
+
+
+def get_expired_vip_offer_candidates(*, limit: int = 100) -> list[dict]:
+    cur = _execute(
+        "SELECT chat_id, vip_last_expired_at, country FROM users "
+        "WHERE role!='vip' AND vip_last_expired_at>0 AND "
+        "(vip_discount_offer_sent_at=0 OR (vip_discount_offer_sent_at<0 AND vip_discount_offer_sent_at>?)) "
+        "ORDER BY vip_last_expired_at DESC LIMIT ?",
+        (-(int(time.time()) - 600), max(1, int(limit))),
+    )
+    return [{"chat_id": int(r[0]), "vip_until": int(r[1]), "country": r[2] or COUNTRY_BY} for r in cur.fetchall()]
+
+
+def claim_vip_discount_offer(chat_id: int, vip_until: int) -> bool:
+    """One lifetime 50%-offer per account; reservation can be retried after a crash."""
+    now = int(time.time())
+    cur = _execute(
+        "UPDATE users SET vip_discount_offer_sent_at=? "
+        "WHERE chat_id=? AND role!='vip' AND vip_last_expired_at=? "
+        "AND (vip_discount_offer_sent_at=0 OR (vip_discount_offer_sent_at<0 AND vip_discount_offer_sent_at>?))",
+        (-now, int(chat_id), int(vip_until), -(now - 600)),
+    )
+    return cur.rowcount > 0
+
+
+def complete_vip_discount_offer(chat_id: int, *, sent: bool) -> None:
+    """Finalize a delivered offer; failed sends remain retryable after the claim timeout."""
+    if not sent:
+        return
+    now = int(time.time())
+    _execute(
+        "UPDATE users SET vip_discount_offer_sent_at=? WHERE chat_id=? AND vip_discount_offer_sent_at<0",
+        (now, int(chat_id)),
+    )
+
+
+def consume_support_cooldown(chat_id: int, *, cooldown_seconds: int = 3600) -> tuple[bool, int]:
+    now = int(time.time())
+    cooldown = max(60, int(cooldown_seconds))
+    with _db_lock:
+        conn.execute("BEGIN IMMEDIATE")
+        try:
+            cur = conn.execute(
+                "UPDATE users SET support_last_message_at=? WHERE chat_id=? "
+                "AND (support_last_message_at=0 OR support_last_message_at<=?)",
+                (now, int(chat_id), now - cooldown),
+            )
+            if cur.rowcount > 0:
+                remaining = 0
+            else:
+                row = conn.execute("SELECT support_last_message_at FROM users WHERE chat_id=?", (int(chat_id),)).fetchone()
+                last = int(row[0] or 0) if row else now
+                remaining = max(1, cooldown - (now - last))
+            conn.execute("COMMIT")
+            return cur.rowcount > 0, remaining
+        except Exception:
+            conn.execute("ROLLBACK")
+            raise
+
+
+def release_support_cooldown(chat_id: int) -> None:
+    _execute("UPDATE users SET support_last_message_at=0 WHERE chat_id=?", (int(chat_id),))
+
+
+def get_favorites_to_verify(*, older_than: int, limit: int = 12) -> list[dict]:
+    cur = _execute(
+        "SELECT source, link, MIN(last_checked_at) AS checked_at FROM favorites "
+        "WHERE source=? AND last_checked_at<=? GROUP BY source,link ORDER BY checked_at ASC LIMIT ?",
+        (SOURCE_KUFAR, int(older_than), max(1, int(limit))),
+    )
+    return [{"source": str(r[0]), "link": str(r[1]), "last_checked_at": int(r[2] or 0)} for r in cur.fetchall()]
+
+
+def record_favorite_availability(source: str, link: str, *, available: bool | None) -> list[dict]:
+    """Only definitive 404/removed states count. Two confirmations remove a saved listing."""
+    src = normalize_primary_source(source)
+    now = int(time.time())
+    if available is None:
+        _execute("UPDATE favorites SET last_checked_at=? WHERE source=? AND link=?", (now, src, link))
+        return []
+    if available:
+        _execute(
+            "UPDATE favorites SET last_checked_at=?, unavailable_checks=0 WHERE source=? AND link=?",
+            (now, src, link),
+        )
+        return []
+    _execute(
+        "UPDATE favorites SET last_checked_at=?, unavailable_checks=unavailable_checks+1 WHERE source=? AND link=?",
+        (now, src, link),
+    )
+    cur = _execute(
+        "SELECT chat_id,title FROM favorites WHERE source=? AND link=? AND unavailable_checks>=2",
+        (src, link),
+    )
+    removed = [{"chat_id": int(r[0]), "title": str(r[1] or "Объявление")} for r in cur.fetchall()]
+    if removed:
+        _execute("DELETE FROM favorites WHERE source=? AND link=? AND unavailable_checks>=2", (src, link))
+    return removed
+
+
+def get_pending_discount_payment(chat_id: int) -> dict[str, Any] | None:
+    cur = _execute(
+        f"{_VIP_PAYMENT_SELECT} WHERE chat_id=? AND plan='month_discount50' AND status='pending' ORDER BY created_at DESC LIMIT 1",
+        (int(chat_id),),
+    )
+    return _vip_payment_row(cur.fetchone())
+
+
+def get_vip_discount_offer_sent_at(chat_id: int) -> int:
+    cur = _execute("SELECT vip_discount_offer_sent_at FROM users WHERE chat_id=?", (int(chat_id),))
+    row = cur.fetchone()
+    return int(row[0] or 0) if row else 0
+
+
+def get_vip_plan_sales_counts() -> dict[str, int]:
+    cur = _execute(
+        "SELECT plan, COUNT(*) FROM vip_payments WHERE status='paid' AND plan IN ('week','month','quarter') GROUP BY plan"
+    )
+    return {str(row[0]): int(row[1] or 0) for row in cur.fetchall()}
 
 
 def _promo_uses_count(code: str) -> int:

@@ -23,7 +23,7 @@ from currency_display import (
     format_vip_checkout_price,
     format_vip_plan_price,
 )
-from db import count_referrals, ensure_referral_code
+from db import count_referrals, ensure_referral_code, get_vip_plan_sales_counts
 from kufar_catalog import QUICK_RGN_BUTTONS, user_city_label
 from marketplace.types import (
     COUNTRY_BY,
@@ -56,7 +56,7 @@ HELP_TEXT_BY = (
     "<b>Полезные возможности</b>\n"
     "⭐ Сохраняй объявления и следи за изменением цены.\n"
     "📊 Сравнивай цены по собранной ботом выборке.\n"
-    "💎 В VIP доступны ручная проверка рынка, расширенный выбор моделей и фотографии.\n\n"
+    "💎 В VIP доступны ручная проверка рынка, расширенный выбор моделей, фотографии и режимы «Ниже рынка», «Обмен», «Идеальные» и «Договорная цена».\n\n"
     "<i>Нужна помощь? Напиши в поддержку.</i>"
 )
 
@@ -70,7 +70,7 @@ HELP_TEXT_RU = (
     "<b>Полезные возможности</b>\n"
     "⭐ Сохраняй объявления и следи за изменением цены.\n"
     "📊 Сравнивай цены по собранной ботом выборке.\n"
-    "💎 В VIP доступны ручная проверка рынка, расширенный выбор моделей и фотографии.\n\n"
+    "💎 В VIP доступны ручная проверка рынка, расширенный выбор моделей, фотографии и режимы «Ниже рынка», «Обмен», «Идеальные» и «Договорная цена».\n\n"
     "<i>Нужна помощь? Напиши в поддержку.</i>"
 )
 
@@ -145,6 +145,7 @@ def back_keyboard() -> InlineKeyboardMarkup:
 def help_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         inline_keyboard=[
+            [InlineKeyboardButton(text="🛟 Написать в поддержку", callback_data="support:open")],
             [InlineKeyboardButton(text="📰 Новости", url=SUPPORT_URL)],
             [
                 InlineKeyboardButton(text="🔒 Политика", url=PRIVACY_POLICY_URL),
@@ -201,6 +202,7 @@ def home_text(user: dict | None, *, is_new: bool) -> str:
             "below_market": "🔥 Ниже рынка",
             "exchange": "🔄 Только обмен",
             "ideal": "✨ Идеальные",
+            "negotiable": "🤝 Договорная цена",
         }
         if mode in flow_labels:
             lines.append(f"💎 VIP-поток: <b>{flow_labels[mode]}</b>")
@@ -252,6 +254,8 @@ def home_keyboard(*, is_admin: bool, user: dict | None = None) -> InlineKeyboard
             rows.append([InlineKeyboardButton(text="🔔 Включить поиск", callback_data="nav:resume")])
 
     rows.append([InlineKeyboardButton(text="⚙️ Настройки поиска", callback_data="nav:settings")])
+    if user and user.get("role") != "vip" and not int(user.get("vip_trial_claimed_at") or 0):
+        rows.append([InlineKeyboardButton(text="🎁 Попробовать VIP · 24 часа", callback_data="vip:trial")])
     rows.append([
         InlineKeyboardButton(text="⭐ Избранное", callback_data="nav:favorites"),
         InlineKeyboardButton(text="📊 Аналитика", callback_data="nav:analytics"),
@@ -348,9 +352,11 @@ def vip_text(user: dict | None) -> str:
             "below_market": "🔥 Ниже рынка",
             "exchange": "🔄 Только обмен",
             "ideal": "✨ Идеальные",
+            "negotiable": "🤝 Договорная цена",
         }
         flow = flow_labels.get(mode, "Обычная рассылка")
         lines.extend([f"<b>Твой режим</b>\n{flow}"])
+        lines.append("<i>Нажми активный режим ещё раз, чтобы вернуться к обычной рассылке.</i>")
         if ROLLYPAY_ENABLED:
             lines.append("<i>Выбери другой режим или продли подписку кнопками ниже.</i>")
     else:
@@ -359,7 +365,9 @@ def vip_text(user: dict | None) -> str:
             "♾ Безлимитный выбор моделей",
             "🔎 Ручная проверка рынка по запросу",
             "📸 До 5 фотографий в карточке объявления",
-            "🔥 Дополнительные режимы поиска",
+            "🔥 «Ниже рынка» — предложения с подтверждённой скидкой",
+            "🤝 «Договорная цена» — объявления без указанной цены",
+            "🔄 Обмен и ✨ «Идеальные» (бета)",
         ])
         if not ROLLYPAY_ENABLED:
             lines.extend([
@@ -374,6 +382,13 @@ def vip_text(user: dict | None) -> str:
                 "",
                 f"От <b>{format_vip_plan_price(week['usd'], country=country, short=True)}</b> · 30 дней <b>{format_vip_plan_price(month['usd'], country=country, short=True)}</b>",
             ])
+
+    if user and user.get("role") != "vip" and not int(user.get("vip_trial_claimed_at") or 0):
+        lines.extend([
+            "",
+            "🎁 <b>Первый VIP-доступ — бесплатно на 24 часа</b>",
+            "Попробуй фотографии в карточках, больше моделей и режимы расширенного поиска.",
+        ])
 
     if user and user.get("chat_id") is not None:
         cid = int(user["chat_id"])
@@ -399,6 +414,7 @@ def vip_keyboard(user: dict | None) -> InlineKeyboardMarkup:
         bm = "🔥 Ниже рынка ✓" if mode == "below_market" else "🔥 Ниже рынка"
         ex = "🔄 Обмен ✓" if mode == "exchange" else "🔄 Обмен"
         idl = "✨ Идеальные ✓" if mode == "ideal" else "✨ Идеальные"
+        ng = "🤝 Договорная ✓" if mode == "negotiable" else "🤝 Договорная"
         rows.append(
             [
                 InlineKeyboardButton(text=bm, callback_data="nav:vipf:bm"),
@@ -408,11 +424,14 @@ def vip_keyboard(user: dict | None) -> InlineKeyboardMarkup:
         rows.append(
             [InlineKeyboardButton(text=idl, callback_data="nav:vipf:ideal")]
         )
-    if ROLLYPAY_ENABLED:
-        buy_label = "⭐ Продлить VIP" if is_vip else "⭐ Купить VIP"
         rows.append(
-            [InlineKeyboardButton(text=buy_label, callback_data="nav:vip:plans")]
+            [InlineKeyboardButton(text=ng, callback_data="nav:vipf:negotiable")]
         )
+    if user and not is_vip and not int(user.get("vip_trial_claimed_at") or 0):
+        rows.append([InlineKeyboardButton(text="🎁 Бесплатный VIP на 24 часа", callback_data="vip:trial")])
+    if ROLLYPAY_ENABLED:
+        buy_label = "⭐ Продлить VIP" if is_vip else "⭐ Выбрать тариф"
+        rows.append([InlineKeyboardButton(text=buy_label, callback_data="nav:vip:plans")])
     rows.append([InlineKeyboardButton(text="🎟 Промокод", callback_data="nav:promo")])
     rows.append(back_row())
     return InlineKeyboardMarkup(inline_keyboard=rows)
@@ -423,55 +442,109 @@ def vip_plans_text(user: dict | None = None) -> str:
     month = VIP_PLANS["month"]
     quarter = VIP_PLANS["quarter"]
     is_vip = bool(user and user.get("role") == "vip")
-    action = "Продлить подписку" if is_vip else "Выбрать подписку"
+    action = "Продлить доступ" if is_vip else "Выбери подходящий срок"
     country = normalize_country((user or {}).get("country"))
-    return (
-        "💎 <b>Kufi VIP · тарифы</b>\n"
-        f"<i>{action}. Доступ активируется автоматически после оплаты.</i>\n"
-        "┈┈┈┈┈┈┈┈┈┈\n"
-        f"🗓 <b>{int(week['days'])} дней</b>\n{format_vip_plan_price(week['usd'], country=country)}\n\n"
-        f"🔥 <b>{int(month['days'])} дней</b> · популярный\n{format_vip_plan_price(month['usd'], country=country)}\n\n"
-        f"💎 <b>{int(quarter['days'])} дней</b> · выгоднее на длительный срок\n{format_vip_plan_price(quarter['usd'], country=country)}"
+    sales = get_vip_plan_sales_counts()
+    ranked_sales = sorted(sales.items(), key=lambda item: (-item[1], item[0]))
+    most_bought = (
+        ranked_sales[0][0]
+        if ranked_sales and ranked_sales[0][1] >= 3
+        and (len(ranked_sales) == 1 or ranked_sales[0][1] > ranked_sales[1][1])
+        else None
     )
+    # Popularity labels are based on completed payments only. Do not label
+    # plans from a tiny sample: this keeps the catalog honest, not manipulative.
+    sales_total = sum(sales.values())
+    def plan_badge(plan_id: str) -> str:
+        count = int(sales.get(plan_id, 0))
+        if most_bought == plan_id:
+            return f" · <b>Чаще выбирают · {count} покупок</b>"
+        top_count = int(sales.get(most_bought, 0)) if most_bought else 0
+        if sales_total >= 10 and top_count >= 5 and count * 2 <= top_count:
+            return f" · <i>Реже выбирают · {count} покупок</i>"
+        return ""
+    month_badge = plan_badge("month")
+    week_badge = plan_badge("week")
+    quarter_badge = plan_badge("quarter")
+    quarter_daily = float(quarter["usd"]) / max(1, int(quarter["days"]))
+    month_daily = float(month["usd"]) / max(1, int(month["days"]))
+    saving_percent = max(0, round((1 - quarter_daily / month_daily) * 100)) if month_daily > 0 else 0
+    quarter_value = f" · <b>Экономия {saving_percent}% за день</b>" if saving_percent > 0 else ""
+    trial_available = bool(
+        user
+        and user.get("role") != "vip"
+        and not int(user.get("vip_trial_claimed_at") or 0)
+    )
+    trial_line = (
+        "\n🎁 <b>Сначала попробуй бесплатно:</b> один раз можно включить VIP на 24 часа.\n"
+        if trial_available else ""
+    )
+    return (
+        "💎 <b>Kufi VIP</b>\n"
+        f"<i>{action}. Все тарифы открывают одинаковые функции — отличается только срок.</i>\n"
+        f"{trial_line}"
+        "━━━━━━━━━━━━━━\n"
+        f"<b>7 дней</b>{week_badge}\n"
+        f"{format_vip_plan_price(week['usd'], country=country)}\n"
+        "Короткий доступ, чтобы попробовать расширенный поиск.\n\n"
+        f"<b>30 дней</b>{month_badge}\n"
+        f"{format_vip_plan_price(month['usd'], country=country)}\n"
+        "Оптимально для регулярного поиска.\n\n"
+        f"<b>90 дней</b>{quarter_badge}{quarter_value}\n"
+        f"{format_vip_plan_price(quarter['usd'], country=country)}\n"
+        "Самая низкая стоимость одного дня, если нужен VIP надолго.\n"
+        "━━━━━━━━━━━━━━\n"
+        "✨ <b>В VIP:</b> до 5 фото в карточке, больше моделей и объёмов памяти, ручная проверка рынка, а также режимы «Ниже рынка», «Договорная цена», «Обмен» и «Идеальные».\n\n"
+        "<i>Обычный поиск продолжает работать и без VIP. Метки популярности основаны на завершённых оплатах Kufi. Местные суммы приблизительные; оплата идёт через тот же RollyPay. Точная сумма в ₽ указана на экране оплаты.</i>"
+    )
+
 
 def vip_plans_keyboard(user: dict | None = None) -> InlineKeyboardMarkup:
     week = VIP_PLANS["week"]
     month = VIP_PLANS["month"]
     quarter = VIP_PLANS["quarter"]
     country = normalize_country((user or {}).get("country"))
-    return InlineKeyboardMarkup(
-        inline_keyboard=[
-            [
-                InlineKeyboardButton(
-                    text=(
-                        f"{int(week['days'])} дн — "
-                        f"{format_vip_plan_price(week['usd'], country=country, short=True)}"
-                    ),
-                    callback_data="vip:buy:week",
-                )
-            ],
-            [
-                InlineKeyboardButton(
-                    text=(
-                        f"{int(month['days'])} дн — "
-                        f"{format_vip_plan_price(month['usd'], country=country, short=True)} 🔥"
-                    ),
-                    callback_data="vip:buy:month",
-                )
-            ],
-            [
-                InlineKeyboardButton(
-                    text=(
-                        f"{int(quarter['days'])} дн — "
-                        f"{format_vip_plan_price(quarter['usd'], country=country, short=True)} 💎"
-                    ),
-                    callback_data="vip:buy:quarter",
-                )
-            ],
-            [InlineKeyboardButton(text="⬅️ Назад", callback_data="nav:vip")],
-        ]
+    rows: list[list[InlineKeyboardButton]] = []
+    if user and user.get("role") != "vip" and not int(user.get("vip_trial_claimed_at") or 0):
+        rows.append([InlineKeyboardButton(text="🎁 Получить VIP бесплатно · 24 часа", callback_data="vip:trial")])
+    quarter_daily = float(quarter["usd"]) / max(1, int(quarter["days"]))
+    month_daily = float(month["usd"]) / max(1, int(month["days"]))
+    sales = get_vip_plan_sales_counts()
+    ranked = sorted(sales.items(), key=lambda item: (-item[1], item[0]))
+    popular = (
+        ranked[0][0]
+        if ranked and ranked[0][1] >= 3
+        and (len(ranked) == 1 or ranked[0][1] > ranked[1][1])
+        else None
     )
+    sales_total = sum(sales.values())
 
+    def button_sales_tag(plan_id: str) -> str:
+        count = int(sales.get(plan_id, 0))
+        if popular == plan_id:
+            return " · 🔥 часто"
+        top_count = int(sales.get(popular, 0)) if popular else 0
+        if sales_total >= 10 and top_count >= 5 and count * 2 <= top_count:
+            return " · ↘ реже"
+        return ""
+
+    quarter_label = "90 дней · выгоднее за день" if quarter_daily < month_daily else "90 дней"
+    rows.extend([
+        [InlineKeyboardButton(
+            text=f"7 дней{button_sales_tag('week')} · {format_vip_plan_price(week['usd'], country=country, short=True)}",
+            callback_data="vip:buy:week",
+        )],
+        [InlineKeyboardButton(
+            text=f"30 дней{button_sales_tag('month')} · {format_vip_plan_price(month['usd'], country=country, short=True)}",
+            callback_data="vip:buy:month",
+        )],
+        [InlineKeyboardButton(
+            text=f"{quarter_label}{button_sales_tag('quarter')} · {format_vip_plan_price(quarter['usd'], country=country, short=True)}",
+            callback_data="vip:buy:quarter",
+        )],
+        [InlineKeyboardButton(text="⬅️ Назад", callback_data="nav:vip")],
+    ])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
 
 def vip_pay_text(row: dict, user: dict | None = None) -> str:
     days = int(row.get("days") or 0)
@@ -481,10 +554,11 @@ def vip_pay_text(row: dict, user: dict | None = None) -> str:
         row.get("amount_rub"),
         country=country,
     )
+    plan_label = "VIP на 30 дней · скидка 50%" if row.get("plan") == "month_discount50" else f"VIP на {days} дней"
     return (
         "💳 <b>Оплата Kufi VIP</b>\n"
         "┈┈┈┈┈┈┈┈┈┈\n"
-        f"Срок подписки: <b>{days} дней</b>\n"
+        f"Тариф: <b>{plan_label}</b>\n"
         f"К оплате: <b>{amount}</b>\n\n"
         "<b>Как активировать</b>\n"
         "1. Нажми «Оплатить».\n"

@@ -91,9 +91,34 @@ def _condition_filter_matches(ad: dict, mode: str) -> bool:
     return True
 
 
-def _passes_base(ad: dict, user: dict, *, max_price: int, skip_new_phone: bool = False) -> bool:
+def _is_negotiable_ad(ad: dict) -> bool:
+    """True when the source has no numeric asking price (price by agreement)."""
+    raw_price = ad.get("price")
+    if raw_price is None or raw_price == "":
+        return True
+    try:
+        return int(raw_price) <= 0
+    except (TypeError, ValueError):
+        return True
+
+
+def _passes_base(
+    ad: dict,
+    user: dict,
+    *,
+    max_price: int,
+    skip_new_phone: bool = False,
+    allow_negotiable: bool = False,
+) -> bool:
+    # The shared base filter normally rejects missing prices. For the dedicated
+    # "negotiable" VIP stream we substitute a temporary positive value only for
+    # filter evaluation; the original ad remains untouched for display/storage.
+    filter_ad = ad
+    if allow_negotiable and _is_negotiable_ad(ad):
+        filter_ad = dict(ad)
+        filter_ad["price"] = 1
     if not matches_filters(
-        ad,
+        filter_ad,
         max_price,
         user["keywords"],
         memory_volumes=user.get("memory_volumes"),
@@ -113,11 +138,22 @@ def _passes_base(ad: dict, user: dict, *, max_price: int, skip_new_phone: bool =
     return geo_location_matches(ad, user)
 
 
-def _log_reject(ad: dict, user: dict, *, max_price: int, feed_mode: str) -> None:
+def _log_reject(
+    ad: dict,
+    user: dict,
+    *,
+    max_price: int,
+    feed_mode: str,
+    allow_negotiable: bool = False,
+) -> None:
     if not FILTER_DEBUG_LOG:
         return
+    filter_ad = ad
+    if allow_negotiable and _is_negotiable_ad(ad):
+        filter_ad = dict(ad)
+        filter_ad["price"] = 1
     reason = filter_reject_reason(
-        ad,
+        filter_ad,
         max_price,
         user["keywords"],
         memory_volumes=user.get("memory_volumes"),
@@ -160,11 +196,24 @@ def _match_vip_ads(
 ) -> list[dict]:
     matched: list[dict] = []
     skip_new = feed_mode == "ideal"
+    allow_negotiable = feed_mode == "negotiable"
     for ad in ads:
+        if allow_negotiable and not _is_negotiable_ad(ad):
+            continue
         if not _passes_base(
-            ad, user, max_price=VIP_SPECIAL_MAX_PRICE, skip_new_phone=skip_new
+            ad,
+            user,
+            max_price=VIP_SPECIAL_MAX_PRICE,
+            skip_new_phone=skip_new,
+            allow_negotiable=allow_negotiable,
         ):
-            _log_reject(ad, user, max_price=VIP_SPECIAL_MAX_PRICE, feed_mode=feed_mode)
+            _log_reject(
+                ad,
+                user,
+                max_price=VIP_SPECIAL_MAX_PRICE,
+                feed_mode=feed_mode,
+                allow_negotiable=allow_negotiable,
+            )
             continue
         if accept(ad, user, market_cache):
             matched.append(ad)
@@ -208,6 +257,15 @@ def _exchange_accept(ad: dict, user: dict, market_cache: dict[str, int | None]) 
     return True
 
 
+def _negotiable_accept(
+    ad: dict,
+    user: dict,
+    market_cache: dict[str, int | None],
+) -> bool:
+    del user, market_cache
+    return _is_negotiable_ad(ad)
+
+
 def match_ads_for_user(
     user: dict,
     ads: list[dict],
@@ -242,6 +300,15 @@ def match_ads_for_user(
             market_cache,
             feed_mode,
             accept=_ideal_pre_accept,
+        )
+
+    if is_vip and feed_mode == "negotiable":
+        return _match_vip_ads(
+            user,
+            ads,
+            market_cache,
+            feed_mode,
+            accept=_negotiable_accept,
         )
 
     max_price = int(user.get("max_price") or 0)

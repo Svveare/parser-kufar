@@ -43,7 +43,7 @@ class FormatAdTests(unittest.TestCase):
         text = format_ad(ad, market_avg_price=6000, compact=True, country="by")
         self.assertIn("📱 <b>iPhone 15", text)
         self.assertIn("💰 <b>", text)
-        self.assertIn("Средняя цена", text)
+        self.assertIn("Типичная цена рынка", text)
         self.assertIn("Ниже средней", text)
         self.assertIn("Открыть на Kufar", text)
 
@@ -65,6 +65,13 @@ class FormatAdTests(unittest.TestCase):
         parser.feed(text)
         parser.close()
 
+    def test_negotiable_price_never_gets_below_market_badge(self) -> None:
+        ad = self._sample_ad()
+        ad["price"] = None
+        text = format_ad(ad, market_avg_price=6000, compact=True, country="by")
+        self.assertIn("договорная", text)
+        self.assertNotIn("НИЖЕ РЫНКА", text)
+
     def test_market_avg_triple(self) -> None:
         ad = self._sample_ad()
         text = format_ad(
@@ -73,7 +80,7 @@ class FormatAdTests(unittest.TestCase):
             compact=False,
             country="by",
         )
-        self.assertIn("Средняя", text)
+        self.assertIn("Типичная цена рынка", text)
         self.assertIn("4 200 Br", text)
 
     def test_zero_price_is_negotiable(self) -> None:
@@ -88,6 +95,33 @@ class FormatAdTests(unittest.TestCase):
         ad["price"] = None
         text = format_ad(ad, compact=True, country="by")
         self.assertIn("договорная", text)
+
+    def test_below_market_badge_is_first_line_for_real_discount(self) -> None:
+        ad = self._sample_ad()
+        ad["price"] = 800
+        text = format_ad(
+            ad,
+            market_avg_price=1000,
+            show_market_average=False,
+            compact=True,
+            country="by",
+        )
+        self.assertTrue(text.startswith("🔥 <b>НИЖЕ РЫНКА ·"))
+        self.assertNotIn("Средняя цена", text)
+
+    def test_no_below_market_badge_when_price_is_negotiable(self) -> None:
+        ad = self._sample_ad()
+        ad["price"] = None
+        text = format_ad(ad, market_avg_price=1000, below_market=True, compact=True, country="by")
+        self.assertNotIn("НИЖЕ РЫНКА", text)
+        self.assertNotIn("Средняя цена", text)
+        self.assertIn("договорная", text)
+
+    def test_negotiable_vip_stream_gets_its_own_first_line_label(self) -> None:
+        ad = self._sample_ad()
+        ad["price"] = 0
+        text = format_ad(ad, negotiable_feed=True, compact=True, country="by")
+        self.assertTrue(text.startswith("🤝 <b>ЦЕНА ДОГОВОРНАЯ</b>"))
 
     def test_kazakhstan_price_keeps_tenge_and_usd(self) -> None:
         ad = self._sample_ad()

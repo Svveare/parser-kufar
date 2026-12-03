@@ -46,7 +46,13 @@ CHECK_INTERVAL = max(1, min(_raw_check, VIP_CHECK_INTERVAL))
 
 FIRST_RUN_LIMIT = int(os.getenv("FIRST_RUN_LIMIT", "3"))
 VIP_SUBSCRIPTION_DAYS = int(os.getenv("VIP_SUBSCRIPTION_DAYS", "30"))
-VIP_PRICE_USD = int(os.getenv("VIP_PRICE_USD", "3"))
+VIP_PRICE_USD = float(os.getenv("VIP_PRICE_USD", "3"))
+VIP_TRIAL_DAYS = 1
+VIP_REMINDER_HOURS = (8, 4, 2, 1)
+VIP_REMINDER_WINDOW_SECONDS = max(300, int(os.getenv("VIP_REMINDER_WINDOW_SECONDS", "1800")))
+SUPPORT_MESSAGE_COOLDOWN_SECONDS = max(60, int(os.getenv("SUPPORT_MESSAGE_COOLDOWN_SECONDS", "3600")))
+FAVORITE_VERIFY_INTERVAL_SECONDS = max(900, int(os.getenv("FAVORITE_VERIFY_INTERVAL_SECONDS", "21600")))
+FAVORITE_VERIFY_BATCH_SIZE = max(1, int(os.getenv("FAVORITE_VERIFY_BATCH_SIZE", "12")))
 REFERRAL_VIP_DAYS_PER_FRIEND = max(1, int(os.getenv("REFERRAL_VIP_DAYS_PER_FRIEND", "1")))
 REGULAR_MAX_KEYWORDS = max(1, int(os.getenv("REGULAR_MAX_KEYWORDS", "5")))
 
@@ -97,7 +103,11 @@ for _plan_id, _env_name in _rub_override_env.items():
 
 
 def get_vip_plan(plan_id: str) -> dict[str, int | float] | None:
-    plan = VIP_PLANS.get(str(plan_id or "").strip().lower())
+    key = str(plan_id or "").strip().lower()
+    if key == "month_discount50":
+        base = VIP_PLANS["month"]
+        return {"days": int(base["days"]), "usd": round(float(base["usd"]) * 0.5, 2), "discount_percent": 50}
+    plan = VIP_PLANS.get(key)
     return dict(plan) if plan else None
 
 # Объёмы памяти для фильтра (строки в БД: "64", "128", …, "512+")
@@ -375,14 +385,14 @@ MAX_AD_PHOTOS = max(1, int(os.getenv("MAX_AD_PHOTOS", "5")))
 AD_DESCRIPTION_MAX_CHARS = max(50, int(os.getenv("AD_DESCRIPTION_MAX_CHARS", "350")))
 
 # Курсы для тройного отображения цен (настраиваются в .env).
-BYN_TO_RUB = float(os.getenv("BYN_TO_RUB", "28.5"))
-BYN_TO_USD = float(os.getenv("BYN_TO_USD", "0.32"))
-RUB_TO_BYN = float(os.getenv("RUB_TO_BYN", "0.035"))
-RUB_TO_USD = float(os.getenv("RUB_TO_USD", "0.011"))
+BYN_TO_RUB = float(os.getenv("BYN_TO_RUB", "27.2"))
+BYN_TO_USD = float(os.getenv("BYN_TO_USD", "0.33005"))
+RUB_TO_BYN = float(os.getenv("RUB_TO_BYN", "0.03678"))
+RUB_TO_USD = float(os.getenv("RUB_TO_USD", "0.01214"))
 # Справочные курсы для отображения локальной цены в USD (обновляются через .env).
 # Ориентировочные справочные значения; не гарантируют курс сделки и не обновляются автоматически.
-KZT_PER_USD = max(1.0, float(os.getenv("KZT_PER_USD", "455.58")))
-UAH_PER_USD = max(1.0, float(os.getenv("UAH_PER_USD", "45.1173")))
+KZT_PER_USD = max(1.0, float(os.getenv("KZT_PER_USD", "454.49")))
+UAH_PER_USD = max(1.0, float(os.getenv("UAH_PER_USD", "45.2138")))
 
 # Avito track: по умолчанию выключен, пока не настроен разрешённый источник.
 APP_ENV = os.getenv("APP_ENV", "production").strip().lower() or "production"

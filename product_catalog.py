@@ -61,6 +61,8 @@ PHONE_MODELS: tuple[str, ...] = (
     "iphone 17",
     "iphone 17 pro",
     "iphone 17 pro max",
+    "iphone 18 pro",
+    "iphone 18 pro max",
     "samsung galaxy s20",
     "samsung galaxy s20 plus",
     "samsung galaxy s20 ultra",

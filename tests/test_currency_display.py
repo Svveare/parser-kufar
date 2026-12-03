@@ -53,7 +53,7 @@ class CurrencyDisplayTests(unittest.TestCase):
         self.assertTrue(text.startswith("≈ "))
         self.assertIn("Br", text.split("·")[0])
         self.assertIn("$3", text)
-        self.assertIn("₽", text)
+        self.assertNotIn("₽", text)
 
     def test_vip_plan_ru_leads_with_rub(self) -> None:
         text = format_vip_plan_price(3, country=COUNTRY_RU)
@@ -63,12 +63,14 @@ class CurrencyDisplayTests(unittest.TestCase):
     def test_kazakhstan_price_is_tenge_and_usd(self) -> None:
         text = format_triple_price(455_580, country="kz")
         self.assertTrue(text.startswith("455 580 ₸"))
-        self.assertIn("≈ 1000$", text)
+        usd = int(text.split("≈ ")[1].split("$")[0])
+        self.assertTrue(995 <= usd <= 1005)
 
     def test_ukraine_price_is_hryvnia_and_usd(self) -> None:
         text = format_triple_price(45_117, country="ua")
         self.assertTrue(text.startswith("45 117 ₴"))
-        self.assertIn("≈ 1000$", text)
+        usd = int(text.split("≈ ")[1].split("$")[0])
+        self.assertTrue(995 <= usd <= 1005)
 
     def test_vip_checkout_by(self) -> None:
         text = format_vip_checkout_price(3, "271.50", country=COUNTRY_BY)

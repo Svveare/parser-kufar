@@ -68,7 +68,10 @@ async def present_home(
             "Настройка займёт пару минут."
         )
         kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="Начать настройку →", callback_data="onboarding:begin")]])
-        image_path = Path(__file__).resolve().parents[1] / "assets" / "onboarding-placeholder.png"
+        assets_dir = Path(__file__).resolve().parents[1] / "assets"
+        image_path = assets_dir / "kufi-welcome-banner.png"
+        if not image_path.is_file():
+            image_path = assets_dir / "onboarding-placeholder.png"
         if image_path.is_file():
             await msg.answer_photo(FSInputFile(image_path), caption=caption, reply_markup=kb, parse_mode=ParseMode.HTML)
         else:

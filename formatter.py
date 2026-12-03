@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from config import (
     AD_DESCRIPTION_MAX_CHARS,
     DISPLAY_TZ,
+    MARKET_DISCOUNT_THRESHOLD,
     format_local_datetime,
     format_memory_volume,
     format_price,
@@ -126,6 +127,8 @@ def format_ad(
     market_avg_price: int | None = None,
     below_market: bool = False,
     ideal_feed: bool = False,
+    negotiable_feed: bool = False,
+    show_market_average: bool = True,
     compact: bool = False,
     country: str | None = None,
 ) -> str:
@@ -135,8 +138,11 @@ def format_ad(
     user_country = str(country or "by").strip().lower()
 
     price = ad.get("price")
+    has_numeric_price = (
+        isinstance(price, (int, float)) and not isinstance(price, bool) and price > 0
+    )
     price_usd = ad.get("price_usd")
-    if isinstance(price, int) and price > 0:
+    if has_numeric_price:
         price_str = format_triple_price(
             price,
             country=user_country,
@@ -157,19 +163,35 @@ def format_ad(
     listed = _format_list_time(ad.get("list_time"))
 
     parts: list[str] = []
+    # Labels are decided from a real numeric price and a comparable market
+    # average. Negotiable listings must never receive a "below market" badge.
+    below_market = bool(
+        has_numeric_price
+        and market_avg_price is not None
+        and market_avg_price > 0
+        and price < market_avg_price * MARKET_DISCOUNT_THRESHOLD
+    )
+    if below_market:
+        discount_pct = round((market_avg_price - price) / market_avg_price * 100)
+        parts.extend([f"🔥 <b>НИЖЕ РЫНКА · −{discount_pct}%</b>", ""])
+    if negotiable_feed and not has_numeric_price:
+        parts.extend(["🤝 <b>ЦЕНА ДОГОВОРНАЯ</b>", ""])
     if ideal_feed:
         parts.extend(["✨ <b>Подходит под фильтр «Идеальные»</b>", ""])
-    elif below_market:
-        parts.extend(["🔥 <b>Выгодное предложение</b>", ""])
 
     parts.extend([
         f"📱 <b>{title}</b>",
         f"💰 <b>{_esc(price_str)}</b>",
     ])
 
-    if market_avg_price is not None and market_avg_price > 0:
+    if (
+        show_market_average
+        and has_numeric_price
+        and market_avg_price is not None
+        and market_avg_price > 0
+    ):
         avg_str = format_triple_price(market_avg_price, country=user_country)
-        market_line = f"📊 Средняя цена: {_esc(avg_str)}"
+        market_line = f"📊 Типичная цена рынка: {_esc(avg_str)}"
         if isinstance(price, int) and price > 0:
             difference = round((market_avg_price - price) / market_avg_price * 100)
             if difference > 0:
@@ -217,7 +239,12 @@ def format_status(user: dict) -> str:
     vip_feed = ""
     if user.get("role") == "vip":
         mode = user.get("vip_feed_mode") or "normal"
-        labels = {"below_market": "ниже рынка", "exchange": "только обмен", "ideal": "идеальные"}
+        labels = {
+            "below_market": "ниже рынка",
+            "exchange": "только обмен",
+            "ideal": "идеальные",
+            "negotiable": "договорная цена",
+        }
         if mode in labels:
             vip_feed = f"\n🎯 <b>Режим VIP:</b> {labels[mode]}"
 
